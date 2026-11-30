@@ -2790,8 +2790,8 @@ button.lzico.lk:hover{transform:scale(1.06);box-shadow:0 0 0 3px color-mix(in sr
 .gcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .gcard.done{opacity:.68}
 .gch{display:flex;align-items:center;gap:12px}
-.gtile{flex:none;width:var(--s,40px);height:var(--s,40px);border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 26%,var(--card));color:color-mix(in srgb,var(--c) 52%,var(--tx))}
-.gtile .ic,.gkico .ic{display:block;margin:0;vertical-align:baseline}
+.gotile{flex:none;width:var(--s,40px);height:var(--s,40px);border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 26%,var(--card));color:color-mix(in srgb,var(--c) 52%,var(--tx))}
+.gotile .ic,.gkico .ic{display:block;margin:0;vertical-align:baseline}
 .gcb{flex:1;min-width:0}
 .gct b{font-size:14.5px;font-weight:600;line-height:1.3;cursor:pointer;overflow-wrap:anywhere}.gct b:hover{color:var(--acc)}
 .gcm{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--mut);font-size:12.5px;margin-top:3px}.gcm:empty{display:none}.gcm span{display:inline-flex;align-items:center;gap:4px}.gpp{font-weight:700;color:color-mix(in srgb,var(--c) 55%,var(--tx))}
@@ -2808,7 +2808,7 @@ button.lzico.lk:hover{transform:scale(1.06);box-shadow:0 0 0 3px color-mix(in sr
 .gkt{flex:1;min-width:0;cursor:pointer;font-size:13.5px}.gkt:hover{color:var(--acc)}
 .gkp{width:52px;height:4px;border-radius:99px;background:var(--soft);overflow:hidden;flex:none}.gkp i{display:block;height:100%;background:var(--c)}.gkpc{min-width:30px;text-align:right}
 @media(max-width:560px){.gkids{margin-left:6px}.gch{align-items:flex-start}}
-html[data-theme="dark"] .gtile{background:color-mix(in srgb,var(--c) 20%,var(--card));color:var(--c)}html[data-theme="dark"] .gkico,html[data-theme="dark"] .gpp,html[data-theme="dark"] .gtag{color:var(--c)}html[data-theme="dark"] .gtag{background:color-mix(in srgb,var(--c) 16%,var(--card))}
+html[data-theme="dark"] .gotile{background:color-mix(in srgb,var(--c) 20%,var(--card));color:var(--c)}html[data-theme="dark"] .gkico,html[data-theme="dark"] .gpp,html[data-theme="dark"] .gtag{color:var(--c)}html[data-theme="dark"] .gtag{background:color-mix(in srgb,var(--c) 16%,var(--card))}
 /* seletor de cores pastel */
 .swrow{display:flex;flex-wrap:wrap;gap:8px}
 .swt{position:relative;width:28px;height:28px;cursor:pointer;display:inline-block}
@@ -5702,7 +5702,7 @@ function goalProg(g,seen){
   const sp=goalSkills(g).map(skPct).filter(x=>x!=null);if(sp.length)parts.push(avgN(sp));
   return parts.length?avgN(parts):null;
 }
-const goalTile=(g,size)=>'<span class="gtile" style="--c:'+esc(goalColor(g))+';--s:'+(size||40)+'px">'+icoHTML(goalIcon(g),Math.round((size||40)*.52))+'</span>';
+const goalTile=(g,size)=>'<span class="gotile" style="--c:'+esc(goalColor(g))+';--s:'+(size||40)+'px">'+icoHTML(goalIcon(g),Math.round((size||40)*.52))+'</span>';
 function goalKidRow(g,d){
   const p=goalProg(g);
   return '<div class="gkid '+(g.done?'done':'')+'" style="--d:'+Math.min(d,3)+';--c:'+esc(goalColor(g))+'"><span class="gkico">'+icoHTML(goalIcon(g),14)+'</span>'+
