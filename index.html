@@ -2926,6 +2926,12 @@ html[data-contrast="high"] :focus-visible{outline-width:3px}
 @media(max-width:600px){.crsl .crsfoc{flex-basis:100%;order:5}.partrow{grid-template-columns:minmax(0,1fr) 64px auto}.partrow input[name=pt]{grid-column:1;grid-row:1}.partrow input[name=pm]{grid-column:2;grid-row:1}.partrow .pmv{grid-column:3;grid-row:1}.partrow input[name=pu]{grid-column:1/-1;grid-row:2}.partrow select{grid-column:1;grid-row:3}.partrow .pfl{grid-column:2/-1;grid-row:3}}
 @media(max-width:600px){.crsl .crst{flex:1 1 0;min-width:45%}.crsl .crspl,.crsl .crsfoc{flex-basis:100%;padding-left:46px}.crsl .crsfoc{order:5}.crsl .crsfrac{order:4}.crsmod .arth .crsfoc{flex-basis:100%;order:9}}
 @media(max-width:600px){.crsl .crsa{display:none;flex-basis:100%;padding-left:46px;opacity:1}.crsl.open .crsa{display:flex;flex-wrap:wrap}.crsk{cursor:pointer}}
+.nselbar{border-color:var(--pbd);background:var(--pbg);color:var(--pfg);max-width:min(920px,calc(100vw - 20px))}.nselbar .btn{background:var(--card);color:var(--tx)}.nselbar .btn.ghost{background:none;color:inherit;border-color:transparent}.nselbar .btn.danger{color:#C23B3B}
+.asc{border:1px solid color-mix(in srgb,var(--sc) 30%,var(--line));background:color-mix(in srgb,var(--sc) 6%,var(--card))}
+.asc .artfold h3{color:color-mix(in srgb,var(--sc) 70%,var(--tx))}.asc .asic{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--sc) 22%,var(--card));color:color-mix(in srgb,var(--sc) 78%,var(--tx))}
+.asc .artit,.asc .artrow{background:color-mix(in srgb,var(--sc) 4%,var(--card))}
+.artleg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.artlg{display:inline-flex;align-items:center;gap:5px;border:1px solid color-mix(in srgb,var(--sc) 35%,var(--line));background:color-mix(in srgb,var(--sc) 12%,var(--card));color:color-mix(in srgb,var(--sc) 75%,var(--tx));border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+html[data-theme="dark"] .asc{background:color-mix(in srgb,var(--sc) 10%,var(--card))}
 /* auditoria de layout */
 .mfchips .mffp{display:flex;align-items:flex-start;width:auto;max-width:100%;border-radius:14px;white-space:normal;line-height:1.35}.mfchips .mffp>span{min-width:0;overflow-wrap:anywhere}.mfchips .mfchip{max-width:100%;white-space:normal}
 @media(max-width:600px){.mfqh{flex-wrap:wrap;align-items:center;gap:2px}.mfqh .mfqn{margin-right:2px;font-size:16px}.mfqh .btn.sm{padding:6px 8px;gap:4px}.mfqt{display:contents}.mfqt .mfchips{flex:1 1 100%;order:5}.mfqh>.sp{flex:1}.mfchips{flex-direction:column;align-items:stretch}.mfchips .mffp,.mfchips .mfchip{width:100%;box-sizing:border-box}}
@@ -4485,7 +4491,7 @@ function occDetail(o,opt){
   return h;
 }
 // Foco tem prioridade sobre a Categoria: cor, ícone e etiqueta saem do Foco quando existe
-const evFoco=a=>focoIdsOf(a).map(focoById).filter(Boolean)[0]||null;
+const evFoco=a=>(a.focoIds||[]).map(focoById).filter(Boolean)[0]||null;
 const evColor=a=>catColor(a.catId); // a cor do evento continua a da categoria; o Foco aparece em etiqueta própria
 const evIcon=a=>{const f=evFoco(a);return f?focoStyle(f).icon:catIcon(a.catId);};
 const evTags=a=>{const f=evFoco(a);return (f?focoPill(f,true):'')+(a.catId?tagHTML(a.catId):'');};
@@ -6785,6 +6791,7 @@ function qMetaChips(q){
 const notaItemsAll=()=>S.notes.map(n=>({k:n.type==='simulado'?'simulado':n.type==='questao'?'questao':n.type==='caso'?'caso':n.type==='fluxo'?'fluxo':n.type==='bula'?'bula':'note',o:n})).concat(S.pdfs.map(p=>({k:'pdf',o:p})),deckRoots().map(d=>({k:'deck',o:d})),(S.slides||[]).map(x=>({k:'slides',o:x})),(S.inks||[]).map(x=>({k:'ink',o:x})));
 function notaItems(){
   let items=notaItemsAll();
+  items=items.filter(i=>UI.nsub==='questoes'?(i.k==='questao'||i.k==='simulado'):(i.k!=='questao'&&i.k!=='simulado'));
   const ttl=i=>i.k==='deck'?i.o.name:i.o.title;
   if(UI.ntype)items=items.filter(i=>i.k===UI.ntype);
   if(UI.nnk)items=items.filter(i=>UI.nnk==='__none'?!nkOf(i.o):(i.o&&i.o.nk===UI.nnk));
@@ -6869,7 +6876,7 @@ function nCardsHTML(){
 }
 function nSubBar(){
   const due=dueCardCount();
-  return '<div class="seg" style="margin-bottom:16px"><button class="'+(UI.nsub==='notas'?'on':'')+'" data-a="n-sub" data-v="notas">'+ic('note',15)+'Notas</button><button class="'+(UI.nsub==='estudar'?'on':'')+'" data-a="n-sub" data-v="estudar">'+ic('cards',15)+'Estudar'+(due?' <span class="count">'+due+'</span>':'')+'</button></div>';
+  return '<div class="seg" style="margin-bottom:16px"><button class="'+(UI.nsub==='notas'?'on':'')+'" data-a="n-sub" data-v="notas">'+ic('note',15)+'Notas</button><button class="'+(UI.nsub==='questoes'?'on':'')+'" data-a="n-sub" data-v="questoes">'+ic('qsq',15)+'Questões'+(S.notes.some(n=>n.type==='questao'||n.type==='simulado')?' <span class="count">'+S.notes.filter(n=>n.type==='questao'||n.type==='simulado').length+'</span>':'')+'</button><button class="'+(UI.nsub==='estudar'?'on':'')+'" data-a="n-sub" data-v="estudar">'+ic('cards',15)+'Estudar'+(due?' <span class="count">'+due+'</span>':'')+'</button></div>';
 }
 function nCreateHTML(){
   const mi=(a,i,t,sub,x)=>'<button class="ntmi" data-a="'+a+'"'+(sub?' title="'+sub+'"':'')+(x||'')+'>'+ic(i,15)+'<span>'+t+'</span></button>',hd=t=>'<div class="ntmh">'+t+'</div>';
@@ -6912,7 +6919,7 @@ function catTreeOpts(sel,countFn){
   walk(null,0);return out.join('');
 }
 function nFiltersHTML(tf,roots){
-  const all=notaItemsAll(),cnt=k=>k?all.filter(i=>i.k===k).length:all.length;
+  const all=notaItemsAll().filter(i=>UI.nsub==='questoes'?(i.k==='questao'||i.k==='simulado'):(i.k!=='questao'&&i.k!=='simulado')),cnt=k=>k?all.filter(i=>i.k===k).length:all.length;
   const sel=(id,lab,opts)=>'<label class="nfsel"><span>'+lab+'</span><select id="'+id+'">'+opts+'</select></label>';
   const ts=allTags().slice(0,40),cur=norm(UI.nq||'').charAt(0)==='#'?norm(UI.nq).slice(1):'';
   return '<div class="nfbar">'+
@@ -6921,7 +6928,7 @@ function nFiltersHTML(tf,roots){
     sel('ncatSel','Categoria','<option value="">Todas</option>'+catTreeOpts(UI.ncat,id=>{const cs=catDesc(id);return all.filter(i=>cs.indexOf(i.o.catId)>=0).length;}))+
     sel('nsortSel','Ordenar',N_SORTS.concat(UI.ntype==='questao'?N_SORTS_Q:[]).map(x=>'<option value="'+x[0]+'" '+(nSort()===x[0]?'selected':'')+'>'+x[1]+'</option>').join(''))+
     (ts.length?sel('ntagSel','Marcador','<option value="">Todos</option>'+ts.map(x=>'<option value="'+esc(x.t)+'" '+(cur===x.t?'selected':'')+'>#'+esc(x.t)+' ('+x.n+')</option>').join('')):'')+
-    '<span class="sp"></span>'+'<button class="icon-btn '+(UI.nselOn?'on':'')+'" data-a="nsel-toggle" title="Selecionar várias" aria-pressed="'+!!UI.nselOn+'">'+ic('tasks',17)+'</button>'+flatBtn('notes')+
+    '<span class="sp"></span>'+'<button class="btn '+(UI.nselOn?'on':'')+'" data-a="nsel-toggle" aria-pressed="'+!!UI.nselOn+'" title="Selecionar vários">'+ic('check',14)+' Selecionar</button>'+flatBtn('notes')+
     '<button class="icon-btn '+(UI.ftoff.notes?'':'on')+'" data-a="ft-toggle" data-k="notes" title="'+(UI.ftoff.notes?'Mostrar':'Esconder')+' a barra de pastas" aria-pressed="'+(!UI.ftoff.notes)+'">'+ic('sidebar',17)+'</button>'+
     '<div class="seg vseg icseg" aria-label="Modo de exibição">'+[['cartoes','Cartões','grid'],['lista','Lista','list']].map(v=>'<button class="'+(nview()===v[0]?'on':'')+'" data-a="nview" data-v="'+v[0]+'" title="'+v[1]+'" aria-label="'+v[1]+'">'+ic(v[2],16)+'</button>').join('')+'</div></div>';
 }
@@ -6950,13 +6957,13 @@ function renderNotas(){
     UI.nview=null;
   }
   if(UI.nsub==='estudar')return studyHTML();
-  const roots=S.cats.filter(c=>!c.parentId),tf=[['','Tudo'],['note','Notas'],['ink','Cadernos'],['questao','Questões'],['simulado','Simulados'],['caso','Casos clínicos'],['bula','Bulário'],['fluxo','Fluxogramas'],['deck','Baralhos'],['pdf','PDFs'],['slides','Apresentações']];
+  const roots=S.cats.filter(c=>!c.parentId),tf=(UI.nsub==='questoes'?[['','Tudo'],['questao','Questões'],['simulado','Simulados']]:[['','Tudo'],['note','Notas'],['ink','Cadernos'],['caso','Casos clínicos'],['bula','Bulário'],['fluxo','Fluxogramas'],['deck','Baralhos'],['pdf','PDFs'],['slides','Apresentações']]);
   return nSubBar()+'<div class="nlay'+(UI.ftoff.notes?' nofo':'')+'">'+(UI.ftoff.notes?'':'<aside class="ftree" aria-label="Pastas">'+treeHead('notes')+
     '<div class="fo '+(UI.nf===''?'on':'')+'" data-a="n-folder" data-id="" role="button" tabindex="0"><span class="fnm">'+ic('layers',16)+'Todas</span><span class="count">'+(S.notes.length+S.pdfs.length+S.decks.length+(S.slides||[]).length)+'</span></div>'+
     '<div class="fo '+(UI.nf==='__none'?'on':'')+'" data-a="n-folder" data-id="__none" role="button" tabindex="0"><span class="fnm">'+ic('note',16)+'Sem pasta</span><span class="count">'+folderCount('__none')+'</span></div>'+
     folderTreeHTML('',0)+
     '<button class="btn sm ghost" data-a="n-folder-new" style="margin-top:8px;width:100%;justify-content:center">'+ic('folderPlus',15)+' Nova pasta</button></aside>')+
-    '<section><div class="toolbar"><div class="sbox" style="max-width:340px">'+ic('search',15)+'<input id="nq" type="search" placeholder="Buscar nas notas…" value="'+esc(UI.nq)+'"></div>'+
+    '<section><div class="toolbar"><div class="sbox" style="max-width:340px">'+ic('search',15)+'<input id="nq" type="search" placeholder="Buscar nas '+(UI.nsub==='questoes'?'questões':'notas')+'…" value="'+esc(UI.nq)+'"></div>'+
     nCreateHTML()+'</div>'+
     nFiltersHTML(tf,roots)+
     qGroupBarHTML()+
@@ -8511,7 +8518,7 @@ Object.assign(ACT,{
       mfPut('Trilhas',mfBloco('Trilhas'),mfChave(),[mfChave().slice(0,12),MFD.user,nome.slice(0,80),JSON.stringify(filtro),Math.min(n,500),'prova',new Date().toISOString()]);toast('Lista salva como trilha (visível no MedFisher).');openModal(focoModalHTML(f,'questoes'));});},
   'foco-mfq'(el){const f=focoById(el.dataset.f);if(!f)return;const wr=mfFocoErr(f);UI.mfq={ids:wr.map(q=>q.id),i:Number(el.dataset.i)||0,show:false};closeModal();UI.tab='questoes';renderTabs();renderMain();mfShowQ();},
   'n-open'(el){flushNote();pdfLeave();slLeave();UI.exOpen={};const k=el.dataset.k;UI.nview={type:(k==='questao'||k==='caso'||k==='fluxo'||k==='bula'||k==='simulado')?'note':k,id:el.dataset.id,edit:false};renderMain();window.scrollTo(0,0);},
-  'n-sub'(el){flushNote();pdfLeave();slLeave();studyStop();UI.nview=null;UI.nsub=el.dataset.v;renderMain();},
+  'n-sub'(el){flushNote();pdfLeave();slLeave();studyStop();UI.nview=null;UI.nsub=el.dataset.v;UI.ntype='';UI.qgrp='';UI.nselOn=false;UI.nsel.clear();renderMain();},
   'n-type'(el){UI.ntype=el.dataset.v;UI.qgrp='';renderMain();},
   'q-reveal'(el){const a=$('#qans');if(!a)return;a.hidden=!a.hidden;el.innerHTML=ic('eye',15)+(a.hidden?' Mostrar resposta':' Ocultar resposta');},
   'mf-imp-cancel'(){closeModal();UI.mfRet=false;if(UI.mfq&&UI.tab==='questoes')mfShowQ();},
@@ -14335,7 +14342,7 @@ function mfQAlign(){
     const nf=q.foco,old=nn.qgroup&&norm(nn.qgroup)!==norm(nf)?nn.qgroup:'';
     if(old){pairs[norm(old)]=nf;nn.qgroup=nf;n++;}
     const ar=mfAreaOf(q.area),fo=(S.focos||[]).find(f=>!f.sk&&norm(f.name)===norm(nf)&&(!ar||f.area===ar.id));
-    if(fo){const ids=focoIdsOf(nn).filter(i=>{const f=focoById(i);return !(f&&old&&norm(f.name)===norm(old));});if(ids.indexOf(fo.id)<0)ids.push(fo.id);if(JSON.stringify(ids)!==JSON.stringify(nn.focoIds||[])){nn.focoIds=ids;n++;}}
+    if(fo){const ids=(nn.focoIds||[]).filter(i=>{const f=focoById(i);return !(f&&old&&norm(f.name)===norm(old));});if(ids.indexOf(fo.id)<0)ids.push(fo.id);if(JSON.stringify(ids)!==JSON.stringify(nn.focoIds||[])){nn.focoIds=ids;n++;}}
   });
   return {n:n,pairs:pairs};
 }
@@ -16378,9 +16385,13 @@ function artItemHTML(a,list,it,bank){
 }
 const artFolded=k=>S.prefs.artCmp?(UI.artFold||{})[k]!==false:(UI.artFold||{})[k]===true;
 function artBox(k,title,count,btns,body){
-  const f=artFolded(k);
-  return '<section class="card sec artsec"><div class="arth"><button class="artfold" data-a="art-fold" data-k="'+k+'" aria-expanded="'+(!f)+'">'+ic(f?'chevR':'chevD',15)+'<h3>'+title+(count!=null?' <small class="muted">'+count+'</small>':'')+'</h3></button><span class="sp"></span>'+(btns||'')+'</div>'+(f?'':body)+'</section>';
+  const f=artFolded(k),cc=ART_CC[k]||['#687076','note',''];
+  return '<section class="card sec artsec asc" id="artsec_'+k+'" style="--sc:'+cc[0]+'"><div class="arth"><button class="artfold" data-a="art-fold" data-k="'+k+'" aria-expanded="'+(!f)+'">'+ic(f?'chevR':'chevD',15)+'<span class="asic">'+ic(cc[1],15)+'</span><h3>'+title+(count!=null?' <small class="muted">'+count+'</small>':'')+'</h3></button><span class="sp"></span>'+(btns||'')+'</div>'+(f?'':body)+'</section>';
 }
+/* color coding dos blocos do artigo: cada parte tem a sua cor e o seu ícone */
+Object.assign(ICONS,{quote:'<path d="M9 7H6.5A2.5 2.5 0 004 9.5V13a2 2 0 002 2h3v-4H6.2M20 7h-2.5A2.5 2.5 0 0015 9.5V13a2 2 0 002 2h3v-4h-2.8"/>',chart:'<path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/>'});
+const ART_CC={cite:['#0E9AB5','link','Como citar'],resumo:['#3E63DD','target','Pergunta central e objetivo'],metodos:['#8E4EC6','flask','Métodos'],resultados:['#30A46C','chart','Resultados'],intro:['#E08A00','quote','Citações e trechos'],disc:['#E08A00','quote','Citações e trechos'],quotes:['#E08A00','quote','Citações e trechos'],critica:['#D6409F','eye','Leitura crítica'],media:['#E5484D','image','Figuras e tabelas'],notas:['#687076','note','Minhas anotações']};
+const artLegend=()=>'<div class="artleg" aria-label="Cores dos blocos">'+[['resumo','Pergunta / Objetivo'],['metodos','Métodos'],['resultados','Resultados'],['quotes','Citações e trechos'],['media','Figuras e tabelas'],['critica','Leitura crítica']].map(x=>{const c=ART_CC[x[0]];return '<button class="artlg" style="--sc:'+c[0]+'" data-a="art-jump" data-k="'+x[0]+'">'+ic(c[1],13)+x[1]+'</button>';}).join('')+'</div>';
 const artEditBtn=(a,k)=>'<button class="btn sm" data-a="art-sec" data-id="'+a.id+'" data-k="'+k+'">'+ic('edit',14)+' Editar</button>';
 const artInl=(a,f,ph,rows)=>'<textarea class="artinl" data-aedit="'+f+'" data-id="'+a.id+'" rows="'+(rows||3)+'" placeholder="'+esc(ph)+'">'+esc(a[f]||'')+'</textarea>';
 const artQLine=(a,f,ph)=>'<input class="artql" data-ql="'+f+'" data-id="'+a.id+'" placeholder="'+esc(ph)+'" autocomplete="off">';
@@ -16419,7 +16430,7 @@ function artDetail(a){
     (lk?'<button class="btn sm '+(pd?'':'primary')+'" data-a="art-link" data-id="'+a.id+'">'+ic('external',14)+' '+lk+'</button>':'')+(doiUrl?'<a class="btn sm" href="'+esc(doiUrl)+'" target="_blank" rel="noopener">DOI</a>':'')+
     '<button class="btn sm ghost" data-a="art-sched" data-id="'+a.id+'">'+ic('calendar',14)+' Agendar leitura</button><button class="btn sm ghost" data-a="art-rev" data-id="'+a.id+'" title="Cria a nota do artigo e coloca na revisão (D+1)">'+ic('repeat',14)+' Revisar</button><button class="btn sm ghost" data-a="art-note" data-id="'+a.id+'">'+ic(a.noteId&&noteById(a.noteId)?'note':'filePlus',14)+' '+(a.noteId&&noteById(a.noteId)?'Abrir nota':'Criar nota')+'</button>'+
     '<button class="btn sm pgb" data-a="art-pg" data-t="art_extrair" data-id="'+a.id+'" title="O Pingado lê o texto que você colar e propõe o fichamento"><span class="pgbi16">'+pgMascot('idle',16)+'</span> Preencher</button><button class="btn sm pgb" data-a="art-pg" data-t="art_critica" data-id="'+a.id+'" title="Leitura crítica com o Pingado"><span class="pgbi16">'+pgMascot('idle',16)+'</span> Ler criticamente</button></div></div>';
-  h+=artBox('cite','Como citar este artigo',null,'<div class="seg">'+[['abnt','ABNT'],['vancouver','Vancouver'],['apa','APA']].map(f=>'<button class="'+(fmt===f[0]?'on':'')+'" data-a="art-fmt" data-v="'+f[0]+'">'+f[1]+'</button>').join('')+'</div>',
+  h+=artLegend()+artBox('cite','Como citar este artigo',null,'<div class="seg">'+[['abnt','ABNT'],['vancouver','Vancouver'],['apa','APA']].map(f=>'<button class="'+(fmt===f[0]?'on':'')+'" data-a="art-fmt" data-v="'+f[0]+'">'+f[1]+'</button>').join('')+'</div>',
     '<p class="artcite" id="artRefTxt">'+esc(artRef(a,fmt))+'</p><div class="artbar"><button class="btn sm primary" data-a="art-cref" data-id="'+a.id+'">'+ic('copy',14)+' Copiar referência</button><button class="btn sm" data-a="art-cin" data-id="'+a.id+'">'+ic('copy',14)+' Copiar '+esc(artIn(a,fmt))+'</button><button class="btn sm ghost" data-a="art-cbib" data-id="'+a.id+'">BibTeX</button><button class="btn sm ghost" data-a="art-cris" data-id="'+a.id+'">RIS</button></div>');
   const topics=a.topics.length?'<ul class="artul">'+a.topics.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'';
   const resumo=(a.question?'<div class="artlead"><span>Pergunta central</span>'+esc(a.question)+'</div>':'')+(topics?'<h4>Principais tópicos</h4>'+topics:'')+artQLine(a,'topics','Adicionar um tópico (Enter)')+artRows([['Conclusão dos autores',a.conclusion],['Limitações',a.limits],['Como posso usar',a.apply]]);
@@ -16655,6 +16666,7 @@ Object.assign(ACT,{
   'art-fav'(el){const a=artById(el.dataset.id);if(!a)return;a.fav=!a.fav;a.updated=Date.now();save();renderMain();},
   'art-st'(el){const a=artById(el.dataset.id);if(!a)return;const v=el.dataset.v;if(a.status!==v&&v==='lido')a.readAt=Date.now();a.status=v;a.updated=Date.now();save();renderMain();},
   'art-star'(el){const a=artById(el.dataset.id),n=Number(el.dataset.n);if(!a)return;a.stars=a.stars===n?0:n;a.updated=Date.now();save();renderMain();},
+  'art-jump'(el){const k=el.dataset.k;UI.artFold=UI.artFold||{};UI.artFold[k]=S.prefs.artCmp?false:false;renderMain();const t=$('#artsec_'+k);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},
   'art-sec'(el){artSecForm(el.dataset.id,el.dataset.k);},
   'art-item'(el){artItemForm(el.dataset.id,el.dataset.l,el.dataset.i||'');},
   'art-idel'(el){const a=artById(el.dataset.id);if(!a)return;const l=el.dataset.l,i=a[l].findIndex(z=>z.id===el.dataset.i);if(i<0)return;const it=a[l][i];a[l].splice(i,1);a.updated=Date.now();save();renderMain();toastUndo('Item excluído.',()=>{a[l].splice(Math.min(i,a[l].length),0,it);save();renderMain();});},
@@ -18062,7 +18074,7 @@ function crsPgApply(){
 }
 function crsFlashFor(ids){
   const out=[];crsList().forEach(c=>crsLessons(c).forEach(x=>{
-    if(!crsFocos(c,x.m,x.l).some(i=>ids.indexOf(i)>=0))return;
+    if(!focoExpand(crsFocos(c,x.m,x.l)).some(i=>ids.indexOf(i)>=0))return;
     if(x.l.flash)out.push({c:c,m:x.m,l:x.l,p:null});else x.l.parts.filter(p=>p.flash).forEach(p=>out.push({c:c,m:x.m,l:x.l,p:p}));
   }));return out;
 }
@@ -18072,7 +18084,7 @@ function crsFlashBox(ids,why){
 }
 function focoWeakNames(names){const E=mfR();let ok=0,er=0;const nn=names.map(norm);(MFD.idx||[]).forEach(q=>{if(nn.indexOf(norm(q.foco))<0)return;const r=E[q.id];if(r&&r[1]===1)ok++;else if(r&&r[1]===0)er++;});const t=ok+er;return {ok:ok,er:er,weak:(er>=3&&er/t>=.4)||(t>=5&&ok/t<.6)};}
 function crsFlashForNames(names){const ids=(S.focos||[]).filter(f=>names.some(n=>norm(n)===norm(f.name))).map(f=>f.id),w=focoWeakNames(names);return w.weak?crsFlashBox(ids,'Você está errando bastante este foco ('+w.er+' erradas). Veja estas aulas rápidas.'):'';}
-function crsFocoLessons(f){const out=[];crsList().forEach(c=>crsLessons(c).forEach(x=>{if(crsFocos(c,x.m,x.l).indexOf(f.id)>=0)out.push(x);}));return out;}
+function crsFocoLessons(f){const out=[];crsList().forEach(c=>crsLessons(c).forEach(x=>{if(focoExpand(crsFocos(c,x.m,x.l)).indexOf(f.id)>=0)out.push(x);}));return out;}
 function crsFocoHTML(f){
   const L=crsFocoLessons(f);if(!L.length)return '<div class="muted small" style="padding:6px 0">Nenhuma aula ligada a este foco. Em Documentos > Aulas, escolha o foco no curso, no módulo ou na aula.</div>';
   const g={};L.forEach(x=>(g[x.c.id]=g[x.c.id]||[]).push(x));
@@ -18842,22 +18854,30 @@ Object.assign(ACT,{
    e tarefas podem citar um ou mais Focos, e cada Foco mostra tudo o que está ligado a ele.
    ========================================================================== */
 const MOD_ICO=[[/cardiolog/i,'heart'],[/pneumolog/i,'lungs'],[/pediatr|neonat|puericult/i,'mamadeira'],[/reumat/i,'ligamento'],[/psiquiatr/i,'puzzle'],[/neurolog/i,'igBrain'],[/nefrolog/i,'igKidney'],[/urolog/i,'prostata'],[/gastro/i,'estomago'],[/hepat/i,'figado'],[/coloproct|proctolog/i,'intestino'],[/ginec|obstet/i,'uterus'],[/mastolog/i,'mama'],[/dermat/i,'pele'],[/oftalm/i,'eye'],[/otorrino/i,'ear'],[/hematolog/i,'hemacia'],[/oncolog/i,'celula'],[/endocrinolog/i,'hormonio'],[/diabet/i,'glicosimetro'],[/infectolog|parasit/i,'igBug'],[/vascular|angiolog/i,'vaso'],[/ortoped|trauma/i,'igBone'],[/fisiatr|reabilit/i,'cadeira_rodas'],[/geriatr/i,'muleta'],[/anestes/i,'mask'],[/urg[eê]nc|emerg|terapia intensiva/i,'ambulance'],[/cirurgi/i,'igScalpel'],[/radiolog|imagem/i,'igXray'],[/imuniz|vacin/i,'vacina'],[/hemoter|transfus/i,'bolsa_sangue']];
-const focoById=id=>(S.focos||[]).find(f=>f.id===id);
+const focoById=id=>{if(isModTok(id)){const p=id.slice(4).split('|');return {id:id,area:p[0],mod:p[1],name:p[1],pseudo:true};}return (S.focos||[]).find(f=>f.id===id);};
 const areaById=id=>(S.areas||[]).find(a=>a.id===id);
-const focoIdsOf=o=>Array.isArray(o&&o.focoIds)?o.focoIds:[];
+const isModTok=x=>typeof x==='string'&&x.indexOf('mod:')===0;
+const modTok=(area,mod)=>'mod:'+area+'|'+mod;
+// "mod:área|módulo" vale para todos os focos daquela subárea, inclusive os que forem criados depois
+function focoExpand(raw){
+  if(!raw.some(isModTok))return raw;const out=[];
+  raw.forEach(x=>{if(isModTok(x)){const p=x.slice(4).split('|');(S.focos||[]).forEach(f=>{if(f.area===p[0]&&f.mod===p[1]&&out.indexOf(f.id)<0)out.push(f.id);});}else if(out.indexOf(x)<0)out.push(x);});
+  return out;
+}
+const focoIdsOf=o=>focoExpand(Array.isArray(o&&o.focoIds)?o.focoIds:[]);
 function focoStyle(f){
   const ar=areaById(f.area)||{name:'',icon:'tag',color:'#5B6B85'},m=MOD_ICO.find(x=>f.mod!=='Princípios'&&x[0].test(f.mod));
   return {icon:f.icon||(m?m[1]:ar.icon),color:ar.color,area:ar};
 }
 function focoPill(f,short){
-  if(!f)return '';const st=focoStyle(f),txt=short?f.name:[st.area.name,f.mod,f.name].join(' › ');
-  return '<span class="fpill" style="--fc:'+esc(st.color)+'" title="'+esc([st.area.name,f.mod,f.name].join(' › '))+'">'+icoHTML(st.icon,13)+'<span>'+esc(txt)+'</span></span>';
+  if(!f)return '';const st=focoStyle(f),path=f.pseudo?[st.area.name,f.mod+' (toda a subárea)']:[st.area.name,f.mod,f.name],txt=short?(f.pseudo?f.mod+' (subárea)':f.name):path.join(' › ');
+  return '<span class="fpill" style="--fc:'+esc(st.color)+'" title="'+esc(path.join(' › '))+'">'+icoHTML(st.icon,13)+'<span>'+esc(txt)+'</span></span>';
 }
-const focoChips=o=>focoIdsOf(o).map(focoById).filter(Boolean).map(f=>focoPill(f)).join('');
+const focoChips=o=>(Array.isArray(o&&o.focoIds)?o.focoIds:[]).map(focoById).filter(Boolean).map(f=>focoPill(f)).join('');
 function focoItems(){
   try{skSyncFocos();}catch(e){}
   return (S.focos||[]).slice().sort((a,b)=>{const x=areaById(a.area),y=areaById(b.area);return ((x?S.areas.indexOf(x):9)-(y?S.areas.indexOf(y):9))||a.mod.localeCompare(b.mod,'pt-BR')||a.name.localeCompare(b.name,'pt-BR');})
-    .map(f=>({id:f.id,label:f.name,sub:((areaById(f.area)||{}).name||'')+' › '+f.mod}));
+    .reduce((o,f)=>{const k=f.area+'|'+f.mod;if(o.last!==k){o.last=k;o.l.push({id:modTok(f.area,f.mod),label:'Toda a subárea: '+f.mod,sub:((areaById(f.area)||{}).name||'')+' › '+f.mod+' (todos os focos)'});}o.l.push({id:f.id,label:f.name,sub:((areaById(f.area)||{}).name||'')+' › '+f.mod});return o;},{l:[],last:''}).l;
 }
 const focoPickHTML=(name,sel)=>pickerHTML(name,focoItems(),sel||[],'Foco');
 function focoLinked(f){
@@ -18948,7 +18968,7 @@ function focoForm(id){
     '<label class="f">Nome<input name="name" required value="'+esc(f?f.name:'')+'" autocomplete="off"></label>'+
     '<div class="fgrid"><label class="f">Grande área<select name="area">'+areas.map(a=>'<option value="'+a.id+'" '+((f?f.area:UI.ftArea||areas[0].id)===a.id?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select></label>'+
     '<label class="f">Módulo<input name="mod" list="ftmods" value="'+esc(f?f.mod:'')+'" autocomplete="off"><datalist id="ftmods">'+Array.from(new Set((S.focos||[]).map(x=>x.mod))).map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist></label></div>'+
-    '<div class="f"><span>Focos correlatos <small>temas que se sobrepõem em outras áreas</small></span>'+pickerHTML('relf',focoItems().filter(i=>!f||i.id!==f.id),(f&&f.relatedFocoIds)||[],'Escolher focos correlatos')+'</div>'+
+    '<div class="f"><span>Focos correlatos <small>temas que se sobrepõem em outras áreas</small></span>'+pickerHTML('relf',focoItems().filter(i=>!isModTok(i.id)&&(!f||i.id!==f.id)),(f&&f.relatedFocoIds)||[],'Escolher focos correlatos')+'</div>'+
     iconPickHTML(f&&f.icon,'')+
     '<div class="ff">'+(f?'<button type="button" class="btn danger" data-a="ft-del" data-id="'+f.id+'">Excluir</button>':'')+'<span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn primary">Salvar</button></div></form>');
   iconPickBind($('#fFoco'));
