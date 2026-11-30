@@ -2851,7 +2851,7 @@ html[data-theme="dark"]{--acc:#93ABFF;--accs:#252E52;--pbg:#34437A;--pfg:#E4EAFF
 .mfchip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mffp{white-space:normal}.mffp>span{white-space:normal;overflow:visible}
 html[data-theme="dark"] .fpill{background:color-mix(in srgb,var(--fc) 18%,var(--card));color:color-mix(in srgb,var(--fc) 70%,#fff)}
-.mfnota .btn.primary{margin-left:2px}
+.mfnota .btn.primary{margin-left:2px}.mfnw{flex:1 1 100%;display:flex;flex-direction:column;gap:6px}.cadit .dannEd{margin:6px 0;max-height:260px}
 /* caderno de erros */
 .cadit{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card)}
 .cadt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:8px 0 4px}
@@ -14493,6 +14493,11 @@ function mfFav(id){
   if(MFD.est.f[id]){const ch=MFD.est.f[id],r=MFD.T.Favoritas.get(ch);mfPut('Favoritas',r?r.bloco:mfBloco('Favoritas'),ch,null);delete MFD.est.f[id];return false;}
   const ch=mfChave();mfPut('Favoritas',mfBloco('Favoritas'),ch,[MFD.user,id,new Date().toISOString()]);MFD.est.f[id]=ch;return true;
 }
+// anotação da questão com formatação (negrito, itálico, marcadores e imagens): o MedFisher guarda só o texto; o formato fica aqui
+const mfAnnH=id=>{const e=cadByQ(id);return (e&&e.html)||((S.prefs.mfAnnH||{})[id])||'';};
+function mfAnnInit(id,nota){const h=mfAnnH(id),t=nota?String(nota[2]||''):'';return h&&(!t||noteText({html:h}).trim()===t.trim()||/<img/.test(h))?cleanHTML(h):esc(t).replace(/\n/g,'<br>');}
+function mfAnnGet(){const ed=$('#mfNota');if(!ed)return {t:'',h:''};const h=cleanHTML(ed.innerHTML);return {t:(ed.innerText||'').trim(),h:/<(b|i|strong|em|ul|ol|li|img)\b/i.test(h)?h:''};}
+function mfAnnStore(id,h){S.prefs.mfAnnH=S.prefs.mfAnnH||{};if(h)S.prefs.mfAnnH[id]=h;else delete S.prefs.mfAnnH[id];const e=cadByQ(id);if(e){e.html=h;}save();}
 function mfNota(id,texto,revisar){
   let ch=null,bl=null;MFD.T.Anotacoes.forEach((r,c)=>{if(String(r.v[0])===MFD.user&&String(r.v[1])===id){ch=c;bl=r.bloco;}});
   texto=String(texto||'').slice(0,5000);
@@ -14561,7 +14566,7 @@ function mfQHTML(){
     (disc?mfDiscHTML(q,Q,r,m,imgs):    '<div class="mfalts">'+Q.alternativas.map(a=>{let cl='';if(rev){if(a.letra===Q.gabarito&&!q.anul)cl=' ok';else if(a.letra===marcada)cl=' bad';}else if(a.letra===marcada)cl=' sel';
       return '<button class="mfalt'+cl+'" data-a="mf-alt" data-l="'+esc(a.letra)+'" '+(r?'disabled':'')+'><b>'+esc(a.letra)+'</b><span>'+esc(a.texto)+'</span></button>'+(rev&&a.comentario?'<div class="mfcom">'+esc(a.comentario)+'</div>':'');}).join('')+'</div>'+
     (rev?'<div class="mfres">'+(q.anul?'Anulada.':'Gabarito: <b>'+esc(Q.gabarito)+'</b>'+(r&&r[1]===1?' | você acertou':r&&r[1]===0?' | você marcou '+esc(marcada):''))+'</div>'+mfCauseHTML(id,r)+(Q.comentario?'<div class="mfcomg"><b>Comentário</b>'+mfTxtB(Q.comentario)+imgs('comentario')+'</div>':''):'<div class="ff"><span class="sp"></span><button class="btn" data-a="mf-reveal">Ver gabarito sem responder</button></div>'))+
-    '<div class="mfnota"><textarea id="mfNota" rows="2" placeholder="Anotação" aria-label="Anotação">'+esc(nota?nota[2]:'')+'</textarea><label class="chip cb"><input type="checkbox" id="mfRev" '+(MFD.est.v[id]?'checked':'')+'><span>Revisar depois</span></label><button class="btn sm" data-a="mf-nota">Salvar anotação</button><button class="btn sm '+(wrong&&!inCad?'primary':'')+'" id="mfCad" data-a="mf-cad">'+(inCad?ic('check',14)+' No caderno':'Enviar ao caderno')+'</button></div>'+
+    '<div class="mfnota"><div class="mfnw">'+'<div class="dann-tb"><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="bold" title="Negrito" aria-label="Negrito">'+ic('bold',14)+'</button><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="italic" title="Itálico" aria-label="Itálico">'+ic('italic',14)+'</button><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="insertUnorderedList" title="Lista com marcadores" aria-label="Lista">'+ic('list',14)+'</button><span class="muted small">Cole imagens no texto</span></div>'+'<div id="mfNota" class="dannEd ned" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Anotação" aria-label="Anotação">'+mfAnnInit(id,nota)+'</div></div><label class="chip cb"><input type="checkbox" id="mfRev" '+(MFD.est.v[id]?'checked':'')+'><span>Revisar depois</span></label><button class="btn sm" data-a="mf-nota">Salvar anotação</button><button class="btn sm '+(wrong&&!inCad?'primary':'')+'" id="mfCad" data-a="mf-cad">'+(inCad?ic('check',14)+' No caderno':'Enviar ao caderno')+'</button></div>'+
     '<div class="ff"><button class="btn sm" data-a="mf-send">'+ic('download',14)+' Enviar para Notas</button><span class="sp"></span>'+((m.ids.length>1||m.rv)?'<button class="btn sm" data-a="mf-nav" data-d="-1" '+(m.i?'':'disabled')+'>'+ic('chevL',14)+'</button><button class="btn sm primary" data-a="mf-nav" data-d="1">'+(m.i<m.ids.length-1?'Próxima':'Concluir')+'</button>':'')+'</div></div>';
 }
 async function mfShowQ(){
@@ -14922,7 +14927,7 @@ Object.assign(ACT,{
   'mf-alt'(el){const m=UI.mfq;if(!m)return;const id=m.ids[m.i],c=mfAnswer(id,el.dataset.l,(Date.now()-(UI.mfT||Date.now()))/1000);if(m.res)m.res.push(c===1);mfShowQ();},
   'mf-reveal'(){const m=UI.mfq;if(!m)return;m.show=true;mfShowQ();},
   'mf-fav'(){const m=UI.mfq;if(!m)return;mfFav(m.ids[m.i]);mfShowQ();},
-  'mf-nota'(){const m=UI.mfq;if(!m)return;mfNota(m.ids[m.i],$('#mfNota').value,$('#mfRev').checked);toast('Anotação salva.');},
+  'mf-nota'(){const m=UI.mfq;if(!m)return;const id=m.ids[m.i],a=mfAnnGet();mfNota(id,a.t,$('#mfRev').checked);mfAnnStore(id,a.h);toast('Anotação salva.');},
   'mf-send'(){mfEnviar();},
   'mf-report'(){const m=UI.mfq;if(!m)return;const id=m.ids[m.i];askText('Descreva o problema','',v=>{mfPut('Reportes',mfBloco('Reportes'),mfChave(),[MFD.user,id,String(v).trim().slice(0,2000),new Date().toISOString()]);toast('Problema registrado.');setTimeout(mfShowQ,0);});},
   'mf-trilha'(){
@@ -17889,11 +17894,12 @@ const cadByQ=qid=>(S.cad||[]).find(e=>e.qid===qid);
 const cadOf=f=>(S.cad||[]).filter(e=>norm(e.foco)===norm(f.name)).sort((a,b)=>(b.created||0)-(a.created||0));
 function cadSend(){
   const m=UI.mfq,id=m&&m.ids[m.i],q=id&&MFD.byId[id];if(!q)return;
-  const txt=String(($('#mfNota')||{}).value||'').trim(),rev=!!($('#mfRev')||{}).checked,r=MFD.est.r[id];
+  const A=mfAnnGet(),txt=A.t,rev=!!($('#mfRev')||{}).checked,r=MFD.est.r[id];
   try{mfNota(id,txt,rev);}catch(e){}
   S.cad=S.cad||[];const now=Date.now(),e=cadByQ(id);
-  const d={qid:id,foco:q.foco||'Sem foco',sub:q.sub||'',area:q.area||'',inst:q.inst,ano:q.ano,num:q.num,prova:mfProvaLbl(q),text:txt,marcada:r?r[0]:'',certa:r?r[1]:null,gab:String(q.v[10]||''),enun:String(q.v[8]||'').slice(0,600),updated:now};
+  const d={qid:id,foco:q.foco||'Sem foco',sub:q.sub||'',area:q.area||'',inst:q.inst,ano:q.ano,num:q.num,prova:mfProvaLbl(q),text:txt,html:A.h,marcada:r?r[0]:'',certa:r?r[1]:null,gab:String(q.v[10]||''),enun:String(q.v[8]||'').slice(0,600),updated:now};
   if(e)Object.assign(e,d);else S.cad.push(Object.assign({id:uid(),created:now},d));
+  S.prefs.mfAnnH=S.prefs.mfAnnH||{};if(A.h)S.prefs.mfAnnH[id]=A.h;else delete S.prefs.mfAnnH[id];
   save();toast((e?'Atualizado no caderno de ':'Enviado ao caderno de ')+d.foco+'.');
   const b=$('#mfCad');if(b){b.classList.remove('primary');b.innerHTML=ic('check',14)+' No caderno';}
 }
@@ -17904,7 +17910,7 @@ function cadHTML(f){
     '<article class="cadit"><div class="mfchips"><span class="mfchip">'+ic('cap',13)+'<span>'+esc(e.prova||'')+'</span></span>'+mfFocoPill(e)+'</div>'+
     '<div class="cadt"><b>Questão '+esc(e.num)+'</b><span class="muted small">'+(e.marcada?'marquei '+esc(e.marcada)+' | ':'')+'gabarito '+esc(e.gab||'-')+' | '+fmtDM(new Date(e.created||Date.now()).toISOString().slice(0,10))+'</span></div>'+
     (e.enun?'<details class="cade"><summary>Enunciado</summary><p>'+esc(e.enun)+(e.enun.length>=600?'…':'')+'</p></details>':'')+
-    '<textarea class="cadtx" data-cad="'+e.id+'" rows="2" placeholder="Minha anotação sobre este erro" aria-label="Anotação">'+esc(e.text||'')+'</textarea>'+
+    '<div class="dann-tb"><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="bold" title="Negrito" aria-label="Negrito">'+ic('bold',14)+'</button><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="italic" title="Itálico" aria-label="Itálico">'+ic('italic',14)+'</button><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="insertUnorderedList" title="Lista com marcadores" aria-label="Lista">'+ic('list',14)+'</button><span class="muted small">Cole imagens no texto</span></div>'+'<div class="dannEd cadEd ned" contenteditable="true" role="textbox" aria-multiline="true" data-cad="'+e.id+'" data-ph="Minha anotação sobre este erro" aria-label="Anotação">'+(e.html?cleanHTML(e.html):esc(e.text||'').replace(/\n/g,'<br>'))+'</div>'+
     '<div class="artitact"><button class="btn sm" data-a="cad-open" data-q="'+esc(e.qid)+'">Abrir questão</button><button class="btn sm ghost" data-a="cad-del" data-id="'+e.id+'" data-f="'+f.id+'">Remover</button></div></article>').join('');
 }
 Object.assign(ACT,{
@@ -17914,7 +17920,7 @@ Object.assign(ACT,{
   'cad-all'(el){const f=focoById(el.dataset.id);if(!f)return;const ids=cadOf(f).map(e=>e.qid).filter(i=>MFD.byId[i]);if(!ids.length){toast('Abra a aba Questões uma vez para carregar o banco.');return;}closeModal();UI.tab='questoes';UI.mfq={ids:ids,i:0,show:false,train:true,res:[]};renderTabs();renderMain();mfShowQ();},
   'cad-del'(el){const i=(S.cad||[]).findIndex(e=>e.id===el.dataset.id);if(i<0)return;const e=S.cad[i];S.cad.splice(i,1);save();const f=focoById(el.dataset.f);if(f)openModal(focoModalHTML(f,'caderno'));toastUndo('Removido do caderno.',()=>{S.cad.splice(Math.min(i,S.cad.length),0,e);save();const g=focoById(el.dataset.f);if(g&&!$('#modal').hidden)openModal(focoModalHTML(g,'caderno'));});}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.cad){const x=(S.cad||[]).find(z=>z.id===t.dataset.cad);if(x){x.text=t.value.trim();x.updated=Date.now();save();}}});
+document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('cadEd')&&t.dataset.cad){const x=(S.cad||[]).find(z=>z.id===t.dataset.cad);if(x){const h=cleanHTML(t.innerHTML);x.text=(t.innerText||'').trim();x.html=/<(b|i|strong|em|ul|ol|li|img)\b/i.test(h)?h:'';x.updated=Date.now();S.prefs.mfAnnH=S.prefs.mfAnnH||{};if(x.html)S.prefs.mfAnnH[x.qid]=x.html;else delete S.prefs.mfAnnH[x.qid];save();}}});
 
 /* ===== Aulas e cursos (dentro de Documentos): player no site, notas ao lado, sessões de estudo ===== */
 const CRS_KINDS=[['video','Vídeo'],['pdf','PDF'],['doc','Documento'],['link','Link']];
@@ -18081,7 +18087,7 @@ Object.assign(ACT,{
     if(!t&&!/<img/.test(h)){toast('Escreva a anotação.');return;}
     d.anns=d.anns||[];d.anns.unshift({id:uid(),t:t,h:h,ref:(($('#dannRef')||{}).value||'').trim(),at:Date.now()});d.updated=Date.now();save();
     $('#dannList').innerHTML=dannListHTML(d);ed.innerHTML='';$('#dannRef').value='';},
-  'dann-fmt'(el){const ed=$('#dannTxt');if(!ed)return;ed.focus();document.execCommand(el.dataset.f,false,null);},
+  'dann-fmt'(el){const box=el.closest('.dann-new,.mfnw,.cadit'),ed=(box&&$('.dannEd',box))||$('#dannTxt');if(!ed)return;ed.focus();document.execCommand(el.dataset.f,false,null);},
   'dann-note'(el){const d=docById(el.dataset.id),x=d&&(d.anns||[]).find(a=>a.id===el.dataset.aid);if(!x)return;
     const n=normNote({id:uid(),type:'nota',title:'Anotação: '+d.title+(x.ref?' ('+x.ref+')':''),html:'<p><b>Arquivo:</b> '+esc(d.title)+(d.link?' <a href="'+esc(normUrl(d.link))+'" target="_blank" rel="noopener">link</a>':'')+'</p>'+(x.h?cleanHTML(x.h):'<p>'+esc(x.t)+'</p>'),folderId:'',catId:d.catId||'',cd:null,focoIds:(d.focoIds||[]).slice(),created:Date.now(),updated:Date.now()});
     S.notes.push(n);save();toast('Nota criada em Notas.');},
