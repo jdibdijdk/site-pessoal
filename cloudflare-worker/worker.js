@@ -386,9 +386,9 @@ async function gallery(request, env, u) {
       if (!/^[\w-]{10,}$/.test(id)) return out({ error: 'Este link não é de uma pasta do Drive.' }, 400);
       const r = await fetch('https://drive.google.com/embeddedfolderview?id=' + id, { headers: hdr, redirect: 'follow' });
       if (!r.ok) return out({ error: 'O Drive não abriu a pasta (erro ' + r.status + '). Ela precisa estar compartilhada com “qualquer pessoa com o link”.' }, 502);
-      const g = gdParse((await r.text()).slice(0, 1500000));
+      const g = gdParse((await r.text()).slice(0, 8000000));
       if (!g.items.length && !g.folders.length) return out({ error: 'Não encontrei arquivos nesta pasta. Confira se ela está compartilhada com “qualquer pessoa com o link”.' }, 404);
-      return out({ kind: 'drive', id: id, url: 'https://drive.google.com/drive/folders/' + id, title: g.title, items: g.items.slice(0, 400), folders: g.folders.slice(0, 100) });
+      return out({ kind: 'drive', id: id, url: 'https://drive.google.com/drive/folders/' + id, title: g.title, items: g.items.slice(0, 5000), folders: g.folders.slice(0, 2000) });
     }
     if (host === 'photos.app.goo.gl' || host === 'photos.google.com' || host === 'goo.gl') {
       const r = await fetch(t, { headers: hdr, redirect: 'follow' });
