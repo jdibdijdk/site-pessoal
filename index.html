@@ -3045,9 +3045,10 @@ body.dens-c .llist .nrow{min-height:40px;padding:2px 10px}
 .dtt .lthw{width:44px;height:44px}
 .dvgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
 .dvside{display:flex;flex-direction:column;gap:8px;max-height:72vh;overflow:auto}.dvh{font-size:13px}
-.dann{border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--card)}.dann-h{display:flex;align-items:center;gap:6px}.dann-t{white-space:pre-wrap;font-size:13.5px;margin-top:3px}
+.dann{border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--card)}.dann-h{display:flex;align-items:center;gap:6px}.dann-t{font-size:13.5px;margin-top:3px;overflow-wrap:anywhere}
 .dann-new{display:flex;flex-direction:column;gap:6px}.dann-new textarea,.dann-new input{width:100%}
 .pgrp{font-size:11.5px;font-weight:700;color:var(--mut);padding:6px 2px 2px;letter-spacing:.02em;display:flex;align-items:center;gap:4px}
+.dannEd{min-height:70px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13.5px;outline:none;background:var(--card)}.dannEd:empty::before{content:attr(data-ph);color:var(--mut2)}.dann-tb{display:flex;align-items:center;gap:4px}.dann-t ul,.dannEd ul{margin:4px 0;padding-left:20px}.dannEd img,.dann-t img,.crsne img{max-width:100%;height:auto;border-radius:6px}
 @media(max-width:760px){.dvgrid{grid-template-columns:1fr}.dvside{max-height:none}}
 .icon-btn.on{color:var(--accf)}
 @media(max-width:900px){
@@ -3058,6 +3059,9 @@ body.dens-c .llist .nrow{min-height:40px;padding:2px 10px}
   .crsn{height:auto;min-height:280px}.crsne{min-height:200px}
 }
 @media(orientation:landscape) and (max-height:520px){.crsplay .crsp:has(.crsfr.v){position:static}.crsfr.v{max-height:84vh;margin:0 auto}.crsplay{grid-template-columns:1fr}}
+body .trow .tsub,body .trow .tsub span{font-size:12.5px;line-height:1.35}body .trow .tsub span{color:var(--mut)}body .trow .tsub.done span{opacity:.55}body .tsubs .tsnew{font-size:12.5px}
+.tiporow{display:inline-flex;align-items:center;gap:6px;margin-right:10px}.tiporow select{max-width:190px}
+.bagbox{margin:0}.bagbox .plist{padding:8px}
 </style>
 </head>
 <body>
@@ -4218,6 +4222,11 @@ function kitDlg(id){
   });
 }
 // modelos de atividade (offline): chips no topo do formulário
+function tipoTplRow(a0,tipos,p){
+  const tp='<label class="tiporow"><span class="lbl">Tipo de atividade:</span><select name="tipoAtv" aria-label="Tipo de atividade"><option value="">Automático (pela categoria)</option>'+tipos.map(k=>'<option '+sel(k,p.tipoAtv)+'>'+esc(k)+'</option>').join('')+'</select></label>';
+  if(a0)return '<div class="qrow tplrow">'+tp+'</div>';
+  return tplRowHTML().replace('<span class="lbl">Modelos:</span>',tp+'<span class="lbl">Modelos:</span>');
+}
 function tplRowHTML(){
   return '<div class="qrow tplrow"><span class="lbl">Modelos:</span>'+(S.templates||[]).map(t=>'<span class="atpl"><button type="button" class="chip" data-a="tpl-use" data-id="'+t.id+'" title="Aplicar o modelo">'+esc(t.name)+'</button><button type="button" class="icon-btn sm" data-a="tpl-del" data-id="'+t.id+'" aria-label="Excluir modelo">'+ic('x',12)+'</button></span>').join('')+
     '<span class="atpl new"><input id="tplName" placeholder="Nome do modelo" autocomplete="off" aria-label="Nome do modelo"><button type="button" class="chip" data-a="tpl-save">'+ic('plus',13)+' Salvar como modelo</button></span></div>';
@@ -5221,7 +5230,7 @@ function taskRow(t){
     '<button class="icon-btn" data-a="del-task" data-id="'+t.id+'" title="Excluir" aria-label="Excluir">'+ic('trash',17)+'</button></div></div>';
 }
 const docPending=d=>d.todo.filter(x=>!x.done).length;
-const T_GRPS=[['prazo','Prazo'],['cat','Categoria'],['grupo','Grupo'],['ativ','Atividade']];
+const T_GRPS=[['prazo','Prazo'],['cat','Categoria'],['ativ','Atividade']];
 const tGrp=()=>T_GRPS.some(x=>x[0]===S.prefs.tgrp)?S.prefs.tgrp:'prazo';
 function taskGroupKey(t,mode){
   if(mode==='cat'){const c=catById(t.catId);return c?catPath(c.id).map(x=>x.name).join(' › '):'Sem categoria';}
@@ -6136,6 +6145,10 @@ function pickerHTML(name,items,sel,label){
 }
 const pickedValues=(root,name)=>$$('[data-pick="'+name+'"] input:checked',root).map(i=>i.value);
 const linkItems=()=>S.links.map(l=>({id:l.id,label:l.title,sub:l.cat}));
+const bagBox=(inner,n)=>'<details class="picker bagbox"><summary>Selecionar<span class="pc">'+bagCntTxt(n)+'</span>'+ic('chevD',14)+'</summary><div class="plist">'+inner+'</div></details>';
+const bagCntTxt=n=>n?n+(n===1?' item':' itens'):'nada selecionado';
+function bagCnt(root){$$('.bagbox',root||document).forEach(b=>{const f=b.closest('form'),n=$$('input[name=it]:checked',b).length+((f&&f.id==='fAct'&&typeof FORMPACK!=='undefined'&&FORMPACK.extras)?FORMPACK.extras.length:0);const pc=$('.pc',b);if(pc)pc.textContent=bagCntTxt(n);});}
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.bagbox'))bagCnt(e.target.closest('form'));});
 function itemsPickHTML(sel){
   const set=new Set(sel||[]);
   if(!S.items.length)return '<div class="muted small">Cadastre itens fixos em Ajustes.</div>';
@@ -6165,7 +6178,7 @@ function bagPickHTML(sel){
     '<datalist id="bagList">'+loose.map(i=>'<option value="'+esc(i.name)+'"></option>').join('')+'</datalist></div><div class="bagday muted small" id="bagday"></div>';
 }
 function renderBagSel(){
-  const box=$('#bagsel');if(!box)return;
+  const box=$('#bagsel');if(!box)return;setTimeout(()=>bagCnt(box.closest('form')),0);
   const f=box.closest('form'),ids=$$('input[name=it]:checked',f).map(i=>i.value),kits=ids.map(itemById).filter(i=>i&&i.container);
   const inKit=new Set();kits.forEach(k=>(k.inside||[]).forEach(i=>inKit.add(i)));
   $$('.kit',f).forEach(b=>{const on=ids.indexOf(b.dataset.id)>=0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
@@ -6633,7 +6646,7 @@ function openActForm(opts){
   Object.keys(has).forEach(k=>{has[k]=true;});
   const advOpen=!!(a0&&(p.teacher||p.link||p.doWhat||p.where||p.itemIds.length||p.bring||p.rev||(p.moneys||[]).length||p.taskIds.length||p.docIds.length||p.goalIds.length||p.relId||p.tipoAtv));
   openModal('<form id="fAct" class="form"><div class="fh"><h2>'+(a0?'Editar atividade':(opts.heading||'Nova atividade'))+'</h2><button type="button" class="icon-btn" data-a="cancel" aria-label="Fechar">'+ic('x')+'</button></div>'+
-    (a0?'':quickRowHTML()+tplRowHTML())+
+    (a0?'':quickRowHTML())+tipoTplRow(a0,tipos,p)+
     '<div class="f"><span>Categoria</span>'+catPickHTML('cat',p.catId)+'</div>'+
     '<div class="f"><span>Tema ou assunto</span><div class="frow" style="flex-wrap:nowrap"><input name="theme" '+(p.themeNA?'disabled':'')+' value="'+esc(p.theme)+'" autocomplete="off" style="flex:1"><label class="chip cb" title="Sem tema: o título fica só com o tipo, a disciplina e o eixo"><input type="checkbox" name="themeNA" '+(p.themeNA?'checked':'')+'><span>Sem tema</span></label></div><div class="tprev" id="tprev"></div></div>'+
     '<div class="f"><span>Horário</span><div id="slots">'+p.slots.map(slotRow).join('')+'</div><div><button type="button" class="btn sm" data-a="slot-add">'+ic('plus',14)+' Outro horário</button></div><div class="sprev" id="slotprev"></div></div>'+
@@ -6649,7 +6662,7 @@ function openActForm(opts){
     '<div class="opt" data-opt="link" '+(has.link?'':'hidden')+'><label class="f">Link útil<input name="link" inputmode="url" value="'+esc(p.link)+'" autocomplete="off"></label></div>'+
     '<div class="opt" data-opt="obj" '+(has.obj?'':'hidden')+'><label class="f">Objetivos da Atividade<textarea name="doWhat" rows="3">'+esc(p.doWhat)+'</textarea></label></div>'+
     '<div class="opt" data-opt="met" '+(has.met?'':'hidden')+'><label class="f">Metodologia<textarea name="where" rows="3">'+esc(p.where)+'</textarea></label></div>'+
-    '<div class="opt" data-opt="bag" '+(has.bag?'':'hidden')+'><div class="f"><span>O que levar</span>'+bagPickHTML(p.itemIds)+'</div>'+
+    '<div class="opt" data-opt="bag" '+(has.bag?'':'hidden')+'><div class="f"><span>O que levar</span>'+bagBox(bagPickHTML(p.itemIds),(p.itemIds||[]).length+(p.extras||[]).length)+'</div>'+
     '<div class="f"><span>Kits da mochila</span>'+pickerHTML('kits',(S.kits||[]).map(k=>({id:k.id,label:k.name,sub:(k.itemIds||[]).length+' itens'})),p.kitIds||[],'Selecionar kits')+'</div>'+
     '<details class="bagmore"'+(p.bring||Object.keys(p.plan||{}).length?' open':'')+'><summary>'+ic('settings',14)+' Aplicativos e observações</summary><div id="planbox"></div>'+
     '<label class="f">Quando arrumar / observações dos itens<textarea name="bring" rows="2" placeholder="Um item por linha">'+esc(p.bring)+'</textarea></label></details></div>'+
@@ -6663,8 +6676,7 @@ function openActForm(opts){
     '<div class="f"><span>Foco</span>'+focoPickHTML('focos',p.focoIds)+'</div>'+
     '<div class="f"><span>Baralhos <small>flashcards para estudar junto</small></span>'+pickerHTML('mdecks',deckItems(),p.deckIds||[],'Mencionar baralhos')+'</div>'+
     '</div>'+
-    '<div class="opt" data-opt="tipo" '+(has.tipo?'':'hidden')+'><div class="fgrid"><label class="f">Tipo de atividade<select name="tipoAtv"><option value="">Automático (pela categoria)</option>'+tipos.map(k=>'<option '+sel(k,p.tipoAtv)+'>'+esc(k)+'</option>').join('')+'</select></label>'+
-    '<input type="hidden" name="blockType" value="'+esc(p.blockType)+'"></div>'+
+    '<div class="opt" data-opt="tipo" '+(has.tipo?'':'hidden')+'><input type="hidden" name="blockType" value="'+esc(p.blockType)+'"><div>'+
     '<label class="chip cb" style="align-self:flex-start;margin-top:8px"><input type="checkbox" name="noArea" '+(p.noArea?'checked':'')+'><span>Título curto: sem o eixo</span></label></div>'+
     '</details>'+
     '<div class="ff">'+(a0?'<button type="button" class="btn danger" data-a="del-act" data-aid="'+a0.id+'">Excluir</button><button type="button" class="btn" data-a="dup-act" data-aid="'+a0.id+'">'+ic('copy',14)+' Duplicar</button>':'')+'<span class="sp"></span><button type="button" class="btn" data-a="cancel">Cancelar</button><button class="btn primary">Salvar</button></div></form>');
@@ -6723,10 +6735,10 @@ function openTaskForm(opts){
     '<div class="f"><span>Categoria</span>'+catPickHTML('cat',p.catId)+'</div>'+
     '<details class="adv"'+(advOpen?' open':'')+'><summary>Opções avançadas</summary>'+
     '<label class="f">Observações<textarea name="obs" rows="2" placeholder="Anotações livres sobre esta tarefa">'+esc(p.obs||'')+'</textarea></label>'+
-    '<div class="fgrid"><label class="f">Tempo estimado (min)<input type="number" name="min" min="0" step="5" value="'+esc(p.min||'')+'"></label><label class="f">Grupo <small>ex.: TCC, Estágio</small><input name="group" list="tgroups" value="'+esc(p.group||'')+'" autocomplete="off"><datalist id="tgroups">'+[...new Set(S.tasks.map(t=>t.group).filter(Boolean))].map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist></label>'+
+    '<div class="fgrid"><div class="f"><span>Tempo estimado</span><div class="frow" style="flex-wrap:nowrap;align-items:center"><select name="mh" aria-label="Horas">'+Array.from({length:13},(_,i)=>'<option value="'+i+'" '+(Math.floor((p.min||0)/60)===i?'selected':'')+'>'+i+' h</option>').join('')+'</select><select name="mm" aria-label="Minutos">'+(()=>{const mm=(p.min||0)%60,l=[0,5,10,15,20,25,30,35,40,45,50,55];if(l.indexOf(mm)<0){l.push(mm);l.sort((x,y)=>x-y);}return l.map(v=>'<option value="'+v+'" '+(mm===v?'selected':'')+'>'+v+' min</option>').join('');})()+'</select></div></div>'+
     '<label class="f">Subtarefas <small>uma por linha</small><textarea name="subs" rows="2">'+esc((p.subs||[]).map(x=>x.t).join('\n'))+'</textarea></label></div>'+
     '<label class="f">Metodologia<textarea name="where" rows="2">'+esc(p.where)+'</textarea></label>'+
-    '<div class="f"><span>O que levar / usar</span>'+itemsPickHTML(p.itemIds)+'</div><div id="planbox"></div>'+
+    '<div class="f"><span>O que levar / usar</span>'+bagBox(itemsPickHTML(p.itemIds),(p.itemIds||[]).length)+'</div><div id="planbox"></div>'+
     '<div class="fgrid"><div class="f"><span>Repetir</span><select name="repMode"><option value="">Não repete</option><option value="wk" '+sel('wk',p.repeat&&p.repeat.mode)+'>Semanal (dias da semana)</option><option value="mo" '+sel('mo',p.repeat&&p.repeat.mode)+'>Mensal (dia do mês)</option><option value="af" '+sel('af',p.repeat&&p.repeat.mode)+'>X dias após concluir</option></select></div>'+
     '<label class="f">Dia do mês ou nº de dias <small>mensal: 1–31 · após concluir: dias</small><input type="number" name="repN" min="1" max="365" value="'+esc(p.repeat&&p.repeat.mode==='mo'?p.repeat.dom:p.repeat&&p.repeat.mode==='af'?p.repeat.days:'')+'"></label></div>'+
     '<div class="f"><span>Dias da semana <small>para o modo semanal</small></span><div class="frow">'+REP_WD.map((x,i)=>'<label class="chip cb"><input type="checkbox" name="repWd" value="'+i+'" '+(p.repeat&&p.repeat.mode==='wk'&&(p.repeat.wd||[]).indexOf(i)>=0?'checked':'')+'><span>'+x+'</span></label>').join('')+'</div></div>'+
@@ -6745,7 +6757,7 @@ function openTaskForm(opts){
   f.addEventListener('submit',ev=>{
     ev.preventDefault();const E=f.elements;
     const data={title:E.title.value.trim(),notes:E.notes.value.trim(),obs:E.obs.value.trim(),where:E.where.value.trim(),plan:readPlan(f),itemIds:$$('input[name=it]:checked',f).map(i=>i.value),deadline:E.deadline.value,deadlineTime:E.deadlineTime.value,docId:E.docId.value,catId:$('[data-catpick="cat"]',f).dataset.value||'',
-      activityIds:pickedValues(f,'acts'),goalIds:pickedValues(f,'goals'),dateIds:pickedValues(f,'dates'),link:E.link.value.trim(),linkIds:pickedValues(f,'links'),deckIds:pickedValues(f,'mdecks'),moneys:readMoneys(f),group:E.group.value.trim(),min:Math.max(0,Math.round(Number(E.min.value)||0)),focoIds:pickedValues(f,'focos')};
+      activityIds:pickedValues(f,'acts'),goalIds:pickedValues(f,'goals'),dateIds:pickedValues(f,'dates'),link:E.link.value.trim(),linkIds:pickedValues(f,'links'),deckIds:pickedValues(f,'mdecks'),moneys:readMoneys(f),group:(t0&&t0.group)||'',min:Number(E.mh.value)*60+Number(E.mm.value),focoIds:pickedValues(f,'focos')};
     const old=(t0&&t0.subs)||[],used={};data.subs=E.subs.value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const m=old.find(o=>o.t===x&&!used[o.id]);if(m){used[m.id]=1;return m;}return {id:uid(),t:x,done:false,doneAt:0};});
     const rm=E.repMode.value,rn=Math.max(1,Math.min(365,Math.round(Number(E.repN.value)||0)));
     data.repeat=rm==='wk'?(()=>{const wd=$$('input[name=repWd]:checked',f).map(i=>Number(i.value));return wd.length?{mode:'wk',wd:wd}:null;})():rm==='mo'?{mode:'mo',dom:Math.min(31,rn||1)}:rm==='af'?{mode:'af',days:rn||1}:null;
@@ -18045,14 +18057,14 @@ function docMediaHTML(d){
 }
 function dannListHTML(d){
   const a=d.anns||[];
-  return a.length?a.map(x=>'<div class="dann"><div class="dann-h">'+(x.ref?'<span class="pill">'+esc(x.ref)+'</span>':'')+'<small class="muted">'+new Date(x.at).toLocaleDateString('pt-BR')+'</small><span class="sp"></span><button class="icon-btn sm" data-a="dann-del" data-id="'+d.id+'" data-aid="'+x.id+'" title="Excluir anotação" aria-label="Excluir anotação">'+ic('trash',13)+'</button></div><div class="dann-t">'+esc(x.t)+'</div></div>').join(''):'<div class="muted small">Nenhuma anotação ainda.</div>';
+  return a.length?a.map(x=>'<div class="dann"><div class="dann-h">'+(x.ref?'<span class="pill">'+esc(x.ref)+'</span>':'')+'<small class="muted">'+new Date(x.at).toLocaleDateString('pt-BR')+'</small><span class="sp"></span><button class="icon-btn sm" data-a="dann-note" data-id="'+d.id+'" data-aid="'+x.id+'" title="Enviar para o caderno (Notas)" aria-label="Enviar para Notas">'+ic('note',13)+'</button><button class="icon-btn sm" data-a="dann-del" data-id="'+d.id+'" data-aid="'+x.id+'" title="Excluir anotação" aria-label="Excluir anotação">'+ic('trash',13)+'</button></div><div class="dann-t">'+(x.h?cleanHTML(x.h):esc(x.t))+'</div></div>').join(''):'<div class="muted small">Nenhuma anotação ainda.</div>';
 }
 function docReadDlg(id){
   const d=docById(id);if(!d)return;const b=bkOfDoc(d),sib=b?bkChapters(b):[d],i=sib.indexOf(d),pv=sib[i-1],nx=sib[i+1],ext=docExt(d);
   openModal('<div class="form docread"><div class="fh"><div style="min-width:0"><div class="muted small">'+(b?esc(b.name)+' | capítulo '+(i+1)+' de '+sib.length:esc((dfolderPath(d.folderId).join(' › '))||'Documento'))+'</div><h2 style="margin:0;font-size:16px">'+esc(d.title)+'</h2></div><span class="sp"></span>'+fxTag(ext)+'<button type="button" class="icon-btn" data-a="doc-info" data-id="'+d.id+'" title="Detalhes do documento" aria-label="Detalhes">'+ic('note',18)+'</button><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
     '<div class="dvgrid"><div class="dvmain">'+docMediaHTML(d)+'</div>'+
     '<aside class="dvside"><div class="dvh"><b>'+ic('note',14)+' Anotações do arquivo</b></div><div id="dannList">'+dannListHTML(d)+'</div>'+
-    '<div class="dann-new"><input id="dannRef" placeholder="Página, minuto… (opcional)" autocomplete="off"><textarea id="dannTxt" rows="3" placeholder="Escreva uma anotação sobre este arquivo"></textarea><button type="button" class="btn sm primary" data-a="dann-add" data-id="'+d.id+'">'+ic('plus',14)+' Adicionar anotação</button></div></aside></div>'+
+    '<div class="dann-new"><input id="dannRef" placeholder="Página, minuto… (opcional)" autocomplete="off"><div class="dann-tb"><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="bold" title="Negrito" aria-label="Negrito">'+ic('bold',14)+'</button><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="italic" title="Itálico" aria-label="Itálico">'+ic('italic',14)+'</button><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="insertUnorderedList" title="Lista com marcadores" aria-label="Lista">'+ic('list',14)+'</button><span class="muted small">Cole imagens direto no texto</span></div><div id="dannTxt" class="dannEd ned" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Escreva uma anotação sobre este arquivo"></div><button type="button" class="btn sm primary" data-a="dann-add" data-id="'+d.id+'">'+ic('plus',14)+' Adicionar anotação</button></div></aside></div>'+
     '<div class="ff"><button class="btn sm" data-a="doc-read" data-id="'+(pv?pv.id:'')+'" '+(pv?'':'disabled')+'>'+ic('chevL',14)+' Anterior</button><span class="sp"></span>'+(d.link?'<a class="btn sm ghost" href="'+esc(normUrl(d.link))+'" target="_blank" rel="noopener">'+ic('external',14)+' Abrir / editar em outra aba</a>':'')+'<button class="btn sm ghost" data-a="edit-doc" data-id="'+d.id+'">'+ic('edit',14)+' Editar dados</button>'+
     '<button class="btn sm '+(d.status==='finalizado'?'':'primary')+'" data-a="doc-read-st" data-id="'+d.id+'">'+ic('check',14)+' '+(d.status==='finalizado'?'Finalizado':'Marcar como finalizado')+'</button><span class="sp"></span><button class="btn sm" data-a="doc-read" data-id="'+(nx?nx.id:'')+'" '+(nx?'':'disabled')+'>Próximo '+ic('chevR',14)+'</button></div></div>',true);
 }
@@ -18065,9 +18077,14 @@ Object.assign(ACT,{
   'bk-all'(el){$$('#fBook [data-bk]').forEach(c=>{c.checked=el.dataset.v==='1';});bkSync();},
   'bk-sync'(el){const b=bkOf(el.dataset.id);if(!b)return;toast('Procurando capítulos novos…');bkSync2(b,(n,err)=>{if(err){toast(err);return;}renderMain();toast(n?n+' capítulo(s) novo(s) adicionado(s).':'Nenhum capítulo novo.');});},
   'doc-read'(el){if(el.dataset.id)docReadDlg(el.dataset.id);},
-  'dann-add'(el){const d=docById(el.dataset.id);if(!d)return;const t=($('#dannTxt')||{}).value||'';if(!t.trim()){toast('Escreva a anotação.');return;}
-    d.anns=d.anns||[];d.anns.unshift({id:uid(),t:t.trim(),ref:(($('#dannRef')||{}).value||'').trim(),at:Date.now()});d.updated=Date.now();save();
-    $('#dannList').innerHTML=dannListHTML(d);$('#dannTxt').value='';$('#dannRef').value='';},
+  'dann-add'(el){const d=docById(el.dataset.id);if(!d)return;const ed=$('#dannTxt'),h=cleanHTML(ed?ed.innerHTML:''),t=(ed?ed.innerText:'').trim();
+    if(!t&&!/<img/.test(h)){toast('Escreva a anotação.');return;}
+    d.anns=d.anns||[];d.anns.unshift({id:uid(),t:t,h:h,ref:(($('#dannRef')||{}).value||'').trim(),at:Date.now()});d.updated=Date.now();save();
+    $('#dannList').innerHTML=dannListHTML(d);ed.innerHTML='';$('#dannRef').value='';},
+  'dann-fmt'(el){const ed=$('#dannTxt');if(!ed)return;ed.focus();document.execCommand(el.dataset.f,false,null);},
+  'dann-note'(el){const d=docById(el.dataset.id),x=d&&(d.anns||[]).find(a=>a.id===el.dataset.aid);if(!x)return;
+    const n=normNote({id:uid(),type:'nota',title:'Anotação: '+d.title+(x.ref?' ('+x.ref+')':''),html:'<p><b>Arquivo:</b> '+esc(d.title)+(d.link?' <a href="'+esc(normUrl(d.link))+'" target="_blank" rel="noopener">link</a>':'')+'</p>'+(x.h?cleanHTML(x.h):'<p>'+esc(x.t)+'</p>'),folderId:'',catId:d.catId||'',cd:null,focoIds:(d.focoIds||[]).slice(),created:Date.now(),updated:Date.now()});
+    S.notes.push(n);save();toast('Nota criada em Notas.');},
   'dann-del'(el){const d=docById(el.dataset.id);if(!d)return;const x=(d.anns||[]).find(a=>a.id===el.dataset.aid);d.anns=(d.anns||[]).filter(a=>a!==x);save();$('#dannList').innerHTML=dannListHTML(d);toastUndo('Anotação excluída.',()=>{d.anns.push(x);d.anns.sort((p,q)=>q.at-p.at);save();const l=$('#dannList');if(l)l.innerHTML=dannListHTML(d);});},
   'doc-read-st'(el){const d=docById(el.dataset.id);if(!d)return;d.status=d.status==='finalizado'?'andamento':'finalizado';save();renderMain();docReadDlg(d.id);}
 });
@@ -18429,7 +18446,15 @@ document.addEventListener('input',e=>{
   const t=e.target;if(!t||!t.classList||!t.classList.contains('crsne'))return;
   clearTimeout(crsNT);crsNT=setTimeout(()=>{const tg=crsTarget();if(!tg)return;const n=crsNote(tg,true);n.html=cleanHTML(t.innerHTML);n.updated=Date.now();save();},500);
 });
-document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('[data-a=crs-fmt]'))e.preventDefault();});
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('[data-a=crs-fmt],[data-a=dann-fmt]'))e.preventDefault();});
+// colar imagem (ou texto formatado) no meio das anotações da aula e do arquivo
+document.addEventListener('paste',async e=>{
+  const ed=e.target.closest&&e.target.closest('.crsne,.dannEd');if(!ed)return;const cd=e.clipboardData;if(!cd)return;
+  const it=Array.from(cd.items||[]).find(x=>x.kind==='file'&&/^image\//.test(x.type));
+  if(it){e.preventDefault();const fl=it.getAsFile();try{const r=await compressImage(fl);ed.focus();document.execCommand('insertHTML',false,'<img src="'+r.src+'" style="max-width:100%"><br>');ed.dispatchEvent(new Event('input',{bubbles:true}));}catch(x){toast('Não consegui usar essa imagem.');}return;}
+  const html=cd.getData('text/html');
+  if(html){e.preventDefault();document.execCommand('insertHTML',false,cleanHTML(html,{plain:true}));ed.dispatchEvent(new Event('input',{bubbles:true}));}
+});
 
 function crsJson(t){const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0]);}catch(e){return null;}}
 async function crsPingado(cid){
