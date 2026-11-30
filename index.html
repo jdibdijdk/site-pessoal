@@ -3030,6 +3030,16 @@ body.dens-c .gtiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));ga
 body.dens-c .llist .nrow{min-height:40px;padding:2px 10px}
 .wgrid .ev.gpress{outline:2px solid var(--pri,#2547D0);box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:5}
 .wgrid .ev{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#ncards.selmode .ftile[data-sk]{user-select:none;-webkit-user-select:none}
+#ncards.selmode .ftile[data-sk]::before{content:'';position:absolute;top:8px;left:8px;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line3);background:var(--card);z-index:2}
+#ncards.selmode .ftile[data-sk].picked{outline:2px solid var(--acc);outline-offset:-2px}
+#ncards.selmode .ftile[data-sk] .ftact{display:none}
+#ncards.selmode .ftile[data-sk].picked::before{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--acc)}
+.dselmode .ftile *{pointer-events:none}.dselmode .ftile .ftact{display:none}.ftile.sel{outline:2px solid var(--accf);outline-offset:-2px;background:var(--accs)}
+.ftile .dskp{z-index:2}
+.dtf{margin:4px 0 4px 14px;border-left:2px solid var(--line2);padding-left:8px}.dtf>summary{cursor:pointer;list-style:none;padding:3px 0}
+.dtx{max-width:112px;font-size:12px;padding:3px 4px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+#pbTree{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
 </style>
 </head>
 <body>
@@ -3991,7 +4001,8 @@ function normUrl(u){u=String(u||'').trim();if(!u)return '';return /^https?:\/\//
 function hostOf(u){try{return new URL(normUrl(u)).hostname.replace(/^www\./,'');}catch(e){return u;}}
 function linkHTML(url,label){
   const u=normUrl(url);if(!u)return '';
-  return '<a class="lnk" href="'+esc(u)+'" target="_blank" rel="noopener" data-link="'+esc(u)+'">'+ic('link',14)+esc(label||hostOf(u))+'</a>';
+  const au=aulaOfUrl(u);
+  return '<a class="lnk" href="'+esc(u)+'"'+(au?'':' target="_blank" rel="noopener"')+' data-link="'+esc(u)+'">'+ic('link',14)+esc(au?(label&&label!=='Abrir'?label:'Abrir a aula no site'):(label||hostOf(u)))+'</a>';
 }
 function slotLabel(s){
   return s.mode==='weekly'?WD[s.weekday]+' '+s.start+'–'+s.end+(s.until?' (até '+fmtDM(s.until)+')':'')+' | '+((s.every||1)>1?'a cada '+s.every+' semanas':'semanal'):s.mode==='days'?fmtDM(s.date)+' '+s.start+'–'+s.end+' | a cada '+(s.every||1)+(Number(s.every||1)===1?' dia':' dias')+(s.until?' (até '+fmtDM(s.until)+')':''):fmtDM(s.date)+' '+s.start+'–'+s.end;
@@ -4400,7 +4411,7 @@ function radarHTML(){
 function secHTML(label,body){return body?'<section class="dsec"><h5>'+label+'</h5>'+body+'</section>':'';}
 const numList=(rows,cls)=>'<ol class="nlist'+(cls?' '+cls:'')+'">'+rows.map(r=>'<li><div class="nc">'+r+'</div></li>').join('')+'</ol>';
 const fold=(txt,rows)=>'<details class="vlist"><summary>'+txt+'</summary>'+numList(rows)+'</details>';
-const blueLink=(url,label)=>{const u=normUrl(url);return '<a href="'+esc(u)+'" target="_blank" rel="noopener" data-link="'+esc(u)+'">'+esc(label||u)+'</a>';};
+const blueLink=(url,label)=>{const u=normUrl(url),au=aulaOfUrl(u);return '<a href="'+esc(u)+'"'+(au?'':' target="_blank" rel="noopener"')+' data-link="'+esc(u)+'">'+esc(label||(au?'Abrir a aula no site':u))+'</a>';};
 const foldBtn=(k,open)=>'<button class="xp" data-a="fold" data-k="'+esc(k)+'" aria-label="Expandir ou recolher" title="Expandir ou recolher">'+ic(open?'chevD':'chevR',14)+'</button>';
 const rmBtn=(attrs,title)=>'<button class="rm" '+attrs+' title="'+title+'" aria-label="'+title+'">'+ic('x',13)+'</button>';
 function secFold(a,id,label,body,count){
@@ -5509,6 +5520,11 @@ function openFolderLook(k,id){
 }
 Object.assign(ACT,{'folder-look'(el,e){if(e)e.stopPropagation();openFolderLook(el.dataset.k,el.dataset.id);}});
 function folderTile(f){
+  const h=folderTile0(f);
+  if(!UI.dsel)return h;const on=!!UI.dsel[f.id];
+  return h.replace('data-a="df-folder"','data-a="dsel-pick"').replace('class="ftile pst"','class="ftile pst'+(on?' sel':'')+'"').replace('<span class="fti">','<span class="dskp">'+dselCk(f)+'</span><span class="fti">');
+}
+function folderTile0(f){
   const ns=S.dfolders.filter(x=>x.parentId===f.id).length,tot=dfolderCount(f.id);
   const sub=[tot+(tot===1?' Documento':' Documentos')];if(ns)sub.push(ns+(ns===1?' Subpasta':' Subpastas'));
   return folderTileHTML(f,'d','df-folder',sub.join(' | '),'<button class="icon-btn sm" data-a="df-sub" data-id="'+f.id+'" title="Nova subpasta" aria-label="Nova subpasta">'+ic('folderPlus',15)+'</button><button class="icon-btn sm" data-a="df-move" data-id="'+f.id+'" title="Mover para outro lugar" aria-label="Mover a pasta">'+ic('folder',14)+'</button><button class="icon-btn sm" data-a="df-ren" data-id="'+f.id+'" title="Renomear" aria-label="Renomear">'+ic('edit',14)+'</button><button class="icon-btn sm" data-a="df-del" data-id="'+f.id+'" title="Excluir pasta" aria-label="Excluir pasta">'+ic('trash',14)+'</button>');
@@ -5535,10 +5551,11 @@ const dselCk=d=>'<span class="dsk '+((UI.dsel||{})[d.id]?'on':'')+'" aria-hidden
 const docAct=d=>UI.dsel?'dsel-pick':'view-doc';
 const docReadBtn=(d,sz)=>{const k=crsEmbed(d.link).k;return (k==='drive'||k==='gdoc'||k==='pdf')?'<button class="icon-btn sm" data-a="doc-read" data-id="'+d.id+'" title="Ler aqui, sem sair do site" aria-label="Ler aqui">'+ic('book',sz||14)+'</button>':'';};
 function dselIds(){return Object.keys(UI.dsel||{}).filter(id=>UI.dsel[id]&&docById(id));}
+function dselFIds(){return Object.keys(UI.dsel||{}).filter(id=>UI.dsel[id]&&dfolderById(id));}
 function dselBar(){
-  const n=dselIds().length,off=n?'':' disabled';
-  return '<div class="dselbar" role="toolbar" aria-label="Ações em lote"><b>'+n+' selecionado'+(n===1?'':'s')+'</b><button class="btn sm ghost" data-a="dsel-all">Selecionar todos ('+(UI.dselList||[]).length+')</button>'+(n?'<button class="btn sm ghost" data-a="dsel-none">Limpar</button>':'')+'<span class="sp"></span>'+
-    '<button class="btn sm" data-a="dsel-move"'+off+'>'+ic('folder',14)+' Mover</button><button class="btn sm" data-a="dsel-status"'+off+'>'+ic('check',14)+' Status</button><button class="btn sm" data-a="dsel-foco"'+off+'>'+ic('tag',14)+' Foco</button><button class="btn sm danger" data-a="dsel-del"'+off+'>'+ic('trash',14)+' Excluir</button><button class="btn sm primary" data-a="dsel-off">Concluir</button></div>';
+  const nd=dselIds().length,nf=dselFIds().length,n=nd+nf,off=n?'':' disabled',offd=nd?'':' disabled';
+  return '<div class="dselbar" role="toolbar" aria-label="Ações em lote"><b>'+n+' selecionado'+(n===1?'':'s')+(nf?' <small class="muted">('+nf+(nf===1?' pasta':' pastas')+')</small>':'')+'</b><button class="btn sm ghost" data-a="dsel-all">Selecionar tudo ('+((UI.dselList||[]).length+(UI.dselFList||[]).length)+')</button>'+(n?'<button class="btn sm ghost" data-a="dsel-none">Limpar</button>':'')+'<span class="sp"></span>'+
+    '<button class="btn sm" data-a="dsel-move"'+off+'>'+ic('folder',14)+' Mover</button><button class="btn sm" data-a="dsel-status"'+offd+'>'+ic('check',14)+' Status</button><button class="btn sm" data-a="dsel-foco"'+offd+'>'+ic('tag',14)+' Foco</button><button class="btn sm danger" data-a="dsel-del"'+off+'>'+ic('trash',14)+' Excluir</button><button class="btn sm primary" data-a="dsel-off">Concluir</button></div>';
 }
 function docTile(d,showPath){
   const col=catColor(d.catId),ext=docExt(d),pend=docPending(d),fp=showPath?dfolderPath(d.folderId).join(' › '):'';
@@ -5573,9 +5590,9 @@ function renderDocs(){
   const crumbs=cur?'<nav class="crumbs" aria-label="Caminho da pasta"><button class="crumb" data-a="df-folder" data-id="">Todos</button>'+dfolderChain(cur.id).map(f=>'<span class="sep">›</span><button class="crumb '+(f.id===cur.id?'on':'')+'" data-a="df-folder" data-id="'+f.id+'">'+esc(f.name)+'</button>').join('')+
     '<button class="btn sm ghost" data-a="df-sub" data-id="'+cur.id+'">'+ic('folderPlus',14)+' Nova subpasta aqui</button></nav>':'';
   const subs=UI.df==='__none'?[]:S.dfolders.filter(f=>(f.parentId||'')===(cur?cur.id:'')).sort(byName);
-  const subRow=subs.length?'<div class="ftiles">'+subs.map(folderTile).join('')+'</div>':'';
+  const subRow=subs.length?'<div class="ftiles'+(UI.dsel?' dselmode':'')+'">'+subs.map(folderTile).join('')+'</div>':'';
   const dv=dview(),showPath=!cur;
-  UI.dselList=list.map(d=>d.id);if(UI.dsel)Object.keys(UI.dsel).forEach(id=>{if(UI.dselList.indexOf(id)<0)delete UI.dsel[id];}); // só vale o que está visível: filtro ou pasta diferente solta a seleção
+  UI.dselList=list.map(d=>d.id);UI.dselFList=subs.map(f=>f.id);if(UI.dsel)Object.keys(UI.dsel).forEach(id=>{if(UI.dselList.indexOf(id)<0&&UI.dselFList.indexOf(id)<0)delete UI.dsel[id];}); // só vale o que está visível: filtro ou pasta diferente solta a seleção
   const tree=UI.ftoff.docs?'':'<aside class="ftree" aria-label="Pastas de documentos">'+treeHead('docs')+
     '<div class="fo '+(UI.df===''?'on':'')+'" data-a="df-folder" data-id="" role="button" tabindex="0"><span class="fnm">'+ic('layers',16)+'Todos</span><span class="count">'+S.docs.length+'</span></div>'+
     '<div class="fo '+(UI.df==='__none'?'on':'')+'" data-a="df-folder" data-id="__none" role="button" tabindex="0"><span class="fnm">'+ic('file',16)+'Sem pasta</span><span class="count">'+dfolderCount('__none')+'</span></div>'+
@@ -6431,6 +6448,52 @@ function pasteParse(kind,txt,ctx){
   });
   return out;
 }
+/* ===== Pasta do Drive inteira: lê as subpastas (sem limite de arquivos) e cria pastas e documentos ===== */
+function driveTree(url,cb,prog){
+  const seen=new Set(),q=[];let pending=0,run=0,count=0,err='';
+  const root={name:'',url:url,items:[],subs:[]};
+  const pump=()=>{while(run<4&&q.length){const n=q.shift();run++;galLoad(n.node.url,c=>{run--;n.cb(c);pump();});}};
+  const visit=(node,depth)=>{
+    pending++;
+    q.push({node:node,cb:c=>{
+      if(c.st!=='ok'){if(node===root)err=c.err||'Não consegui ler a pasta.';}
+      else{
+        if(node===root)root.name=c.d.title||'';
+        node.items=(c.d.items||[]).slice();count+=node.items.length;
+        (c.d.folders||[]).forEach(f=>{if(seen.has(f.id)||depth>=12)return;seen.add(f.id);const sn={name:f.name,url:f.url,items:[],subs:[]};node.subs.push(sn);visit(sn,depth+1);});
+      }
+      if(prog)prog(count);
+      if(--pending===0)cb(err?null:root,err);
+    }});
+    pump();
+  };
+  visit(root,0);
+}
+const dtCount=n=>n.items.length+n.subs.reduce((a,x)=>a+dtCount(x),0);
+function dtHTML(n,path,root){
+  const nm=root?(bkClean(n.name)||'Pasta do Drive'):(bkClean(n.name)||n.name||'Pasta');
+  return '<details class="dtf" open><summary><label class="chip cb"><input type="checkbox" data-df="'+path+'" checked><span>'+ic('folder',13)+' '+(root?'<input class="bkt" data-dn="'+path+'" value="'+esc(nm)+'" aria-label="Nome da pasta" style="width:auto;min-width:140px">':esc(nm))+' <small>('+dtCount(n)+')</small></span></label></summary>'+
+    n.items.map((it,i)=>'<label class="bkrow"><input type="checkbox" data-di="'+path+':'+i+'" checked><input class="bkt" data-dt="'+path+':'+i+'" value="'+esc(bkClean(it.name))+'" aria-label="Título"><select class="dtx" data-dx aria-label="Tipo de arquivo">'+Object.keys(FX).map(k=>'<option value="'+k+'"'+(k==='pdf'?' selected':'')+'>'+esc(FX[k].nome)+'</option>').join('')+'</select></label>').join('')+
+    n.subs.map((x,i)=>dtHTML(x,path+'.'+i,false)).join('')+'</details>';
+}
+function dtCreate(f,catId){
+  const T=UI.pbTree,E=f.elements,par=E.folder.value,now=Date.now(),mkF=[],mkD=[],todo=!!(E.pend&&E.pend.checked);
+  const rows={};$$('[data-di]',f).forEach(c=>{rows[c.dataset.di]=c;});const tit={};$$('[data-dt]',f).forEach(c=>{tit[c.dataset.dt]=c;});
+  const fc={};$$('[data-df]',f).forEach(c=>{fc[c.dataset.df]=c;});
+  const walk=(n,path,pid,root)=>{
+    if(fc[path]&&!fc[path].checked)return;
+    const nmI=root&&$('[data-dn="'+path+'"]',f),fol={id:uid(),name:((nmI&&nmI.value.trim())||bkClean(n.name)||n.name||'Pasta'),parentId:pid};S.dfolders.push(fol);mkF.push(fol.id);
+    n.items.forEach((it,i)=>{const k=path+':'+i,c=rows[k];if(!c||!c.checked)return;
+      const sel=c.parentNode.querySelector('[data-dx]'),t=(tit[k].value||'').trim()||bkClean(it.name)||'Documento';
+      const d={id:uid(),createdAt:now,updated:now,title:t,catId:catId,link:it.url,notes:'',todo:todo?DEFAULT_TODO.slice(0,1).map(l=>({id:uid(),label:l,done:false})):[],goalIds:[],focoIds:[],linkIds:[],noteIds:[],folderId:fol.id,ext:sel?sel.value:'pdf',status:'',source:'',srcLink:'',driveId:it.id||bkDriveId(it.url)};
+      S.docs.push(d);mkD.push(d.id);});
+    n.subs.forEach((x,i)=>walk(x,path+'.'+i,fol.id,false));
+    return fol.id;
+  };
+  const rootId=walk(T,'r',par,true);
+  return {folders:mkF,docs:mkD,rootId:rootId};
+}
+
 function pasteDlg(kind){
   const T={task:['Colar tarefas em lote','Uma tarefa por linha. Se a linha terminar com uma data (ex.: 12/03), ela vira o prazo.','Ler o artigo X\nEnviar relatório 15/03\nMarcar consulta'],
     event:['Colar eventos em lote','Um evento por linha: data (12/03 ou 2026-03-12), horário (08:00-10:00) e título, em qualquer ordem. Sem data, usa o dia aberto; sem horário, 08:00–09:00.','12/03 08:00-10:00 Tutoria\n13/03 14h-16h Aula de Cardiologia\nSeminário 15/03 19:00'],
@@ -6439,29 +6502,89 @@ function pasteDlg(kind){
   openModal('<form id="fPaste" class="form"><div class="fh"><h2>'+T[0]+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
     '<p class="muted small" style="margin:0">'+T[1]+'</p>'+
     (kind==='doc'?'<div class="f"><span>Pasta do Drive <small>opcional</small></span><div class="frow" style="flex-wrap:nowrap"><input id="pbUrl" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off" style="flex:1"><button type="button" class="btn" data-a="paste-folder">Ler pasta</button></div></div>':'')+
-    '<textarea name="txt" rows="7" placeholder="'+esc(T[2])+'" spellcheck="false"></textarea>'+
+    (kind==='doc'?'<div id="pbTree"></div><div class="fgrid"><label class="f">Tipo de todos os arquivos<select name="gext">'+Object.keys(FX).map(k=>'<option value="'+k+'"'+(k==='pdf'?' selected':'')+'>'+esc(FX[k].nome)+'</option>').join('')+'</select></label><label class="chip cb" style="align-self:end"><input type="checkbox" name="pend"><span>Com ação pendente (Concluir)</span></label></div>':'')+
+    '<textarea name="txt" rows="'+(kind==='doc'?4:7)+'" placeholder="'+esc(T[2])+'" spellcheck="false"></textarea>'+
     '<div class="fgrid">'+dateF+'<div class="f"><span>Categoria <small>opcional</small></span>'+catPickHTML('cat','')+'</div></div>'+
     '<div id="pbPrev" class="muted small"></div>'+
     '<div class="ff"><span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn primary" id="pbGo" disabled>Criar</button></div></form>',true);
-  const f=$('#fPaste');mountCatPicks(f);f.dataset.k=kind;
+  const f=$('#fPaste');mountCatPicks(f);f.dataset.k=kind;UI.pbTree=null;UI.pbTok=0;
+  if(kind==='doc'){
+    f.elements.gext.addEventListener('change',()=>{$$('#pbTree [data-dx]').forEach(x=>{x.value=f.elements.gext.value;});});
+    $('#pbTree').addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.df!=null){const d=t.closest('details');if(d)$$('input[type=checkbox]',d).forEach(c=>{c.checked=t.checked;});}const n=$$('#pbTree [data-di]:checked').length,b=$('#pbGo');if(UI.pbTree&&b){b.textContent='Importar '+n;b.disabled=!n;}});
+    $('#pbUrl').addEventListener('change',()=>ACT['paste-folder']());
+    $('#pbUrl').addEventListener('paste',()=>setTimeout(()=>ACT['paste-folder'](),50));
+  }
   const run=()=>{
+    if(kind==='doc'){const m=f.elements.txt.value.match(/https?:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/[\w-]+\S*/);if(m){f.elements.txt.value=f.elements.txt.value.replace(m[0],'').replace(/\n{2,}/g,'\n').trim();$('#pbUrl').value=m[0];ACT['paste-folder']();}}
     const it=pasteParse(kind,f.elements.txt.value,{date:f.elements.date&&f.elements.date.value}),w=kind==='task'?['tarefa','tarefas']:kind==='event'?['evento','eventos']:['documento','documentos'];
     $('#pbPrev').innerHTML=it.length?('<b>'+it.length+' '+w[it.length===1?0:1]+'</b>: '+it.slice(0,6).map(x=>esc(x.title)+(x.deadline?' ('+fmtBR(x.deadline)+')':x.date?' ('+fmtBR(x.date)+' '+x.start+')':'')).join(' · ')+(it.length>6?' …':'')):'';
-    const b=$('#pbGo');b.disabled=!it.length;b.textContent=it.length?'Criar '+it.length:'Criar';
+    const b=$('#pbGo');if(UI.pbTree){const n=$$('#pbTree [data-di]:checked').length;b.disabled=!n&&!it.length;b.textContent='Importar '+(n+it.length);return;}b.disabled=!it.length;b.textContent=it.length?'Criar '+it.length:'Criar';
   };
   f.addEventListener('input',run);setTimeout(()=>f.elements.txt.focus(),40);
   f.addEventListener('submit',ev=>{
-    ev.preventDefault();const E=f.elements,catId=$('[data-catpick="cat"]',f).dataset.value||'',it=pasteParse(kind,E.txt.value,{date:E.date&&E.date.value});if(!it.length)return;
-    const made=[];
+    ev.preventDefault();const E=f.elements,catId=$('[data-catpick="cat"]',f).dataset.value||'',it=pasteParse(kind,E.txt.value,{date:E.date&&E.date.value});
+    const made=[];let tr=null;
+    if(kind==='doc'&&UI.pbTree){tr=dtCreate(f,catId);made.push.apply(made,tr.docs);}
+    if(!it.length&&!tr)return;
     if(kind==='task')it.forEach(x=>{const t={id:uid(),done:false,createdAt:Date.now(),title:x.title,notes:'',obs:'',deadline:x.deadline,deadlineTime:'',catId:catId,docId:'',activityIds:[],goalIds:[],dateIds:[],link:'',linkIds:[],itemIds:[],where:'',plan:{},moneys:[],group:'',subs:[],min:0,focoIds:[],repeat:null,blockedBy:''};S.tasks.push(t);made.push(t.id);});
     else if(kind==='event')it.forEach(x=>{
       const d={theme:x.title,themeNA:false,noArea:false,tipoAtv:'',stow:{},extras:[],kind:S.kinds[0]||'Atividade',blockType:'estudo',catId:catId,teacher:'',noTeacher:false,obs:'',place:'',link:'',doWhat:'',where:'',plan:{},bring:'',slots:[{id:uid(),mode:'date',date:x.date,start:x.start,end:x.end}],kitIds:[],docIds:[],goalIds:[],relId:'',itemIds:[],linkIds:[],moneys:[],focoIds:[],deckIds:[]};
       d.title=composeTitle(d);const a=Object.assign({id:uid(),done:{},miss:{},createdAt:Date.now()},d);S.acts.push(a);made.push(a.id);});
-    else it.forEach(x=>{const d={id:uid(),createdAt:Date.now(),updated:Date.now(),title:x.title,catId:catId,link:x.link||'',notes:'',todo:[{id:uid(),label:'Concluir',done:false}],goalIds:[],focoIds:[],linkIds:[],noteIds:[],folderId:E.folder.value,ext:'',status:'',source:'',srcLink:''};S.docs.push(d);made.push(d.id);});
+    else it.forEach(x=>{const d={id:uid(),createdAt:Date.now(),updated:Date.now(),title:x.title,catId:catId,link:x.link||'',notes:'',todo:E.pend&&E.pend.checked?[{id:uid(),label:'Concluir',done:false}]:[],goalIds:[],focoIds:[],linkIds:[],noteIds:[],folderId:E.folder.value,ext:E.gext?E.gext.value:'',status:'',source:'',srcLink:''};S.docs.push(d);made.push(d.id);});
+    if(tr&&tr.rootId){UI.df=tr.rootId;UI.docSub='docs';}
     save();closeModal();renderMain();
     const n=made.length,w=kind==='task'?['tarefa','tarefas']:kind==='event'?['evento','eventos']:['documento','documentos'];
-    toastUndo(n+' '+w[n===1?0:1]+(n===1?' criado.':' criados.'),()=>{if(kind==='task')S.tasks=S.tasks.filter(x=>made.indexOf(x.id)<0);else if(kind==='event')S.acts=S.acts.filter(x=>made.indexOf(x.id)<0);else S.docs=S.docs.filter(x=>made.indexOf(x.id)<0);save();renderMain();});
+    toastUndo(n+' '+w[n===1?0:1]+(n===1?' criado':' criados')+(tr?' em '+tr.folders.length+(tr.folders.length===1?' pasta':' pastas'):'')+'.',()=>{if(kind==='task')S.tasks=S.tasks.filter(x=>made.indexOf(x.id)<0);else if(kind==='event')S.acts=S.acts.filter(x=>made.indexOf(x.id)<0);else{S.docs=S.docs.filter(x=>made.indexOf(x.id)<0);if(tr)S.dfolders=S.dfolders.filter(x=>tr.folders.indexOf(x.id)<0);}save();renderMain();});
   });
+}
+
+/* ===== Excluir pastas: só a pasta (o conteúdo sobe) ou a pasta com subpastas e tudo dentro ===== */
+const FDK={d:{fol:'dfolders',cols:['docs'],desc:id=>dfolderDesc(id),byId:id=>dfolderById(id)},n:{fol:'folders',cols:['notes','pdfs','decks','slides','inks'],desc:id=>folderDesc(id),byId:id=>folderById(id)}};
+function fdelDlg(k,ids,extra){
+  const c=FDK[k];ids=ids.filter(id=>c.byId(id));if(!ids.length)return;extra=(extra||[]).filter(x=>x&&x.o);
+  const all=new Set();ids.forEach(id=>c.desc(id).forEach(x=>all.add(x)));
+  const items=c.cols.reduce((n,col)=>n+(S[col]||[]).filter(x=>all.has(x.folderId)).length,0),subs=all.size-ids.length;
+  UI.fdel={k:k,ids:ids,extra:extra};
+  const nm=ids.slice(0,4).map(id=>'“'+esc(c.byId(id).name)+'”').join(', ')+(ids.length>4?' e mais '+(ids.length-4):'');
+  openModal('<div class="fh"><h2>Excluir '+(ids.length===1?'a pasta':ids.length+' pastas')+'?</h2><button class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
+    '<p class="muted" style="margin:0 0 6px">'+nm+'</p>'+
+    '<p style="margin:0 0 10px">Dentro: <b>'+subs+(subs===1?' subpasta':' subpastas')+'</b> e <b>'+items+(items===1?' item':' itens')+'</b>'+(extra.length?' (mais '+extra.length+' item(ns) selecionado(s) fora das pastas)':'')+'.</p>'+
+    '<div class="ff" style="flex-wrap:wrap"><button class="btn" data-a="close">Cancelar</button><span class="sp"></span>'+
+    '<button class="btn" data-a="fdel-go" data-m="up" title="Apaga só a pasta; subpastas e itens sobem um nível">Só a pasta (o conteúdo sobe)</button>'+
+    '<button class="btn danger" data-a="fdel-go" data-m="all">'+ic('trash',14)+' Excluir pastas, subpastas e tudo dentro</button></div>');
+}
+function fdelRun(mode){
+  const D=UI.fdel;if(!D)return;const k=D.k,c=FDK[k],ids=D.ids.filter(id=>c.byId(id)),del=new Set(ids);
+  const snap={};c.cols.concat([c.fol,'tasks','acts','cards']).forEach(col=>{snap[col]=(S[col]||[]).slice();});
+  const undoFns=[],all=new Set();ids.forEach(id=>c.desc(id).forEach(x=>all.add(x)));
+  const items=[];
+  if(mode==='all'){
+    c.cols.forEach(col=>(S[col]||[]).forEach(x=>{if(all.has(x.folderId))items.push({col:col,o:x});}));
+  }else{
+    // quem sobe fica com o ancestral mais próximo que não foi excluído
+    const up=fid=>{let p=(c.byId(fid)||{}).parentId||'',g=0;while(p&&del.has(p)&&g++<50)p=(c.byId(p)||{}).parentId||'';return p;};
+    S[c.fol].forEach(x=>{if(!del.has(x.id)&&del.has(x.parentId)){const o=x.parentId;x.parentId=up(o);undoFns.push(()=>{x.parentId=o;});}});
+    c.cols.forEach(col=>(S[col]||[]).forEach(x=>{if(del.has(x.folderId)){const o=x.folderId;x.folderId=up(o);undoFns.push(()=>{x.folderId=o;});}}));
+  }
+  (D.extra||[]).forEach(x=>{if(!items.some(y=>y.o===x.o))items.push(x);});
+  const rm=new Set(items.map(x=>x.o)),delFolders=mode==='all'?all:del;
+  S[c.fol]=S[c.fol].filter(f=>!delFolders.has(f.id));
+  c.cols.forEach(col=>{S[col]=(S[col]||[]).filter(x=>!rm.has(x));});
+  if(k==='d'){
+    const dset=new Set(items.filter(x=>x.col==='docs').map(x=>x.o.id));
+    S.tasks.forEach(t=>{if(dset.has(t.docId)){const o=t.docId;t.docId='';undoFns.push(()=>{t.docId=o;});}});
+    S.acts.forEach(a=>{if((a.docIds||[]).some(i=>dset.has(i))){const o=a.docIds;a.docIds=o.filter(i=>!dset.has(i));undoFns.push(()=>{a.docIds=o;});}});
+  }else{
+    const dk=new Set(items.filter(x=>x.col==='decks').map(x=>x.o.id));if(dk.size)S.cards=S.cards.filter(cd=>!dk.has(cd.deckId));
+  }
+  if(k==='d'){if(delFolders.has(UI.df))UI.df='';UI.dsel=null;}else{if(delFolders.has(UI.nf))UI.nf='';UI.nsel.clear();UI.nselOn=false;}
+  save();closeModal();renderMain();
+  const purge=setTimeout(()=>items.forEach(r=>{try{if(r.col==='pdfs'||(r.col==='inks'&&r.o.pdf)){PdfDB.del(r.o.id);delete PdfMem[r.o.id];}if(r.col==='slides'&&!S.slides.some(y=>y.fileId===r.o.fileId))SLF.del(r.o.fileId);}catch(e){}}),8000);
+  const nf=delFolders.size,ni=items.length;
+  toastUndo((mode==='all'?nf+(nf===1?' pasta':' pastas')+' e '+ni+(ni===1?' item excluídos.':' itens excluídos.'):nf+(nf===1?' pasta excluída':' pastas excluídas')+'; o conteúdo subiu.'),()=>{
+    clearTimeout(purge);Object.keys(snap).forEach(col=>{S[col]=snap[col];});undoFns.forEach(f=>f());save();renderMain();
+  });
+  UI.fdel=null;
 }
 
 function openActForm(opts){
@@ -7016,7 +7139,8 @@ function nCardHTML(it){
   const body=it.k==='fluxo'?'<div class="fxcard">'+fxThumb(o)+'</div><p>'+o.fx.nodes.length+(o.fx.nodes.length===1?' caixa':' caixas')+' | '+o.fx.edges.length+(o.fx.edges.length===1?' ligação':' ligações')+'</p>':it.k==='pdf'?'<p>PDF | '+((o.annots||[]).length)+' anotação(ões)'+(o.src==='drive'?' | no Drive':' | neste aparelho')+'</p>':objCardHTML(o)+(isNoteK(it.k)&&it.k!=='fluxo'?ncImgsHTML(o):'')+'<p>'+esc((it.k==='bula'?bulaSnippet(o):noteText(o)).slice(0,220)||'Nota vazia')+'</p>';
   return '<div class="ncard" data-a="n-open" data-k="'+it.k+'" data-id="'+o.id+'" style="--c:'+col+'" role="button" tabindex="0"><h3>'+ic(it.k==='pdf'?'file':it.k==='questao'?'help':it.k==='simulado'?'list':it.k==='caso'?'pulse':it.k==='bula'?'pill':it.k==='fluxo'?'grid':'note',16)+nkBadge(o,13)+esc(o.title||'Sem título')+(it.k==='bula'?'<span class="tag outline" style="margin-left:auto">'+(o.kind==='classe'?'Classe':'Medicamento')+'</span>':'')+(it.k==='questao'?'<span class="tag outline" style="margin-left:auto">Questão</span>':it.k==='caso'?'<span class="tag outline" style="margin-left:auto">Caso clínico</span>':it.k==='fluxo'?'<span class="tag outline" style="margin-left:auto">Fluxograma</span>':'')+'</h3>'+body+foot+'</div>';
 }
-function nFolderTile(f){
+function nFolderTile(f){return nFolderTile0(f).replace('class="ftile pst"','class="ftile pst" data-sk="folder"');}
+function nFolderTile0(f){
   const ns=S.folders.filter(x=>x.parentId===f.id).length,tot=folderCount(f.id);
   const sub=[tot+(tot===1?' item':' itens')];if(ns)sub.push(ns+(ns===1?' Subpasta':' Subpastas'));
   return folderTileHTML(f,'n','n-folder',sub.join(' | '),'<button class="icon-btn sm" data-a="n-folder-sub" data-id="'+f.id+'" title="Nova subpasta" aria-label="Nova subpasta">'+ic('folderPlus',15)+'</button><button class="icon-btn sm" data-a="n-folder-ren" data-id="'+f.id+'" title="Renomear" aria-label="Renomear">'+ic('edit',14)+'</button><button class="icon-btn sm" data-a="n-folder-del" data-id="'+f.id+'" title="Excluir pasta" aria-label="Excluir pasta">'+ic('trash',14)+'</button>');
@@ -8717,14 +8841,7 @@ Object.assign(ACT,{
   'n-folder-new'(){askText('Nova pasta','',v=>{const f={id:uid(),name:v,parentId:''};S.folders.push(f);UI.nf=f.id;save();renderMain();});},
   'n-folder-sub'(el){const pid=el.dataset.id;askText('Nova subpasta','',v=>{const f={id:uid(),name:v,parentId:pid};S.folders.push(f);UI.nf=f.id;save();renderMain();});},
   'n-folder-ren'(el){const f=folderById(el.dataset.id);if(!f)return;askText('Renomear pasta',f.name,v=>{f.name=v;save();renderMain();});},
-  'n-folder-del'(el){
-    const f=folderById(el.dataset.id);if(!f)return;
-    askConfirm('Excluir a pasta "'+f.name+'"?','As notas, PDFs e subpastas dentro dela sobem um nível; nada é apagado.',()=>{
-      const up=f.parentId||'';
-      S.folders.forEach(x=>{if(x.parentId===f.id)x.parentId=up;});S.notes.concat(S.pdfs).forEach(x=>{if(x.folderId===f.id)x.folderId=up;});
-      S.folders=S.folders.filter(x=>x!==f);if(UI.nf===f.id)UI.nf=up;save();closeModal();renderMain();
-    });
-  }
+  'n-folder-del'(el){if(folderById(el.dataset.id))fdelDlg('n',[el.dataset.id],[]);}
 });
 
 
@@ -10931,20 +11048,25 @@ Object.assign(ACT,{
     UI.back=null;openActForm({prefill:pre,heading:'Duplicar atividade'});toast('Ajuste os horários e salve a cópia.');
   },
   'wk-repeat'(){wkRepeatDlg();},
+  'fdel-go'(el){fdelRun(el.dataset.m);},
   'dup-date'(el){dupDateDlg(el.dataset.k,el.dataset.k==='act'?el.dataset.aid:el.dataset.id,el.dataset.key||'');},
   'dd-set'(el){const f=$('#fDupD');if(f)f.elements.d.value=el.dataset.v;},
   'paste-tasks'(){pasteDlg('task');},'paste-events'(){pasteDlg('event');},'paste-docs'(){pasteDlg('doc');},
   'paste-folder'(){
-    const u=($('#pbUrl')||{}).value||'';if(!u.trim()){toast('Cole o link da pasta do Drive.');return;}
-    toast('Lendo a pasta…');
-    bkRead(u.trim(),(d,err)=>{
-      const f=$('#fPaste');if(!f)return;if(!d){toast(err||'Não consegui ler a pasta.');return;}
-      const lines=[];d.secs.forEach(sc=>sc.items.forEach(it=>{if(['pdf','doc','file'].indexOf(it.type)>=0)lines.push((bkClean(it.name)||it.name)+' | '+it.url);}));
-      if(!lines.length){toast('A pasta não tem PDFs ou documentos.');return;}
-      f.elements.txt.value=(f.elements.txt.value?f.elements.txt.value.replace(/\s+$/,'')+'\n':'')+lines.join('\n');
-      f.elements.txt.dispatchEvent(new Event('input',{bubbles:true}));toast(lines.length+' arquivo(s) lidos de “'+(bkClean(d.title)||'pasta')+'”.');
-    });
+    const f=$('#fPaste');if(!f)return;const u=(($('#pbUrl')||{}).value||'').trim();if(!u){toast('Cole o link da pasta do Drive.');return;}
+    const box=$('#pbTree');box.innerHTML='<div class="muted small" style="padding:6px">Lendo a pasta e as subpastas…</div>';UI.pbTree=null;
+    const tok=UI.pbTok=Date.now();
+    driveTree(u,(t,err)=>{
+      if(UI.pbTok!==tok||!$('#fPaste'))return;
+      if(!t){box.innerHTML='<div class="muted small" style="padding:6px;color:var(--danger,#c0392b)">'+esc(err||'Não consegui ler a pasta.')+'</div>';return;}
+      if(!dtCount(t)){box.innerHTML='<div class="muted small" style="padding:6px">A pasta não tem arquivos.</div>';return;}
+      UI.pbTree=t;box.innerHTML=dtHTML(t,'r',true);
+      const nf=(function c(n){return 1+n.subs.reduce((a,x)=>a+c(x),0);})(t);
+      $('#pbPrev').innerHTML='<b>'+dtCount(t)+' arquivos em '+nf+(nf===1?' pasta':' pastas')+'</b> prontos para importar.';
+      const b=$('#pbGo');b.disabled=false;b.textContent='Importar '+dtCount(t);
+    },n=>{const p=$('#pbTree');if(p&&UI.pbTok===tok)p.innerHTML='<div class="muted small" style="padding:6px">Lendo a pasta e as subpastas… '+n+' arquivos até agora</div>';});
   },
+  'pb-type'(el){$$('#pbTree [data-dx]').forEach(x=>{x.value=el.value;});},
   dens(){S.prefs.dens=S.prefs.dens==='c'?'':'c';save();applyLook();renderMain();toast('Densidade '+(S.prefs.dens==='c'?'compacta':'normal')+'.');},
   'opt-show'(el){
     const f=$('#fAct');if(!f)return;const k=el.dataset.k,box=$('.opt[data-opt="'+k+'"]',f);if(!box)return;
@@ -11036,18 +11158,23 @@ Object.assign(ACT,{
   'dsel-toggle'(){UI.dsel=UI.dsel?null:{};renderMain();},
   'dsel-off'(){UI.dsel=null;renderMain();},
   'dsel-pick'(el){if(!UI.dsel)return;const id=el.dataset.id;if(UI.dsel[id])delete UI.dsel[id];else UI.dsel[id]=1;renderMain();},
-  'dsel-all'(){UI.dsel=UI.dsel||{};(UI.dselList||[]).forEach(id=>{UI.dsel[id]=1;});renderMain();},
+  'dsel-all'(){UI.dsel=UI.dsel||{};(UI.dselList||[]).concat(UI.dselFList||[]).forEach(id=>{UI.dsel[id]=1;});renderMain();},
   'dsel-none'(){UI.dsel={};renderMain();},
-  'dsel-move'(){const ids=dselIds();if(!ids.length)return;
-    openModal('<form id="fMoveN" class="form"><div class="fh"><h2>Mover '+ids.length+' documento'+(ids.length===1?'':'s')+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><label class="f">Pasta<select name="folder">'+dfolderOptions('')+'</select></label><div class="ff"><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn primary">Mover</button></div></form>');
-    $('#fMoveN').addEventListener('submit',ev=>{ev.preventDefault();const fid=ev.target.elements.folder.value;ids.forEach(id=>{const d=docById(id);if(d)d.folderId=fid;});UI.dsel={};save();closeModal();renderMain();toast(ids.length+' documento(s) movido(s).');});},
+  'dsel-move'(){const ids=dselIds(),fids=dselFIds();if(!ids.length&&!fids.length)return;
+    const nn=ids.length+fids.length;
+    openModal('<form id="fMoveN" class="form"><div class="fh"><h2>Mover '+nn+' item'+(nn===1?'':'s')+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><label class="f">Para a pasta<select name="folder">'+dfolderOptions('')+'</select></label><div class="ff"><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn primary">Mover</button></div></form>');
+    $('#fMoveN').addEventListener('submit',ev=>{ev.preventDefault();const fid=ev.target.elements.folder.value;let skip=0;
+      ids.forEach(id=>{const d=docById(id);if(d)d.folderId=fid;});
+      fids.forEach(id=>{const f=dfolderById(id);if(!f)return;if(fid&&dfolderDesc(f.id).indexOf(fid)>=0){skip++;return;}f.parentId=fid;});
+      UI.dsel={};save();closeModal();renderMain();toast(nn-skip+' item(ns) movido(s).'+(skip?' '+skip+' pasta(s) não podem ir para dentro de si mesmas.':''));});},
   'dsel-status'(){const ids=dselIds();if(!ids.length)return;
     openModal('<div class="form"><div class="fh"><h2>Status de '+ids.length+' documento'+(ids.length===1?'':'s')+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><div class="frow">'+DST.map(x=>'<button class="btn" data-a="dsel-status-go" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><p class="muted small" style="margin:10px 0 0">Para marcar como Finalizado, o documento precisa de link e fonte; os que não têm continuam como estão.</p></div>');},
   'dsel-status-go'(el){const st=el.dataset.v;let ok=0,skip=0;dselIds().forEach(id=>{const d=docById(id);if(!d)return;const miss=st==='finalizado'?(!d.link?'link':!d.source?'fonte':''):(!d.srcLink?'srcLink':'');if(miss){skip++;return;}d.status=st;ok++;});save();closeModal();renderMain();toast(ok+' atualizado(s)'+(skip?'; '+skip+' sem os dados exigidos continuam como estavam':'')+'.');},
   'dsel-foco'(){const ids=dselIds();if(!ids.length)return;
     openModal('<form id="fDselF" class="form"><div class="fh"><h2>Foco para '+ids.length+' documento'+(ids.length===1?'':'s')+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><div class="f"><span>Focos a adicionar</span>'+focoPickHTML('dsf',[])+'</div><div class="ff"><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn primary">Adicionar</button></div></form>');
     $('#fDselF').addEventListener('submit',ev=>{ev.preventDefault();const fs=pickedValues(ev.target,'dsf');if(!fs.length){toast('Escolha ao menos um foco.');return;}ids.forEach(id=>{const d=docById(id);if(d)d.focoIds=Array.from(new Set(focoIdsOf(d).concat(fs)));});save();closeModal();renderMain();toast('Foco adicionado a '+ids.length+' documento(s).');});},
-  'dsel-del'(){const ids=dselIds();if(!ids.length)return;
+  'dsel-del'(){const ids=dselIds(),fids=dselFIds();if(!ids.length&&!fids.length)return;
+    if(fids.length){fdelDlg('d',fids,ids.map(id=>({col:'docs',o:docById(id)})));return;}
     askConfirm('Excluir '+ids.length+' documento'+(ids.length===1?'':'s')+'?','Serão removidos. Tarefas e eventos que apontavam para eles apenas perdem a ligação.',()=>{
       const set=new Set(ids);S.docs=S.docs.filter(x=>!set.has(x.id));S.tasks.forEach(t=>{if(set.has(t.docId))t.docId='';});S.acts.forEach(a=>{a.docIds=a.docIds.filter(i=>!set.has(i));});UI.dsel={};save();closeModal();renderMain();toast(ids.length+' documento(s) excluído(s).');},'Excluir');},
   'dview'(el){S.prefs.dview=el.dataset.v;save();renderMain();},
@@ -11063,14 +11190,7 @@ Object.assign(ACT,{
     openModal('<form id="fDfMove" class="form"><div class="fh"><h2>Mover '+(f.book?'o livro':'a pasta')+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><p class="muted" style="margin:0">'+esc(f.name)+'</p><label class="f">Para dentro de<select name="p">'+out.join('')+'</select></label><div class="ff"><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn primary">Mover</button></div></form>');
     $('#fDfMove').addEventListener('submit',e=>{e.preventDefault();f.parentId=e.target.elements.p.value;save();closeModal();renderMain();toast('Movido.');});},
   'df-ren'(el){const f=dfolderById(el.dataset.id);if(!f)return;askText('Renomear pasta',f.name,v=>{f.name=v;save();renderMain();});},
-  'df-del'(el){
-    const f=dfolderById(el.dataset.id);if(!f)return;
-    askConfirm('Excluir a pasta "'+f.name+'"?','Os documentos e subpastas dentro dela sobem um nível; nada é apagado.',()=>{
-      const up=f.parentId||'';
-      S.dfolders.forEach(x=>{if(x.parentId===f.id)x.parentId=up;});S.docs.forEach(x=>{if(x.folderId===f.id)x.folderId=up;});
-      S.dfolders=S.dfolders.filter(x=>x!==f);if(UI.df===f.id)UI.df=up;save();closeModal();renderMain();
-    });
-  },
+  'df-del'(el){if(dfolderById(el.dataset.id))fdelDlg('d',[el.dataset.id],[]);},
   'del-doc'(el){const d=docById(el.dataset.id);if(!d)return;askConfirm('Excluir documento?','"'+d.title+'" será removido.',()=>{S.docs=S.docs.filter(x=>x!==d);S.tasks.forEach(t=>{if(t.docId===d.id)t.docId='';});S.acts.forEach(a=>{a.docIds=a.docIds.filter(i=>i!==d.id);});save();closeModal();rerender();});},
   'toggle-dtodo'(el){const d=docById(el.dataset.id);if(!d)return;const x=d.todo.find(i=>i.id===el.dataset.tid);if(x){x.done=!x.done;save();if(!$('#modal').hidden)closeModal();rerender();}},
   'doc-task'(el){const d=docById(el.dataset.id);if(!d)return;const pend=d.todo.filter(x=>!x.done).map(x=>x.label);UI.back=null;openTaskForm({prefill:{title:(pend[0]||'Revisar')+': '+d.title,docId:d.id,catId:d.catId,link:d.link,goalIds:d.goalIds.slice(),notes:pend.length?'Pendente: '+pend.join(', '):''}});},
@@ -11255,6 +11375,7 @@ document.addEventListener('click',e=>{
   if(wl){e.preventDefault();if(wl.closest('.ned.editing')&&!(e.ctrlKey||e.metaKey)){showWlBubble(wl);return;}openRef(wl.dataset.ref);return;}
   const rf=e.target.closest&&e.target.closest('a.ref');if(rf){e.preventDefault();openRef(rf.dataset.ref);return;}
   const lk=e.target.closest('a[data-link]');
+  if(lk&&aulaOfUrl(lk.dataset.link)){e.preventDefault();closeModal();openRef('aula:'+aulaOfUrl(lk.dataset.link));return;}
   if(lk){const u=lk.dataset.link;S.linkClicks[u]=(S.linkClicks[u]||0)+1;save();return;}
   const gc=e.target.closest('.gcol[data-date]');if(gc&&!e.target.closest('.ev')&&Date.now()-lastDrag>600){gridTapCreate(gc,e.clientY);return;}
   const el=e.target.closest('[data-a]');if(!el)return;
@@ -14056,16 +14177,17 @@ Object.assign(ACT,{'ia-open'(){openIaForm();},'ia-all'(el){
 const ROUTE={
   read(search){
     let q;try{q=new URLSearchParams(search!=null?search:location.search);}catch(e){return;}
-    const tab=q.get('tab'),d=q.get('d'),nota=q.get('nota');
+    const tab=q.get('tab'),d=q.get('d'),nota=q.get('nota'),aula=q.get('aula');
     if(tab&&TABS.some(t=>t[0]===tab))UI.tab=tab;
     else if(search==null&&!nota){const last=LS.get('rotina_tab');if(last&&TABS.some(t=>t[0]===last))UI.tab=last;}
     if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)){UI.weekStart=mondayOf(d);UI.day=d;if(UI.tab==='semana'&&window.innerWidth<760)UI.view='dia';}
     if(nota&&noteById(nota)){UI.tab='notas';UI.nview={type:'note',id:nota,edit:false};}
+    if(aula){const z=aula.split('|');if(crsFindL(z[0],z[1],z[2])){UI.tab='docs';UI.docSub='aulas';UI.aul={v:'play',cid:z[0],mid:z[1],lid:z[2],pid:''};}}
     if(q.get('do')&&q.get('k'))setTimeout(()=>ntAction(q.get('do'),q.get('k'),{t:q.get('t')||'',b:q.get('b')||''}),300);
   },
   write(){
     LS.set('rotina_tab',UI.tab);
-    try{const u=new URL(location.href),q=u.searchParams;['tab','d','nota','do','k','t','b','src'].forEach(k=>q.delete(k));if(UI.tab!=='painel')q.set('tab',UI.tab);history.replaceState(null,'',u.pathname+(q.toString()?'?'+q.toString():'')+u.hash);}catch(e){}
+    try{const u=new URL(location.href),q=u.searchParams;['tab','d','nota','aula','do','k','t','b','src'].forEach(k=>q.delete(k));if(UI.tab!=='painel')q.set('tab',UI.tab);history.replaceState(null,'',u.pathname+(q.toString()?'?'+q.toString():'')+u.hash);}catch(e){}
   },
   go(u){
     flushNote();pdfLeave();slLeave();closeModal();
@@ -15146,12 +15268,12 @@ Object.assign(ACT,{
 
 /* ----- selecionar várias notas: mover, categoria, treinar e excluir em lote ----- */
 UI.nsel=new Set();
-const NSEL_COL={pdf:'pdfs',deck:'decks',slides:'slides',ink:'inks'};
-const nselKey=el=>el.dataset.k+':'+el.dataset.id;
+const NSEL_COL={pdf:'pdfs',deck:'decks',slides:'slides',ink:'inks',folder:'folders'};
+const nselKey=el=>(el.dataset.k||el.dataset.sk)+':'+el.dataset.id;
 function nselObj(key){const i=key.indexOf(':'),k=key.slice(0,i),id=key.slice(i+1),col=NSEL_COL[k]||'notes';const o=(S[col]||[]).find(x=>x.id===id);return o?{k:k,o:o,col:col}:null;}
 function nselPaint(){
   const on=UI.nselOn&&UI.tab==='notas'&&!UI.nview,box=$('#ncards');
-  if(box){box.classList.toggle('selmode',!!on);$$('[data-a="n-open"]',box).forEach(el=>el.classList.toggle('picked',UI.nsel.has(nselKey(el))));}
+  if(box){box.classList.toggle('selmode',!!on);$$('[data-a="n-open"],.ftile[data-sk]',box).forEach(el=>el.classList.toggle('picked',UI.nsel.has(nselKey(el))));}
   let bar=$('#nselbar');
   if(!on){if(bar)bar.remove();return;}
   if(!bar){bar=document.createElement('div');bar.id='nselbar';bar.className='nselbar';document.body.appendChild(bar);}
@@ -15178,21 +15300,26 @@ function qtStartIds(ids){
 (function(){const open0=ACT['n-open'];ACT['n-open']=function(el,e){
   if(el.closest&&el.closest('#ncards')&&(UI.nselOn||(e&&(e.ctrlKey||e.metaKey)))){if(e)e.preventDefault();nselPick(el,e);return;}
   return open0.call(this,el,e);};})();
+(function(){const nf0=ACT['n-folder'];ACT['n-folder']=function(el,e){
+  if(el.classList&&el.classList.contains('ftile')&&el.closest('#ncards')&&(UI.nselOn||(e&&(e.ctrlKey||e.metaKey)))){if(e)e.preventDefault();nselPick(el,e);return;}
+  return nf0.call(this,el,e);};})();
 Object.assign(ACT,{
   'nsel-toggle'(){UI.nselOn=!UI.nselOn;if(!UI.nselOn)UI.nsel.clear();renderMain();},
-  'nsel-all'(){$$('#ncards [data-a="n-open"]').forEach(el=>UI.nsel.add(nselKey(el)));nselPaint();},
+  'nsel-all'(){$$('#ncards [data-a="n-open"],#ncards .ftile[data-sk]').forEach(el=>UI.nsel.add(nselKey(el)));nselPaint();},
   'nsel-clear'(){UI.nsel.clear();nselPaint();},
   'nsel-move'(){
     openModal('<form id="fNsm" class="form"><div class="fh"><h2>Mover '+UI.nsel.size+' itens</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><label class="f">Pasta<select name="f">'+folderOptions('')+'</select></label><div class="ff"><span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn primary">Mover</button></div></form>');
-    $('#fNsm').addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target.elements.f.value,now=Date.now();[...UI.nsel].map(nselObj).filter(Boolean).forEach(x=>{x.o.folderId=f;x.o.updated=now;});closeModal();nselDone('Itens movidos.');});
+    $('#fNsm').addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target.elements.f.value,now=Date.now();[...UI.nsel].map(nselObj).filter(Boolean).forEach(x=>{if(x.k==='folder'){if(f&&folderDesc(x.o.id).indexOf(f)>=0)return;x.o.parentId=f;}else{x.o.folderId=f;x.o.updated=now;}});closeModal();nselDone('Itens movidos.');});
   },
   'nsel-cat'(){
     openModal('<form id="fNsc" class="form"><div class="fh"><h2>Categoria de '+UI.nsel.size+' itens</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><label class="f">Categoria<select name="c"><option value="">Sem categoria</option>'+catTreeOpts('')+'</select></label><div class="ff"><span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn primary">Aplicar</button></div></form>');
-    $('#fNsc').addEventListener('submit',ev=>{ev.preventDefault();const c=ev.target.elements.c.value,now=Date.now();[...UI.nsel].map(nselObj).filter(Boolean).forEach(x=>{x.o.catId=c;x.o.updated=now;});closeModal();nselDone('Categoria aplicada.');});
+    $('#fNsc').addEventListener('submit',ev=>{ev.preventDefault();const c=ev.target.elements.c.value,now=Date.now();[...UI.nsel].map(nselObj).filter(Boolean).filter(x=>x.k!=='folder').forEach(x=>{x.o.catId=c;x.o.updated=now;});closeModal();nselDone('Categoria aplicada.');});
   },
   'nsel-train'(){const ids=[...UI.nsel].filter(k=>k.indexOf('questao:')===0).map(k=>k.slice(8));qtStartIds(ids);},
   'nsel-del'(){
-    const items=[...UI.nsel].map(nselObj).filter(Boolean);if(!items.length)return;
+    const items0=[...UI.nsel].map(nselObj).filter(Boolean);if(!items0.length)return;
+    const fol=items0.filter(x=>x.k==='folder'),items=items0.filter(x=>x.k!=='folder');
+    if(fol.length){fdelDlg('n',fol.map(x=>x.o.id),items.map(x=>({col:x.col,o:x.o})));return;}
     askConfirm('Excluir '+items.length+(items.length===1?' item?':' itens?'),'Você poderá desfazer logo em seguida.',()=>{
       const removed=items.map(x=>({col:x.col,o:x.o,i:S[x.col].indexOf(x.o),cards:x.k==='deck'?S.cards.filter(c=>c.deckId===x.o.id):[]}));
       removed.forEach(r=>{S[r.col]=S[r.col].filter(y=>y!==r.o);if(r.cards.length)S.cards=S.cards.filter(c=>c.deckId!==r.o.id);});
@@ -18164,6 +18291,8 @@ function crsSessAddDlg(sid){
     if(!n){toast('Escolha uma aula ou cole um link.');return;}save();closeModal();UI.aul=Object.assign(UI.aul||{},{v:'session',sid:s.id});if(!UI.aul.iid)UI.aul.iid=s.items[0].id;renderMain();
   });
 }
+const lessonUrl=(c,m,l)=>location.origin+location.pathname+'?aula='+encodeURIComponent(c+'|'+m+'|'+l);
+const aulaOfUrl=u=>{try{const x=new URL(u,location.href);if(x.origin!==location.origin||x.pathname!==location.pathname)return '';return x.searchParams.get('aula')||'';}catch(e){return '';}};
 function crsSchedule(title,mins,prefill,onAct){
   const before=new Set(S.acts.map(x=>x.id));
   schedPicker(title,Object.assign({title:title,theme:title,tipoAtv:'Estudo Individual',kind:'Organização',blockType:'estudo'},prefill||{}),mins,true,()=>{const a=S.acts.find(x=>!before.has(x.id));if(a){if(onAct)onAct(a);save();renderMain();}});
@@ -18207,7 +18336,7 @@ Object.assign(ACT,{
   'les-play'(el){UI.aul={v:'play',cid:el.dataset.c,mid:el.dataset.m,lid:el.dataset.l,pid:el.dataset.p||''};closeModal();UI.tab='docs';UI.docSub='aulas';renderTabs();renderMain();window.scrollTo(0,0);},
   'les-go'(el){const A=UI.aul,f=crsFindL(A.cid,A.mid,A.lid);if(!f)return;const tg=crsTgOf(f,A.pid),St=crsSteps(f.c),i=St.findIndex(x=>x.l.id===f.l.id&&(!tg.part||x.p===tg.part))+Number(el.dataset.d),t=St[i];if(t){UI.aul=Object.assign({},A,{v:'play',cid:f.c.id,mid:t.m.id,lid:t.l.id,pid:t.p?t.p.id:''});renderMain();window.scrollTo(0,0);}},
   'les-title'(){const f=$('#fLes');if(!f)return;const u=f.elements.url.value.trim();if(!u){toast('Cole o link primeiro.');return;}linkInfo(u).then(i=>{if(i.title&&!f.elements.t.value.trim())f.elements.t.value=i.title.slice(0,140);else if(!i.title)toast('Não consegui ler o título desse link.');});},
-  'les-sched'(el){const f=crsFindL(el.dataset.c,el.dataset.m,el.dataset.l);if(!f)return;crsSchedule('Assistir: '+f.l.t,Math.max(15,crsMin(f.l)||45),{link:(f.l.parts[0]||f.l).url,focoIds:crsFocos(f.c,f.m,f.l)},a=>{f.l.actId=a.id;});},
+  'les-sched'(el){const f=crsFindL(el.dataset.c,el.dataset.m,el.dataset.l);if(!f)return;crsSchedule('Assistir: '+f.l.t,Math.max(15,crsMin(f.l)||45),{link:lessonUrl(f.c.id,f.m.id,f.l.id),focoIds:crsFocos(f.c,f.m,f.l)},a=>{f.l.actId=a.id;});},
   'les-rev'(el){const f=crsFindL(el.dataset.c,el.dataset.m,el.dataset.l);if(!f)return;const n=crsNote({obj:f.l,title:f.l.t,ctx:f.c.title,foc:crsFocos(f.c,f.m,f.l)},true);skToRevision(n);renderMain();},
   'crs-notes-toggle'(){UI.crsNotes=UI.crsNotes===false;renderMain();},
   'crs-note-send'(){const tg=crsTarget();if(!tg)return;const ed=$('.crsne'),h=cleanHTML(ed?ed.innerHTML:''),src=crsNote(tg,false);
