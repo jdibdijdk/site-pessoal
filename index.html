@@ -250,6 +250,7 @@ main{max-width:1240px;margin:0 auto;padding:22px 26px 80px}
 .fx-oth{--fx:#8A92A1;--fxs:#F3F4F7}
 .fx-sn{--fx:#6D5BD0;--fxs:#EEEBFB}
 .fx-img{--fx:#12A39A;--fxs:#E3F6F4}
+.fx-vid{--fx:#E5484D;--fxs:#FDECEC}.fx-aud{--fx:#C2410C;--fxs:#FFF0E5}
 .fxtag{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;letter-spacing:.2px;line-height:1;padding:4px 9px;border-radius:999px;color:var(--fx);background:var(--fxs)}
 .dtt{display:flex;align-items:center;gap:10px}.dtt span:last-child{min-width:0;overflow-wrap:anywhere}
 .dxrow{display:flex;align-items:center;gap:10px}.dxrow select{flex:1;min-width:0}
@@ -3040,6 +3041,23 @@ body.dens-c .llist .nrow{min-height:40px;padding:2px 10px}
 .dtf{margin:4px 0 4px 14px;border-left:2px solid var(--line2);padding-left:8px}.dtf>summary{cursor:pointer;list-style:none;padding:3px 0}
 .dtx{max-width:112px;font-size:12px;padding:3px 4px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 #pbTree{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.lthw{display:inline-grid;place-items:center;width:var(--s,26px);height:var(--s,26px);flex:none}.lthumb{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
+.dtt .lthw{width:44px;height:44px}
+.dvgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+.dvside{display:flex;flex-direction:column;gap:8px;max-height:72vh;overflow:auto}.dvh{font-size:13px}
+.dann{border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--card)}.dann-h{display:flex;align-items:center;gap:6px}.dann-t{white-space:pre-wrap;font-size:13.5px;margin-top:3px}
+.dann-new{display:flex;flex-direction:column;gap:6px}.dann-new textarea,.dann-new input{width:100%}
+.pgrp{font-size:11.5px;font-weight:700;color:var(--mut);padding:6px 2px 2px;letter-spacing:.02em;display:flex;align-items:center;gap:4px}
+@media(max-width:760px){.dvgrid{grid-template-columns:1fr}.dvside{max-height:none}}
+.icon-btn.on{color:var(--accf)}
+@media(max-width:900px){
+  .crsplay .crsp:has(.crsfr.v){position:sticky;top:62px;z-index:6;padding-bottom:8px;background:var(--bg,var(--card))}
+  .crsttl .artbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:none}
+  .crsttl .artbar::-webkit-scrollbar{display:none}.crsttl .artbar>*{flex:none}
+  .crsttl h2.vt{font-size:17px;line-height:1.25}
+  .crsn{height:auto;min-height:280px}.crsne{min-height:200px}
+}
+@media(orientation:landscape) and (max-height:520px){.crsplay .crsp:has(.crsfr.v){position:static}.crsfr.v{max-height:84vh;margin:0 auto}.crsplay{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -3457,7 +3475,7 @@ function normalize(o){
     packed:o.packed||{},kits:Array.isArray(o.kits)?o.kits.filter(k=>k&&k.id):[],mfCause:(o.mfCause&&typeof o.mfCause==='object'&&!Array.isArray(o.mfCause))?o.mfCause:{},mfSims:Array.isArray(o.mfSims)?o.mfSims.slice(-100):[],wishes:arr('wishes').map(x=>Object.assign({img:'',title:'',url:'',price:0,qty:1,store:'',priority:2,catId:'',note:'',status:'quero',paid:0,created:Date.now(),updated:Date.now(),boughtAt:0},x)),courses:arr('courses').map(normCrs),aulas:arr('aulas').map(normLesson),sessions:arr('sessions').map(normSess),cad:arr('cad'),skills:arr('skills').map(normSk),skimg:arr('skimg').filter(x=>x&&x.id),arts:arr('arts').map(normArt),artimg:arr('artimg').filter(x=>x&&x.id),artproj:arr('artproj').filter(x=>x&&x.id),lazer:arr('lazer').map(x=>Object.assign({thumb:'',type:'outro',title:'',scope:'pessoal',status:'todo',catId:'',link:'',total:0,progress:0,unit:'',plannedMin:0,stars:0,review:'',noteId:'',note:'',created:Date.now(),updated:Date.now(),doneAt:0},x)),templates:Array.isArray(o.templates)?o.templates.filter(t=>t&&t.id):[],taskHist:Array.isArray(o.taskHist)?o.taskHist.slice(-500):[],revx:(o.revx&&typeof o.revx==='object'&&!Array.isArray(o.revx))?o.revx:{},bagRules:(Array.isArray(o.bagRules)?o.bagRules:[]).filter(r=>r&&r.value&&Array.isArray(r.itemIds)),health:arr('health'),hprefs:Object.assign({weeklyMin:150,sleepH:7,heightCm:''},o.hprefs||{}),fin:normFin(o.fin),
     acts:arr('acts').map(a=>{const x=Object.assign({actualMin:0,kitIds:[],overrides:{},deckIds:[],title:'',kind:'Atividade',tipoAtv:'',blockType:'estudo',catId:'',teacher:'',noTeacher:false,obs:'',place:'',link:'',doWhat:'',where:'',plan:{},bring:'',slots:[],done:{},miss:{},goalIds:[],docIds:[],relId:'',itemIds:[],linkIds:[],stow:{},extras:[],moneys:[],noArea:false,themeNA:false},a);if(x.theme==null)x.theme=x.title;return x;}),
     tasks:arr('tasks').map(t=>Object.assign({actualMin:0,repeat:null,blockedBy:'',deckIds:[],title:'',notes:'',obs:'',deadline:'',catId:'',docId:'',link:'',done:false,activityIds:[],goalIds:[],linkIds:[],itemIds:[],where:'',plan:{},deadlineTime:'',dateIds:[],moneys:[],group:'',subs:[]},t)),
-    docs:arr('docs').map(d=>Object.assign({title:'',catId:'',link:'',notes:'',todo:[],goalIds:[],linkIds:[],noteIds:[],folderId:'',ext:'',status:'',source:'',srcLink:'',starnote:false,driveId:'',driveMod:0},d)),
+    docs:arr('docs').map(d=>Object.assign({title:'',catId:'',link:'',notes:'',todo:[],goalIds:[],linkIds:[],noteIds:[],folderId:'',ext:'',status:'',source:'',srcLink:'',starnote:false,driveId:'',driveMod:0,anns:[]},d)),
     goals:arr('goals').map(g=>Object.assign({title:'',horizon:'curto',parentId:'',done:false,linkIds:[],icon:'',color:''},g,{deadline:'',firm:false})),
     dates:arr('dates').map(d=>{const x=Object.assign({title:'',date:'',time:'',cat:'Prazo',notes:'',catId:'',deckIds:[],qtd:0,qlabel:''},d);x.deckIds=Array.isArray(x.deckIds)?x.deckIds:[];x.qtd=Math.max(0,Number(x.qtd)||0);return x;}),
     habits:arr('habits').map(normHabit),
@@ -5254,7 +5272,9 @@ const FX={
   pptx:{fam:'ppt',lbl:'.pptx',nome:'PowerPoint (.pptx)'},
   gslide:{fam:'ppt',lbl:'Slides',nome:'Google Slides'},
   starnote:{fam:'sn',lbl:'StarNote',nome:'StarNote'},
-  img:{fam:'img',lbl:'Imagem',nome:'Imagem (png, jpg…)'}
+  img:{fam:'img',lbl:'Imagem',nome:'Imagem (png, jpg…)'},
+  mp4:{fam:'vid',lbl:'MP4',nome:'Vídeo (MP4)'},
+  mp3:{fam:'aud',lbl:'MP3',nome:'Áudio (MP3)'}
 };
 // Descobre o tipo pelo endereço (Google Docs/Planilhas/Slides, OneDrive, extensão do arquivo) ou pelo nome
 function detectExt(text){
@@ -5267,12 +5287,20 @@ function detectExt(text){
   if(/\.(xlsx?|xlsm|csv)(?=$|[?#\s])/.test(t)||/:x:\/|1drv\.ms\/x\//.test(t))return 'xlsx';
   if(/\.(pptx?|ppsx)(?=$|[?#\s])/.test(t)||/:p:\/|1drv\.ms\/p\//.test(t))return 'pptx';
   if(/\.starnote(?=$|[?#\s])/.test(t)||/starnote/.test(t))return 'starnote';
+  if(/\.(mp4|m4v|mov|webm|mkv)(?=$|[?#\s])/.test(t))return 'mp4';
+  if(/\.(mp3|m4a|wav|ogg|aac|flac)(?=$|[?#\s])/.test(t))return 'mp3';
   if(/\.(png|jpe?g|gif|webp|heic|heif|bmp|svg|avif)(?=$|[?#\s])/.test(t)||/photos\.google\.com|photos\.app\.goo\.gl|lh\d\.googleusercontent\.com/.test(t))return 'img';
   return '';
 }
 const docExt=d=>FX[d.ext]?d.ext:(detectExt(d.link)||detectExt(d.title)||(d.starnote?'starnote':''));
 // miniatura: só quando o link do documento do tipo Imagem é uma imagem direta (https)
-const docThumb=d=>docExt(d)==='img'&&/^https:\/\/\S+\.(png|jpe?g|gif|webp|avif|bmp)(\?\S*)?$/i.test(d.link||'')?d.link:'';
+const docThumb=d=>{
+  if(docExt(d)!=='img'||!d.link)return '';const l=String(d.link);
+  if(/^https:\/\/\S+\.(png|jpe?g|gif|webp|avif|bmp)(\?\S*)?$/i.test(l))return l;
+  const id=/drive\.google\.com/.test(l)?(bkDriveId(l)||d.driveId):'';if(id)return 'https://drive.google.com/thumbnail?id='+id+'&sz=w240';
+  const m=l.match(/^(https:\/\/lh\d\.googleusercontent\.com\/[^=\s]+)/);return m?m[1]+'=w240':'';
+};
+const docLead=(d,size)=>{const t=docThumb(d),ext=docExt(d);return t?'<span class="lthw" style="--s:'+size+'px"><img class="lthumb" src="'+esc(t)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.outerHTML=\'\'"></span>':fileIcon(ext,size);};
 const FXI={
   pdf:'<text x="11.5" y="16.8" text-anchor="middle" font-size="6.4" font-weight="700" fill="currentColor" stroke="none" font-family="Poppins,system-ui,sans-serif">PDF</text>',
   doc:'<path d="M8 12.5h7M8 15.5h7M8 18.5h4.5"/>',
@@ -5280,6 +5308,8 @@ const FXI={
   ppt:'<rect x="8" y="11.5" width="7.5" height="5.5" rx="1"/><path d="M11.75 17v2M9.75 19h4"/>',
   sn:'<path d="M8 12.5h4.2M8 15.5h3M8 18.5h2.4"/><path d="M18.2 10.4l1.4 1.4-6 6-2.1.7.7-2.1z"/><path d="M16.9 11.7l1.4 1.4"/>',
   img:'<circle cx="9.2" cy="12.4" r="1.1"/><path d="M6.8 19l3.6-3.8 2.2 2.2 2.1-2.5 2.5 4.1"/>',
+  vid:'<path d="M9.5 12.2v5l4.4-2.5z" fill="currentColor"/>',
+  aud:'<path d="M12.6 11.8v5.2a1.6 1.6 0 1 1-1.2-1.55V12.6l4.2-1v4.4"/>',
   oth:'<path d="M8 13h7M8 16h4.5"/>'
 };
 // Ícone minimalista: folha com a ponta dobrada, na cor do tipo e com um desenho que lembra o formato
@@ -5327,7 +5357,7 @@ const flatBtn=k=>'<button class="icon-btn '+(flatOn(k)?'on':'')+'" data-a="flat-
 const treeBtn=k=>'<button class="btn '+(UI.ftoff[k]?'':'on')+'" data-a="ft-toggle" data-k="'+k+'" title="'+(UI.ftoff[k]?'Mostrar':'Esconder')+' a barra de pastas" aria-pressed="'+(!UI.ftoff[k])+'">'+ic('folder',15)+' Pastas</button>';
 function docRow(d){
   const col=catColor(d.catId),ext=docExt(d),pend=docPending(d),fp=dfolderPath(d.folderId).join(' › ');
-  return '<div class="lrow '+(UI.dsel&&UI.dsel[d.id]?'sel':'')+'" style="--c:'+col+'" data-a="'+docAct(d)+'" data-id="'+d.id+'" role="'+(UI.dsel?'checkbox':'button')+'"'+(UI.dsel?' aria-checked="'+!!UI.dsel[d.id]+'"':'')+' tabindex="0" title="'+esc(d.title)+'"><span class="lic">'+(UI.dsel?dselCk(d):fileIcon(ext,22))+'</span><span class="lt">'+esc(d.title)+'</span>'+
+  return '<div class="lrow '+(UI.dsel&&UI.dsel[d.id]?'sel':'')+'" style="--c:'+col+'" data-a="'+docAct(d)+'" data-id="'+d.id+'" role="'+(UI.dsel?'checkbox':'button')+'"'+(UI.dsel?' aria-checked="'+!!UI.dsel[d.id]+'"':'')+' tabindex="0" title="'+esc(d.title)+'"><span class="lic">'+(UI.dsel?dselCk(d):docLead(d,26))+'</span><span class="lt">'+esc(d.title)+'</span>'+
     '<span class="lmeta">'+docStatusPill(d)+(d.catId?tagHTML(d.catId):'')+(fp?'<span class="lpath">'+ic('folder',12)+esc(fp)+'</span>':'')+(pend?'<span class="lpend" title="'+pend+' ação(ões) pendente(s)">'+pend+' a fazer</span>':'')+'</span>'+
     '<span class="lact">'+(d.link?linkHTML(d.link,'Abrir'):'')+docReadBtn(d)+'<button class="icon-btn sm" data-a="doc-move"data-id="'+d.id+'" title="Mover para uma pasta" aria-label="Mover para uma pasta">'+ic('folder',14)+'</button><button class="icon-btn sm" data-a="edit-doc" data-id="'+d.id+'" title="Editar" aria-label="Editar">'+ic('edit',14)+'</button></span></div>';
 }
@@ -5527,7 +5557,7 @@ function folderTile(f){
 function folderTile0(f){
   const ns=S.dfolders.filter(x=>x.parentId===f.id).length,tot=dfolderCount(f.id);
   const sub=[tot+(tot===1?' Documento':' Documentos')];if(ns)sub.push(ns+(ns===1?' Subpasta':' Subpastas'));
-  return folderTileHTML(f,'d','df-folder',sub.join(' | '),'<button class="icon-btn sm" data-a="df-sub" data-id="'+f.id+'" title="Nova subpasta" aria-label="Nova subpasta">'+ic('folderPlus',15)+'</button><button class="icon-btn sm" data-a="df-move" data-id="'+f.id+'" title="Mover para outro lugar" aria-label="Mover a pasta">'+ic('folder',14)+'</button><button class="icon-btn sm" data-a="df-ren" data-id="'+f.id+'" title="Renomear" aria-label="Renomear">'+ic('edit',14)+'</button><button class="icon-btn sm" data-a="df-del" data-id="'+f.id+'" title="Excluir pasta" aria-label="Excluir pasta">'+ic('trash',14)+'</button>');
+  return folderTileHTML(f,'d','df-folder',sub.join(' | '),'<button class="icon-btn sm" data-a="df-sub" data-id="'+f.id+'" title="Nova subpasta" aria-label="Nova subpasta">'+ic('folderPlus',15)+'</button><button class="icon-btn sm" data-a="df-move" data-id="'+f.id+'" title="Mover para outro lugar" aria-label="Mover a pasta">'+ic('folder',14)+'</button><button class="icon-btn sm '+(f.book?'on':'')+'" data-a="df-book" data-id="'+f.id+'" title="'+(f.book?'Tirar de livro':'Definir como livro')+'" aria-label="Definir como livro">'+ic('book',14)+'</button><button class="icon-btn sm" data-a="df-ren" data-id="'+f.id+'" title="Renomear" aria-label="Renomear">'+ic('edit',14)+'</button><button class="icon-btn sm" data-a="df-del" data-id="'+f.id+'" title="Excluir pasta" aria-label="Excluir pasta">'+ic('trash',14)+'</button>');
 }
 const DST=[['iniciar','Iniciar'],['andamento','Em andamento'],['finalizado','Finalizado']];
 const dstLabel=s=>(DST.find(x=>x[0]===s)||['',''])[1];
@@ -5555,26 +5585,26 @@ function dselFIds(){return Object.keys(UI.dsel||{}).filter(id=>UI.dsel[id]&&dfol
 function dselBar(){
   const nd=dselIds().length,nf=dselFIds().length,n=nd+nf,off=n?'':' disabled',offd=nd?'':' disabled';
   return '<div class="dselbar" role="toolbar" aria-label="Ações em lote"><b>'+n+' selecionado'+(n===1?'':'s')+(nf?' <small class="muted">('+nf+(nf===1?' pasta':' pastas')+')</small>':'')+'</b><button class="btn sm ghost" data-a="dsel-all">Selecionar tudo ('+((UI.dselList||[]).length+(UI.dselFList||[]).length)+')</button>'+(n?'<button class="btn sm ghost" data-a="dsel-none">Limpar</button>':'')+'<span class="sp"></span>'+
-    '<button class="btn sm" data-a="dsel-move"'+off+'>'+ic('folder',14)+' Mover</button><button class="btn sm" data-a="dsel-status"'+offd+'>'+ic('check',14)+' Status</button><button class="btn sm" data-a="dsel-foco"'+offd+'>'+ic('tag',14)+' Foco</button><button class="btn sm danger" data-a="dsel-del"'+off+'>'+ic('trash',14)+' Excluir</button><button class="btn sm primary" data-a="dsel-off">Concluir</button></div>';
+    '<button class="btn sm" data-a="dsel-move"'+off+'>'+ic('folder',14)+' Mover</button><button class="btn sm" data-a="dsel-status"'+offd+'>'+ic('check',14)+' Status</button><button class="btn sm" data-a="dsel-type"'+offd+'>'+ic('file',14)+' Tipo</button><button class="btn sm" data-a="dsel-foco"'+offd+'>'+ic('tag',14)+' Foco</button><button class="btn sm danger" data-a="dsel-del"'+off+'>'+ic('trash',14)+' Excluir</button><button class="btn sm primary" data-a="dsel-off">Concluir</button></div>';
 }
 function docTile(d,showPath){
   const col=catColor(d.catId),ext=docExt(d),pend=docPending(d),fp=showPath?dfolderPath(d.folderId).join(' › '):'';
   return '<div class="gtile '+(UI.dsel&&UI.dsel[d.id]?'sel':'')+'" style="--c:'+col+'" data-a="'+docAct(d)+'" data-id="'+d.id+'" role="'+(UI.dsel?'checkbox':'button')+'"'+(UI.dsel?' aria-checked="'+!!UI.dsel[d.id]+'"':'')+' tabindex="0" title="'+esc(d.title)+'">'+(UI.dsel?'<span class="dskp">'+dselCk(d)+'</span>':'')+
     '<span class="gtact">'+docReadBtn(d)+'<button class="icon-btn sm" data-a="doc-move" data-id="'+d.id+'"title="Mover para uma pasta" aria-label="Mover para uma pasta">'+ic('folder',14)+'</button><button class="icon-btn sm" data-a="edit-doc" data-id="'+d.id+'" title="Editar" aria-label="Editar">'+ic('edit',14)+'</button></span>'+
     (pend?'<span class="gbadge" title="'+pend+' pendente(s)">'+pend+'</span>':'')+
-    '<span class="gic">'+fileIcon(ext,58)+(docThumb(d)?'<img class="gthumb" src="'+esc(docThumb(d))+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</span><span class="gtt">'+esc(d.title)+'</span>'+
+    '<span class="gic">'+fileIcon(ext,58)+(docThumb(d)?'<img class="gthumb" src="'+esc(docThumb(d))+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'</span><span class="gtt">'+esc(d.title)+'</span>'+
     '<span class="gmeta">'+fxTag(ext)+docStatusPill(d)+(d.link?linkHTML(d.link,'Abrir'):'')+'</span>'+(fp?'<span class="gpath">'+esc(fp)+'</span>':'')+'</div>';
 }
 function docCard(d){
   const col=catColor(d.catId),gs=S.goals.filter(g=>d.goalIds.includes(g.id)),acts=S.acts.filter(a=>a.docIds.includes(d.id)),tasks=S.tasks.filter(t=>t.docId===d.id&&!t.done),ext=docExt(d),fp=dfolderPath(d.folderId).join(' › ');
   return '<article class="card dcard '+(UI.dsel&&UI.dsel[d.id]?'sel':'')+'" style="--c:'+col+'"'+(UI.dsel?' data-a="dsel-pick" data-id="'+d.id+'" role="checkbox" aria-checked="'+!!UI.dsel[d.id]+'" tabindex="0"':'')+'><div class="dh">'+(UI.dsel?dselCk(d):'')+(tagHTML(d.catId)||'<span class="muted small">Sem categoria</span>')+
     '<span>'+docReadBtn(d,15)+'<button class="icon-btn sm" data-a="doc-move" data-id="'+d.id+'" title="Mover para uma pasta" aria-label="Mover para uma pasta">'+ic('folder',15)+'</button><button class="icon-btn sm" data-a="edit-doc" data-id="'+d.id+'" title="Editar" aria-label="Editar">'+ic('edit',15)+'</button><button class="icon-btn sm" data-a="del-doc" data-id="'+d.id+'" title="Excluir" aria-label="Excluir">'+ic('trash',15)+'</button></span></div>'+
-    '<h3 class="dtt">'+fileIcon(ext,30)+'<span>'+esc(d.title)+'</span></h3>'+docStatusLine(d)+docStatusBtns(d)+
+    '<h3 class="dtt">'+docLead(d,34)+'<span>'+esc(d.title)+'</span></h3>'+docStatusLine(d)+docStatusBtns(d)+
     (d.todo.length?'<div class="dtodo">'+d.todo.map(x=>'<button class="pill '+(x.done?'ok':'')+'" data-a="toggle-dtodo" data-id="'+d.id+'" data-tid="'+x.id+'">'+ic('check',12)+esc(x.label)+'</button>').join('')+'</div>':'<div class="muted small">Sem ações pendentes.</div>')+
     '<div class="tmeta">'+focoChips(d)+fxTag(ext)+(d.link?linkHTML(d.link,'Abrir documento'):'')+(fp?'<span class="mi">'+ic('folder',13)+esc(fp)+'</span>':'')+savedLinksHTML(d.linkIds)+gs.map(g=>'<span class="mi">'+ic('target',13)+esc(g.title)+'</span>').join('')+
       (acts.length?'<span class="mi">'+ic('calendar',13)+acts.length+' atividade(s)</span>':'')+(tasks.length?'<span class="mi">'+ic('tasks',13)+tasks.length+' tarefa(s)</span>':'')+'</div>'+
     docLinksHTML(d)+
-    (d.notes?'<div class="tnote">'+esc(d.notes)+'</div>':'')+
+    (d.notes?'<div class="tnote">'+esc(d.notes)+'</div>':'')+((d.anns||[]).length?'<div class="tnote">'+ic('note',12)+' '+d.anns.length+(d.anns.length===1?' anotação':' anotações')+' <button class="btn sm ghost" data-a="doc-read" data-id="'+d.id+'">Ver</button></div>':'')+
     '<div class="dfoot"><button class="btn sm" data-a="doc-task" data-id="'+d.id+'">'+ic('tasks',14)+' Criar tarefa</button><button class="btn sm" data-a="doc-sched" data-id="'+d.id+'">'+ic('calendar',14)+' Agendar</button></div></article>';
 }
 function renderDocs(){
@@ -5992,7 +6022,7 @@ function openMoreMenu(){
   const row=(a,icon,t)=>'<button class="mm-row" data-a="more-do" data-x="'+a+'">'+ic(icon,18)+t+'</button>';
   openModal('<div class="fh"><h2>Mais opções</h2><button class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
     row('quick','zap','Inserção rápida (locomoção, descanso, rotina…)')+row('toggle-filters','filter','Filtros')+row('print','printer',UI.tab==='semana'?'Imprimir a Semana':'Imprimir '+((TABS.find(x=>x[0]===UI.tab)||[])[1]||'Esta Página'))+
-    row('theme','moon','Tema: '+({light:'Claro',dark:'Escuro'}[S.prefs.theme]||'Automático')+' (toque para mudar)')+row('contrast','eye','Alto contraste: '+(S.prefs.contrast==='high'?'ligado':'desligado'))+row('dens','list','Densidade: '+(S.prefs.dens==='c'?'compacta':'normal')+' (Tarefas, Notas e Documentos)')+
+    row('theme','moon','Tema: '+({light:'Claro',dark:'Escuro'}[S.prefs.theme]||'Automático')+' (toque para mudar)')+row('contrast','eye','Alto contraste: '+(S.prefs.contrast==='high'?'ligado':'desligado'))+row('orient','phone','Rotação: '+({portrait:'travada em retrato',landscape:'travada em paisagem'}[S.prefs.orient]||'segue o celular')+' (toque para mudar)')+row('dens','list','Densidade: '+(S.prefs.dens==='c'?'compacta':'normal')+' (Tarefas, Notas e Documentos)')+
     row('nc-open','bell','Central de avisos')+(PWA.canInstall()?row('pwa-install','download','Instalar o app'):'')+row('app-open','grid','Widgets e atalhos'));
 }
 
@@ -6009,7 +6039,9 @@ function renderFilters(){
     '<div class="muted small">Bloco, natureza e status valem para a agenda. Busca e categoria valem também para tarefas e documentos.</div></div>';
 }
 try{if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.prefs.theme!=='dark'&&S.prefs.theme!=='light')applyLook();});}catch(e){}
+function applyOrient(){try{const o=S.prefs.orient||'';if(!screen.orientation)return;if(o==='portrait'||o==='landscape'){const p=screen.orientation.lock&&screen.orientation.lock(o);if(p&&p.catch)p.catch(()=>{});}else if(screen.orientation.unlock)screen.orientation.unlock();}catch(e){}}
 function applyLook(){
+  applyOrient();
   document.body.classList.toggle('dens-c',S.prefs.dens==='c');
   const nf=S.prefs.noteFont||(S.prefs.noteSerif?'serif':'poppins');document.body.classList.toggle('nserif',nf==='serif');document.body.classList.toggle('nmont',nf==='montserrat');
   const tp=(S.prefs.theme==='dark'||S.prefs.theme==='light')?S.prefs.theme:'auto',dk=tp==='dark'||(tp==='auto'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),hc=S.prefs.contrast==='high';
@@ -6096,10 +6128,11 @@ function pickNames(items,set){
   if(!ns.length)return 'nenhum';
   return esc(clip(ns[0],36)+(ns.length>1?' +'+(ns.length-1):''));
 }
+const docPickItems=()=>S.docs.map(d=>({id:d.id,label:d.title,g:dfolderPath(d.folderId).join(' › ')||'Sem pasta'})).sort((a,b)=>(a.g==='Sem pasta')-(b.g==='Sem pasta')||a.g.localeCompare(b.g,'pt-BR')||a.label.localeCompare(b.label,'pt-BR',{numeric:true}));
 function pickerHTML(name,items,sel,label){
-  const set=new Set(sel||[]);
+  const set=new Set(sel||[]);let lg=null;
   return '<details class="picker" data-pick="'+name+'"><summary>'+esc(label)+'<span class="pc">'+pickNames(items,set)+'</span>'+ic('chevD',14)+'</summary><div class="plist">'+(items.length>12?'<input class="pfilter" type="search" placeholder="Buscar" autocomplete="off">':'')+
-    (items.length?items.map(i=>'<label class="pitem"><input type="checkbox" value="'+i.id+'" '+(set.has(i.id)?'checked':'')+'><span>'+esc(i.label)+'</span>'+(i.sub?'<small>'+esc(i.sub)+'</small>':'')+'</label>').join(''):'<div class="muted small" style="padding:6px 0">Nada disponível ainda.</div>')+'</div></details>';
+    (items.length?items.map(i=>{const gh=(i.g&&i.g!==lg)?(lg=i.g,'<div class="pgrp">'+ic('folder',12)+' '+esc(i.g)+'</div>'):'';return gh+'<label class="pitem"><input type="checkbox" value="'+i.id+'" '+(set.has(i.id)?'checked':'')+'><span>'+esc(i.label)+'</span>'+(i.sub?'<small>'+esc(i.sub)+'</small>':'')+'</label>';}).join(''):'<div class="muted small" style="padding:6px 0">Nada disponível ainda.</div>')+'</div></details>';
 }
 const pickedValues=(root,name)=>$$('[data-pick="'+name+'"] input:checked',root).map(i=>i.value);
 const linkItems=()=>S.links.map(l=>({id:l.id,label:l.title,sub:l.cat}));
@@ -6625,7 +6658,7 @@ function openActForm(opts){
     '<div class="fgrid"><input type="hidden" name="kind" value="'+esc(p.kind)+'">'+
     '<label class="f">Relacionada à atividade<select name="relId"><option value="">Nenhuma</option>'+S.acts.filter(x=>!a0||x.id!==a0.id).sort((x,y)=>actNear(x)-actNear(y)).map(x=>'<option value="'+x.id+'" '+sel(x.id,p.relId)+'>'+esc(aT(x))+'</option>').join('')+'</select></label></div>'+
     '<div class="fgrid"><div class="f"><span>Tarefas vinculadas</span>'+pickerHTML('tasks',S.tasks.filter(t=>!t.done||p.taskIds.indexOf(t.id)>=0).slice().sort((x,y)=>(x.done-y.done)||((tDue(x)||'9999')<(tDue(y)||'9999')?-1:1)).map(t=>({id:t.id,label:t.title,sub:t.done?'concluída':(tDue(t)?fmtDM(tDue(t)):'')})),p.taskIds,'Tarefas')+'</div>'+
-    '<div class="f"><span>Documentos</span>'+pickerHTML('docs',docsRecent().map(d=>({id:d.id,label:d.title})),p.docIds,'Selecionar documentos')+'</div></div>'+
+    '<div class="f"><span>Documentos</span>'+pickerHTML('docs',docPickItems(),p.docIds,'Selecionar documentos')+'</div></div>'+
     '<div class="f"><span>Objetivos maiores</span>'+pickerHTML('goals',goalItems(),p.goalIds,'Em qual objetivo se encaixa')+'</div>'+
     '<div class="f"><span>Foco</span>'+focoPickHTML('focos',p.focoIds)+'</div>'+
     '<div class="f"><span>Baralhos <small>flashcards para estudar junto</small></span>'+pickerHTML('mdecks',deckItems(),p.deckIds||[],'Mencionar baralhos')+'</div>'+
@@ -6699,7 +6732,7 @@ function openTaskForm(opts){
     '<div class="f"><span>Dias da semana <small>para o modo semanal</small></span><div class="frow">'+REP_WD.map((x,i)=>'<label class="chip cb"><input type="checkbox" name="repWd" value="'+i+'" '+(p.repeat&&p.repeat.mode==='wk'&&(p.repeat.wd||[]).indexOf(i)>=0?'checked':'')+'><span>'+x+'</span></label>').join('')+'</div></div>'+
     '<div class="f"><span>Depende de (tarefa pré-requisito)</span><select name="blockedBy"><option value="">Nenhuma</option>'+S.tasks.filter(x=>(!x.done||x.id===p.blockedBy)&&(!t0||x.id!==t0.id)).map(x=>'<option value="'+x.id+'" '+sel(x.id,p.blockedBy)+'>'+esc(x.title)+'</option>').join('')+'</select></div>'+
     '<div class="f"><span>Datas e prazos ligados</span>'+pickerHTML('dates',dateItems(),p.dateIds,'Ligar a datas / prazos')+'<span class="hint" style="font-size:12px;color:var(--mut2)">Crie datas na aba Datas.</span></div>'+
-    '<div class="fgrid"><label class="f">Documento relacionado<select name="docId"><option value="">Nenhum</option>'+S.docs.map(d=>'<option value="'+d.id+'" '+sel(d.id,p.docId)+'>'+esc(d.title)+'</option>').join('')+'</select></label>'+
+    '<div class="fgrid"><label class="f">Documento relacionado<select name="docId"><option value="">Nenhum</option>'+(()=>{let lg=null,o='';docPickItems().forEach(i=>{if(i.g!==lg){if(lg!==null)o+='</optgroup>';lg=i.g;o+='<optgroup label="'+esc(i.g)+'">';}o+='<option value="'+i.id+'" '+sel(i.id,p.docId)+'>'+esc(i.label)+'</option>';});return o+(lg!==null?'</optgroup>':'');})()+'</select></label>'+
     '<div class="f"><span>Objetivos maiores</span>'+pickerHTML('goals',goalItems(),p.goalIds,'Em qual objetivo se encaixa')+'</div></div>'+
     '<div class="f"><span>Baralhos <small>flashcards para estudar junto</small></span>'+pickerHTML('mdecks',deckItems(),p.deckIds||[],'Mencionar baralhos')+'</div>'+
     '<div class="f"><span>Atividades vinculadas</span>'+pickerHTML('acts',S.acts.map(a=>({id:a.id,label:aT(a),sub:''})),p.activityIds,'Selecionar atividades')+'</div>'+
@@ -11067,6 +11100,7 @@ Object.assign(ACT,{
     },n=>{const p=$('#pbTree');if(p&&UI.pbTok===tok)p.innerHTML='<div class="muted small" style="padding:6px">Lendo a pasta e as subpastas… '+n+' arquivos até agora</div>';});
   },
   'pb-type'(el){$$('#pbTree [data-dx]').forEach(x=>{x.value=el.value;});},
+  orient(){const o=['','portrait','landscape'],c=S.prefs.orient||'';S.prefs.orient=o[(o.indexOf(c)+1)%3];save();applyOrient();toast('Rotação: '+({portrait:'travada em retrato',landscape:'travada em paisagem'}[S.prefs.orient]||'segue o celular')+'. Em aparelhos que não permitem travar pelo site, use o bloqueio de rotação do próprio celular.');},
   dens(){S.prefs.dens=S.prefs.dens==='c'?'':'c';save();applyLook();renderMain();toast('Densidade '+(S.prefs.dens==='c'?'compacta':'normal')+'.');},
   'opt-show'(el){
     const f=$('#fAct');if(!f)return;const k=el.dataset.k,box=$('.opt[data-opt="'+k+'"]',f);if(!box)return;
@@ -11147,7 +11181,8 @@ Object.assign(ACT,{
   },
   /* documentos */
   'new-doc'(){openDocForm(UI.tab==='docs'&&UI.df&&UI.df!=='__none'&&dfolderById(UI.df)?{prefill:{folderId:UI.df}}:undefined);},
-  'view-doc'(el){openDocView(el.dataset.id);},
+  'view-doc'(el){const d=docById(el.dataset.id);if(d&&docViewable(d))docReadDlg(d.id);else openDocView(el.dataset.id);},
+  'doc-info'(el){closeModal();openDocView(el.dataset.id);},
   'doc-status'(el){const d=docById(el.dataset.id);if(d){docSetStatus(d,el.dataset.v);}},
   'edit-doc'(el){openDocForm({id:el.dataset.id});},
   'doc-move'(el){
@@ -11170,6 +11205,9 @@ Object.assign(ACT,{
   'dsel-status'(){const ids=dselIds();if(!ids.length)return;
     openModal('<div class="form"><div class="fh"><h2>Status de '+ids.length+' documento'+(ids.length===1?'':'s')+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><div class="frow">'+DST.map(x=>'<button class="btn" data-a="dsel-status-go" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><p class="muted small" style="margin:10px 0 0">Para marcar como Finalizado, o documento precisa de link e fonte; os que não têm continuam como estão.</p></div>');},
   'dsel-status-go'(el){const st=el.dataset.v;let ok=0,skip=0;dselIds().forEach(id=>{const d=docById(id);if(!d)return;const miss=st==='finalizado'?(!d.link?'link':!d.source?'fonte':''):(!d.srcLink?'srcLink':'');if(miss){skip++;return;}d.status=st;ok++;});save();closeModal();renderMain();toast(ok+' atualizado(s)'+(skip?'; '+skip+' sem os dados exigidos continuam como estavam':'')+'.');},
+  'dsel-type'(){const ids=dselIds();if(!ids.length)return;
+    openModal('<form id="fDsT" class="form"><div class="fh"><h2>Tipo de '+ids.length+' documento'+(ids.length===1?'':'s')+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><label class="f">Tipo de arquivo<select name="x"><option value="">Automático (pelo link ou nome)</option>'+Object.keys(FX).map(k=>'<option value="'+k+'">'+esc(FX[k].nome)+'</option>').join('')+'</select></label><div class="ff"><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn primary">Aplicar</button></div></form>');
+    $('#fDsT').addEventListener('submit',ev=>{ev.preventDefault();const x=ev.target.elements.x.value;ids.forEach(id=>{const d=docById(id);if(d){d.ext=x;d.updated=Date.now();}});UI.dsel={};save();closeModal();renderMain();toast('Tipo aplicado a '+ids.length+' documento(s).');});},
   'dsel-foco'(){const ids=dselIds();if(!ids.length)return;
     openModal('<form id="fDselF" class="form"><div class="fh"><h2>Foco para '+ids.length+' documento'+(ids.length===1?'':'s')+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><div class="f"><span>Focos a adicionar</span>'+focoPickHTML('dsf',[])+'</div><div class="ff"><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn primary">Adicionar</button></div></form>');
     $('#fDselF').addEventListener('submit',ev=>{ev.preventDefault();const fs=pickedValues(ev.target,'dsf');if(!fs.length){toast('Escolha ao menos um foco.');return;}ids.forEach(id=>{const d=docById(id);if(d)d.focoIds=Array.from(new Set(focoIdsOf(d).concat(fs)));});save();closeModal();renderMain();toast('Foco adicionado a '+ids.length+' documento(s).');});},
@@ -11190,6 +11228,9 @@ Object.assign(ACT,{
     openModal('<form id="fDfMove" class="form"><div class="fh"><h2>Mover '+(f.book?'o livro':'a pasta')+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><p class="muted" style="margin:0">'+esc(f.name)+'</p><label class="f">Para dentro de<select name="p">'+out.join('')+'</select></label><div class="ff"><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn primary">Mover</button></div></form>');
     $('#fDfMove').addEventListener('submit',e=>{e.preventDefault();f.parentId=e.target.elements.p.value;save();closeModal();renderMain();toast('Movido.');});},
   'df-ren'(el){const f=dfolderById(el.dataset.id);if(!f)return;askText('Renomear pasta',f.name,v=>{f.name=v;save();renderMain();});},
+  'df-book'(el){const f=dfolderById(el.dataset.id);if(!f)return;
+    if(f.book){if(f.book.url){toast('Este livro veio do Drive; exclua a pasta para desfazer.');return;}delete f.book;save();renderMain();toast('A pasta deixou de ser um livro.');return;}
+    f.book={url:'',at:Date.now(),manual:true};if(!f.icon)f.icon='book';save();UI.df=f.id;renderMain();toast('Pasta definida como livro: os PDFs dentro dela viram capítulos.');},
   'df-del'(el){if(dfolderById(el.dataset.id))fdelDlg('d',[el.dataset.id],[]);},
   'del-doc'(el){const d=docById(el.dataset.id);if(!d)return;askConfirm('Excluir documento?','"'+d.title+'" será removido.',()=>{S.docs=S.docs.filter(x=>x!==d);S.tasks.forEach(t=>{if(t.docId===d.id)t.docId='';});S.acts.forEach(a=>{a.docIds=a.docIds.filter(i=>i!==d.id);});save();closeModal();rerender();});},
   'toggle-dtodo'(el){const d=docById(el.dataset.id);if(!d)return;const x=d.todo.find(i=>i.id===el.dataset.tid);if(x){x.done=!x.done;save();if(!$('#modal').hidden)closeModal();rerender();}},
@@ -17912,10 +17953,10 @@ function crsEmbed(url){
 }
 const docSubSeg=cur=>'<div class="seg" aria-label="Seção de Documentos"><button class="'+(cur==='docs'?'on':'')+'" data-a="doc-sub" data-v="docs">Documentos</button><button class="'+(cur==='aulas'?'on':'')+'" data-a="doc-sub" data-v="aulas">Aulas</button></div>';
 /* ===== Livros: um livro dividido em vários PDFs de uma mesma pasta do Drive ===== */
-const bkClean=n=>String(n||'').replace(/\.(pdf|docx?|pptx?|xlsx?|epub)$/i,'').replace(/_+/g,' ').replace(/\s+/g,' ').trim();
+const bkClean=n=>String(n||'').replace(/\.(pdf|docx?|pptx?|xlsx?|epub|mp4|mp3|m4a|png|jpe?g)$/i,'').replace(/_+/g,' ').replace(/\s+/g,' ').trim();
 const bkDriveId=u=>{const m=String(u||'').match(/\/file\/d\/([\w-]{10,})|[?&]id=([\w-]{10,})/);return m?(m[1]||m[2]):'';};
 const bkOf=id=>S.dfolders.find(f=>f.id===id&&f.book);
-const bkChapters=b=>S.docs.filter(d=>d.bookId===b.id).sort((x,y)=>(x.bookOrder||0)-(y.bookOrder||0));
+const bkChapters=b=>{const ids=dfolderDesc(b.id);return S.docs.filter(d=>d.bookId===b.id||(!d.bookId&&ids.indexOf(d.folderId)>=0)).sort((x,y)=>(x.bookOrder||0)-(y.bookOrder||0)||String(x.title).localeCompare(String(y.title),'pt-BR',{numeric:true,sensitivity:'base'}));};
 function bkDoc(it,b,folderId,order){return {id:uid(),title:bkClean(it.name)||'Capítulo',catId:'',link:it.url,notes:'',todo:[],goalIds:[],linkIds:[],noteIds:[],folderId:folderId,ext:it.type==='pdf'?'pdf':'',status:'iniciar',source:b.name,srcLink:b.book.url||b.name,starnote:false,driveId:it.id||bkDriveId(it.url),driveMod:0,bookId:b.id,bookOrder:order};}
 function bkManual(txt){return String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const sp=splitLink(l);if(!sp.link)return null;return {id:bkDriveId(sp.link),name:sp.t||liHost(sp.link),type:/\.(pdf)(\?|#|$)/i.test(sp.link)||/pdf/i.test(sp.t)||/drive\.google\.com\/file\/d\//.test(sp.link)?'pdf':'file',url:sp.link,thumb:'',preview:''};}).filter(Boolean);}
 // lê a pasta do Drive e as subpastas de primeiro nível (seções do livro)
@@ -17983,13 +18024,36 @@ function bkHeaderHTML(b){
   const ch=bkChapters(b),dn=ch.filter(x=>x.status==='finalizado').length,first=ch.find(x=>x.status!=='finalizado')||ch[0],cv=ch[0]&&ch[0].driveId;
   return '<div class="card bkhead">'+(cv?'<img class="bkcover" alt="" src="https://drive.google.com/thumbnail?id='+esc(cv)+'&sz=w240" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+
     '<div style="flex:1;min-width:0"><div class="muted small">Livro</div><h3 style="margin:0">'+esc(b.name)+'</h3><div class="muted small">'+ch.length+' capítulo'+(ch.length===1?'':'s')+(ch.length?' | '+dn+' finalizado'+(dn===1?'':'s'):'')+'</div>'+(ch.length?'<div class="skbar" style="margin:6px 0"><i style="width:'+Math.round(dn/ch.length*100)+'%"></i></div>':'')+
-    '<div class="frow">'+(first?'<button class="btn sm primary" data-a="doc-read" data-id="'+first.id+'">'+ic('book',14)+' '+(dn?'Continuar a leitura':'Começar a ler')+'</button>':'')+'<button class="btn sm" data-a="bk-sync" data-id="'+b.id+'">'+ic('repeat',14)+' Atualizar capítulos do Drive</button>'+(b.book.url?'<a class="btn sm ghost" href="'+esc(normUrl(b.book.url))+'" target="_blank" rel="noopener">'+ic('external',14)+' Pasta no Drive</a>':'')+'</div></div></div>';
+    '<div class="frow">'+(first?'<button class="btn sm primary" data-a="doc-read" data-id="'+first.id+'">'+ic('book',14)+' '+(dn?'Continuar a leitura':'Começar a ler')+'</button>':'')+(b.book.url?'<button class="btn sm" data-a="bk-sync" data-id="'+b.id+'">'+ic('repeat',14)+' Atualizar capítulos do Drive</button>':'<button class="btn sm ghost" data-a="df-book" data-id="'+b.id+'">Tirar de livro</button>')+(b.book.url?'<a class="btn sm ghost" href="'+esc(normUrl(b.book.url))+'" target="_blank" rel="noopener">'+ic('external',14)+' Pasta no Drive</a>':'')+'</div></div></div>';
+}
+const bkOfDoc=d=>(d.bookId&&bkOf(d.bookId))||dfolderChain(d.folderId).reverse().find(x=>x.book)||null;
+function docViewable(d){
+  if(!d.link)return false;const x=docExt(d),k=crsEmbed(d.link).k;
+  return ['pdf','docx','xlsx','pptx','gdoc','gsheet','gslide','img','mp4','mp3'].indexOf(x)>=0||['drive','gdoc','pdf','video','yt','vimeo'].indexOf(k)>=0;
+}
+function docMediaHTML(d){
+  const ext=docExt(d),l=normUrl(d.link||''),e=crsEmbed(l),did=bkDriveId(l)||d.driveId;
+  const frame=src=>'<div class="crsfr tall"><iframe src="'+esc(src)+'" title="'+esc(d.title)+'" allow="autoplay; fullscreen" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>';
+  if(!l)return '<div class="crsfr crsmsg"><p class="muted">Este documento não tem link.</p></div>';
+  if(ext==='img'){const lh=l.match(/^(https:\/\/lh\d\.googleusercontent\.com\/[^=\s]+)/),t=/drive\.google\.com/.test(l)&&did?'https://drive.google.com/thumbnail?id='+did+'&sz=w1600':/^https:\/\/\S+\.(png|jpe?g|gif|webp|avif|bmp)(\?\S*)?$/i.test(l)?l:(lh?lh[1]+'=w1600':'');
+    return t?'<div class="crsfr gal"><img class="galone" src="'+esc(t)+'" alt="'+esc(d.title)+'" referrerpolicy="no-referrer"></div>':frame(e.src);}
+  if(e.k==='video'&&ext!=='mp3')return '<div class="crsfr v"><video controls playsinline preload="metadata" src="'+esc(e.src)+'"></video></div>';
+  if(ext==='mp3'&&/\.(mp3|m4a|wav|ogg|aac|flac)(\?|#|$)/i.test(l))return '<div class="crsfr crsmsg"><audio controls preload="metadata" src="'+esc(l)+'" style="width:100%"></audio></div>';
+  if(e.k==='drive'||e.k==='gdoc'||e.k==='pdf'||e.k==='yt'||e.k==='vimeo')return frame(e.src);
+  if(['docx','xlsx','pptx'].indexOf(ext)>=0&&/^https:/i.test(l))return frame('https://view.officeapps.live.com/op/embed.aspx?src='+encodeURIComponent(l));
+  return '<div class="crsfr crsmsg"><p class="muted">Este endereço não abre dentro do site.</p></div>';
+}
+function dannListHTML(d){
+  const a=d.anns||[];
+  return a.length?a.map(x=>'<div class="dann"><div class="dann-h">'+(x.ref?'<span class="pill">'+esc(x.ref)+'</span>':'')+'<small class="muted">'+new Date(x.at).toLocaleDateString('pt-BR')+'</small><span class="sp"></span><button class="icon-btn sm" data-a="dann-del" data-id="'+d.id+'" data-aid="'+x.id+'" title="Excluir anotação" aria-label="Excluir anotação">'+ic('trash',13)+'</button></div><div class="dann-t">'+esc(x.t)+'</div></div>').join(''):'<div class="muted small">Nenhuma anotação ainda.</div>';
 }
 function docReadDlg(id){
-  const d=docById(id);if(!d)return;const e=crsEmbed(d.link),b=d.bookId?bkOf(d.bookId):null,sib=b?bkChapters(b):[d],i=sib.indexOf(d),pv=sib[i-1],nx=sib[i+1];
-  const body=e.k==='none'?'<div class="crsfr crsmsg"><p class="muted">Este documento não tem link.</p></div>':(e.k==='ext'?'<div class="crsfr crsmsg"><p class="muted">Este endereço não abre dentro do site.</p></div>':'<div class="crsfr tall"><iframe src="'+esc(e.src)+'" title="'+esc(d.title)+'" allow="autoplay; fullscreen" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>');
-  openModal('<div class="form docread"><div class="fh"><div style="min-width:0"><div class="muted small">'+(b?esc(b.name)+' | capítulo '+(i+1)+' de '+sib.length:'Documento')+'</div><h2 style="margin:0;font-size:16px">'+esc(d.title)+'</h2></div><span class="sp"></span><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+body+
-    '<div class="ff"><button class="btn sm" data-a="doc-read" data-id="'+(pv?pv.id:'')+'" '+(pv?'':'disabled')+'>'+ic('chevL',14)+' Anterior</button><span class="sp"></span>'+(d.link?'<a class="btn sm ghost" href="'+esc(normUrl(d.link))+'" target="_blank" rel="noopener">'+ic('external',14)+' Outra aba</a>':'')+
+  const d=docById(id);if(!d)return;const b=bkOfDoc(d),sib=b?bkChapters(b):[d],i=sib.indexOf(d),pv=sib[i-1],nx=sib[i+1],ext=docExt(d);
+  openModal('<div class="form docread"><div class="fh"><div style="min-width:0"><div class="muted small">'+(b?esc(b.name)+' | capítulo '+(i+1)+' de '+sib.length:esc((dfolderPath(d.folderId).join(' › '))||'Documento'))+'</div><h2 style="margin:0;font-size:16px">'+esc(d.title)+'</h2></div><span class="sp"></span>'+fxTag(ext)+'<button type="button" class="icon-btn" data-a="doc-info" data-id="'+d.id+'" title="Detalhes do documento" aria-label="Detalhes">'+ic('note',18)+'</button><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
+    '<div class="dvgrid"><div class="dvmain">'+docMediaHTML(d)+'</div>'+
+    '<aside class="dvside"><div class="dvh"><b>'+ic('note',14)+' Anotações do arquivo</b></div><div id="dannList">'+dannListHTML(d)+'</div>'+
+    '<div class="dann-new"><input id="dannRef" placeholder="Página, minuto… (opcional)" autocomplete="off"><textarea id="dannTxt" rows="3" placeholder="Escreva uma anotação sobre este arquivo"></textarea><button type="button" class="btn sm primary" data-a="dann-add" data-id="'+d.id+'">'+ic('plus',14)+' Adicionar anotação</button></div></aside></div>'+
+    '<div class="ff"><button class="btn sm" data-a="doc-read" data-id="'+(pv?pv.id:'')+'" '+(pv?'':'disabled')+'>'+ic('chevL',14)+' Anterior</button><span class="sp"></span>'+(d.link?'<a class="btn sm ghost" href="'+esc(normUrl(d.link))+'" target="_blank" rel="noopener">'+ic('external',14)+' Abrir / editar em outra aba</a>':'')+'<button class="btn sm ghost" data-a="edit-doc" data-id="'+d.id+'">'+ic('edit',14)+' Editar dados</button>'+
     '<button class="btn sm '+(d.status==='finalizado'?'':'primary')+'" data-a="doc-read-st" data-id="'+d.id+'">'+ic('check',14)+' '+(d.status==='finalizado'?'Finalizado':'Marcar como finalizado')+'</button><span class="sp"></span><button class="btn sm" data-a="doc-read" data-id="'+(nx?nx.id:'')+'" '+(nx?'':'disabled')+'>Próximo '+ic('chevR',14)+'</button></div></div>',true);
 }
 Object.assign(ACT,{
@@ -18001,6 +18065,10 @@ Object.assign(ACT,{
   'bk-all'(el){$$('#fBook [data-bk]').forEach(c=>{c.checked=el.dataset.v==='1';});bkSync();},
   'bk-sync'(el){const b=bkOf(el.dataset.id);if(!b)return;toast('Procurando capítulos novos…');bkSync2(b,(n,err)=>{if(err){toast(err);return;}renderMain();toast(n?n+' capítulo(s) novo(s) adicionado(s).':'Nenhum capítulo novo.');});},
   'doc-read'(el){if(el.dataset.id)docReadDlg(el.dataset.id);},
+  'dann-add'(el){const d=docById(el.dataset.id);if(!d)return;const t=($('#dannTxt')||{}).value||'';if(!t.trim()){toast('Escreva a anotação.');return;}
+    d.anns=d.anns||[];d.anns.unshift({id:uid(),t:t.trim(),ref:(($('#dannRef')||{}).value||'').trim(),at:Date.now()});d.updated=Date.now();save();
+    $('#dannList').innerHTML=dannListHTML(d);$('#dannTxt').value='';$('#dannRef').value='';},
+  'dann-del'(el){const d=docById(el.dataset.id);if(!d)return;const x=(d.anns||[]).find(a=>a.id===el.dataset.aid);d.anns=(d.anns||[]).filter(a=>a!==x);save();$('#dannList').innerHTML=dannListHTML(d);toastUndo('Anotação excluída.',()=>{d.anns.push(x);d.anns.sort((p,q)=>q.at-p.at);save();const l=$('#dannList');if(l)l.innerHTML=dannListHTML(d);});},
   'doc-read-st'(el){const d=docById(el.dataset.id);if(!d)return;d.status=d.status==='finalizado'?'andamento':'finalizado';save();renderMain();docReadDlg(d.id);}
 });
 /* ----- galeria: álbum do Google Fotos ou pasta do Drive, aberta dentro do site ----- */
@@ -19308,7 +19376,7 @@ function focoForm(id){
   });
 }
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='ftq'){UI.ftq=e.target.value;const p=e.target.selectionStart;renderMain();const i=$('#ftq');if(i){i.focus();try{i.setSelectionRange(p,p);}catch(er){}}}
-  if(e.target&&e.target.classList&&e.target.classList.contains('pfilter')){const q=norm(e.target.value),d=e.target.closest('.plist');$$('.pitem',d).forEach(x=>{x.hidden=!!q&&!norm(x.textContent).includes(q);});}});
+  if(e.target&&e.target.classList&&e.target.classList.contains('pfilter')){const q=norm(e.target.value),d=e.target.closest('.plist');$$('.pitem',d).forEach(x=>{x.hidden=!!q&&!norm(x.textContent).includes(q);});$$('.pgrp',d).forEach(h=>{let n=h.nextElementSibling,any=false;while(n&&!n.classList.contains('pgrp')){if(n.classList.contains('pitem')&&!n.hidden)any=true;n=n.nextElementSibling;}h.hidden=!any;});}});
 Object.assign(ACT,{
   'as-fold'(el){const f=S.prefs.ftFold=S.prefs.ftFold||{},k=el.dataset.k;if(f[k])delete f[k];else f[k]=1;save();renderMain();},
   'as-foldall'(el){const f={};if(el.dataset.v==='1'){(S.areas||[]).forEach(a=>{f['a:'+a.id]=1;});(S.focos||[]).forEach(x=>{f['m:'+x.area+'|'+x.mod]=1;});}S.prefs.ftFold=f;save();renderMain();},
