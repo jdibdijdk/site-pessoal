@@ -4283,7 +4283,6 @@ function capCommit(q){
   return true;
 }
 
-const f1=n=>n==null||n===''?'':String(Math.round(Number(n)*10)/10).replace('.',',');
 const sumK=(list,k)=>list.reduce((s,e)=>s+(Number(e[k])||0),0);
 function addMonthsISO(iso,n){const d=parseISO(iso),day=d.getDate(),t=new Date(d.getFullYear(),d.getMonth()+n,1),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(day,last));return toISO(t);}
 // Contagem regressiva (datas importantes e notas)
@@ -4312,7 +4311,16 @@ function mkOcc(a,s,date){
   }
   return {act:act,slot:s,date:date,start:(ov&&ov.start)||s.start,end:(ov&&ov.end)||s.end,key:key,done:!!a.done[key],miss:!!(a.miss&&a.miss[key]&&!a.done[key]),ov:ov||null};
 }
+// cache das ocorrências por intervalo: vale enquanto os dados não mudam (cada salvamento muda S.savedAt)
+let OCCMEMO={s:null,v:'',m:{}};
 function occurrences(fromD,toD){
+  const v=S.savedAt+'|'+S.acts.length;
+  if(OCCMEMO.s!==S||OCCMEMO.v!==v)OCCMEMO={s:S,v:v,m:{}};
+  const k=fromD+'|'+toD,c=OCCMEMO.m[k];
+  if(c)return c.slice();
+  const r=occurrences0(fromD,toD);OCCMEMO.m[k]=r;return r.slice();
+}
+function occurrences0(fromD,toD){
   const out=[],d0=parseISO(fromD),d1=parseISO(toD);
   S.acts.forEach(a=>a.slots.forEach(s=>{
     const put=iso=>{const o=mkOcc(a,s,iso);if(o)out.push(o);},ev=Math.max(1,Number(s.every)||1);
@@ -5354,7 +5362,6 @@ function dfolderTreeHTML(pid,depth){
 /* ==========================================================================
    12. DOCUMENTOS
    ========================================================================== */
-const FOLDER_SVG='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path class="fb" d="M5 13.5a3 3 0 0 1 3-3h10.2a3 3 0 0 1 2.4 1.2l1.8 2.4a3 3 0 0 0 2.4 1.2H40a3 3 0 0 1 3 3V36a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M5 19.5h38"/></svg>';
 const dview=()=>S.prefs.dview==='cartoes'?'cartoes':S.prefs.dview==='lista'?'lista':'grade';
 // Barra de pastas recolhível (por aparelho) e pastas que se contraem
 try{UI.ftoff=JSON.parse(LS.get('rotina_ftoff')||'{}')||{};UI.fclosed=JSON.parse(LS.get('rotina_fclosed')||'{}')||{};}catch(e){UI.ftoff={};UI.fclosed={};}
@@ -5371,7 +5378,6 @@ function docRow(d){
     '<span class="lact">'+(d.link?linkHTML(d.link,'Abrir'):'')+docReadBtn(d)+'<button class="icon-btn sm" data-a="doc-move"data-id="'+d.id+'" title="Mover para uma pasta" aria-label="Mover para uma pasta">'+ic('folder',14)+'</button><button class="icon-btn sm" data-a="edit-doc" data-id="'+d.id+'" title="Editar" aria-label="Editar">'+ic('edit',14)+'</button></span></div>';
 }
 /* ----- aparência das pastas: ícone e cor pastel (estilo MedWay), à escolha ou seguindo um eixo (categoria) ----- */
-const FOLDER_ICONS=['folder','book','heart','pulse','steth','lungs','thyroid','uterus','pregnant','pill','clinic','microscope','flask','cap','star','users','home','briefcase','sun','dumbbell','cards','note','file','target'];
 
 /* ----- mais ícones (traço 24×24, mesmo estilo) e grupos para o seletor ----- */
 Object.assign(ICONS,{
@@ -6014,10 +6020,6 @@ document.addEventListener('click',e=>{
 /* roleta de abas (celular): a aba do meio é a ativa; deslizar troca de aba */
 let TAB_PROG=0,TAB_T=0;
 const isPhone=()=>window.innerWidth<=760;
-function centerTab(){
-  if(!isPhone())return;const bar=$('#tabs'),on=bar&&$('.tab.on',bar);if(!on)return;
-  TAB_PROG=Date.now();const x=on.offsetLeft+on.offsetWidth/2-bar.clientWidth/2;if(bar.scrollTo&&bar.dataset.ready==='1')bar.scrollTo({left:x,behavior:'smooth'});else bar.scrollLeft=x;bar.dataset.ready='1';
-}
 document.addEventListener('scroll',e=>{
   const bar=e.target;if(!bar||bar.id!=='tabs'||!isPhone())return;
   clearTimeout(TAB_T);TAB_T=setTimeout(()=>{
@@ -7124,7 +7126,6 @@ const questions=()=>S.notes.filter(n=>n.type==='questao');
 const qGroups=()=>{const g=[];questions().forEach(q=>{if(q.qgroup&&g.indexOf(q.qgroup)<0)g.push(q.qgroup);});return g.sort((a,b)=>a.localeCompare(b,'pt-BR'));};
 const qProvas=()=>{const g=[];questions().forEach(q=>{if(q.prova&&g.indexOf(q.prova)<0)g.push(q.prova);});return g.sort((a,b)=>a.localeCompare(b,'pt-BR'));};
 const qOrigin=q=>[q.prova,q.nivel,q.ano].filter(Boolean).join(' | ');
-const qPct=q=>q.qs&&q.qs.n?Math.round(100*q.qs.ok/q.qs.n):null;
 function qMetaChips(q){
   return (q.prova||q.nivel||q.ano?'<span class="tag outline" title="Prova de origem">'+esc(qOrigin(q))+'</span>':'')+(q.qgroup?'<span class="tag outline" title="Grupo de questões">'+ic('layers',11)+esc(q.qgroup)+'</span>':'')+(q.qs&&q.qs.n?'<span class="muted small">treino: '+q.qs.ok+'/'+q.qs.n+'</span>':'');
 }
@@ -7320,11 +7321,6 @@ function qGroupBarHTML(){
     (none&&gs.length?'<button class="chip '+(UI.qgrp==='__none'?'on':'')+'" data-a="q-grp" data-v="__none">Sem grupo ('+none+')</button>':'')+
     (UI.qgrp&&UI.qgrp!=='__none'?'<button class="btn sm ghost" data-a="q-grp-ren">'+ic('edit',13)+' Renomear grupo</button>':'')+
     (UI.qgrp?'<button class="btn sm primary" data-a="qt-open" data-g="'+esc(UI.qgrp)+'">'+ic('play',13)+' Treinar este grupo</button>':'')+'</div>';
-}
-function tagBarHTML(){
-  const ts=allTags().slice(0,24);if(!ts.length)return '';
-  const cur=norm(UI.nq||'').charAt(0)==='#'?norm(UI.nq).slice(1):'';
-  return '<div class="frow" style="margin-bottom:12px"><span class="fl" style="min-width:auto">Marcadores</span>'+ts.map(x=>'<button class="chip tagc '+(cur===x.t?'on':'')+'" data-a="tag-go" data-t="'+esc(x.t)+'">#'+esc(x.t)+' <small>'+x.n+'</small></button>').join('')+(cur?'<button class="btn sm ghost" data-a="tag-go" data-t="">Limpar</button>':'')+'</div>';
 }
 function notasAfterRender(){
   const v=UI.nview;if(!v)return;
@@ -9258,13 +9254,6 @@ function attnCardsHTML(){
   return ATTN.map(x=>'<div class="acard"><div class="at1"><b>'+esc(x.t.title)+'</b>'+dueChip(x.t)+'</div>'+x.reasons.map(r=>'<div class="small muted">'+esc(r)+'</div>').join('')+
     '<div class="aact"><button class="btn sm primary" data-a="att-done" data-id="'+x.t.id+'">'+ic('check',13)+' Concluir</button><button class="btn sm" data-a="view-task" data-id="'+x.t.id+'">Ver</button><button class="btn sm" data-a="att-plus1" data-id="'+x.t.id+'">Prazo +1 dia</button><button class="btn sm" data-a="sched-task" data-id="'+x.t.id+'">Reagendar</button><button class="btn sm ghost" data-a="att-snooze" data-id="'+x.t.id+'">Hoje não</button></div></div>').join('');
 }
-function attnHTML(){
-  if(!ATTN.length)return '';
-  if(S.prefs.attnHide)return '<button class="attnmin" data-a="attn-toggle">'+ic('eye',14)+' Mostrar '+ATTN.length+(ATTN.length===1?' Pendência':' Pendências')+'</button>';
-  return '<section class="attn"><div class="attn-h">'+ic('bell',16)+'<b>'+ATTN.length+(ATTN.length===1?' pendência em destaque':' pendências em destaque')+'</b><span class="muted small">Conclua, ajuste o prazo ou reagende.</span><button class="btn sm ghost" style="margin-left:auto" data-a="attn-toggle">'+ic('eyeOff',14)+' Ocultar</button></div><div class="attn-row">'+
-    ATTN.map(x=>'<div class="acard"><div class="at1"><b>'+esc(x.t.title)+'</b>'+dueChip(x.t)+'</div>'+x.reasons.map(r=>'<div class="small muted">'+esc(r)+'</div>').join('')+
-      '<div class="aact"><button class="btn sm primary" data-a="att-done" data-id="'+x.t.id+'">'+ic('check',13)+' Concluir</button><button class="btn sm" data-a="view-task" data-id="'+x.t.id+'">Ver</button><button class="btn sm" data-a="att-plus1" data-id="'+x.t.id+'">Prazo +1 dia</button><button class="btn sm" data-a="sched-task" data-id="'+x.t.id+'">Reagendar</button><button class="btn sm ghost" data-a="att-snooze" data-id="'+x.t.id+'">Hoje não</button></div></div>').join('')+'</div></section>';
-}
 function notifyNew(){
   ATTN.forEach(x=>{
     if(UI.notified[x.t.id])return;UI.notified[x.t.id]=1;toast('Pendência: '+x.t.title);
@@ -9391,10 +9380,6 @@ function ntInit(){
   try{if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').then(r=>{NT_REG=r;}).catch(()=>{});}catch(e){}
   setTimeout(ntCheck,4000);setInterval(ntCheck,30000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ntCheck();});
-}
-function ntPermTxt(){
-  if(!window.Notification)return 'Este navegador não oferece notificações.';
-  return {granted:'Permitidas neste aparelho',denied:'Bloqueadas pelo navegador (libere nas configurações do site)',default:'Ainda não permitidas'}[Notification.permission];
 }
 function notifHTML(){
   const c=ntCfg();
@@ -11096,7 +11081,7 @@ Object.assign(ACT,{
   'fdel-go'(el){fdelRun(el.dataset.m);},
   'dup-date'(el){dupDateDlg(el.dataset.k,el.dataset.k==='act'?el.dataset.aid:el.dataset.id,el.dataset.key||'');},
   'dd-set'(el){const f=$('#fDupD');if(f)f.elements.d.value=el.dataset.v;},
-  'paste-tasks'(){pasteDlg('task');},'paste-events'(){pasteDlg('event');},'paste-docs'(){pasteDlg('doc');},
+  'paste-tasks'(){pasteDlg('task');},'paste-docs'(){pasteDlg('doc');},
   'paste-folder'(){
     const f=$('#fPaste');if(!f)return;const u=(($('#pbUrl')||{}).value||'').trim();if(!u){toast('Cole o link da pasta do Drive.');return;}
     const box=$('#pbTree');box.innerHTML='<div class="muted small" style="padding:6px">Lendo a pasta e as subpastas…</div>';UI.pbTree=null;
@@ -11448,7 +11433,6 @@ document.addEventListener('change',e=>{
   else if(t.matches('[data-icont]')){const it=itemById(t.dataset.icont);if(it){it.container=t.checked;save();}}
   else if(t.matches('[data-topt]')){const k=t.dataset.topt;S.prefs.title=Object.assign({tipo:true,area:true},S.prefs.title);S.prefs.title[k]=t.checked;save();rerender();}
   else if(t.matches('#fAct [name=themeNA]')){const f=t.form;f.elements.theme.disabled=t.checked;updTitlePrev();}
-  else if(t.matches('#fHP [name=mod]')){hpToggle();}
   else if(t.matches('[data-hr]')){UI.hr[t.dataset.hr]=t.value;renderMain();}
   else if(t.matches('#fAct [name=kind],#fAct [name=noArea],#fAct [name=tipoAtv],#fAct [name=blockType]')){updTitlePrev();}
   else if(t.matches('.dcatpick select')){
@@ -12984,7 +12968,8 @@ function impParseLines(text){
   String(text||'').split(/\r?\n/).forEach((ln,i)=>{
     const t=ln.trim();if(!t||/^(\/\/|--)/.test(t))return;
     const c=t.split('|').map(x=>x.trim());
-    const o={dia:c[0],horario:c[1],titulo:c[2],local:c[3],categoria:c[4],objetivos:c[5],metodologia:c[6],levar:c[7]};
+    let o={dia:c[0],horario:c[1],titulo:c[2],local:c[3],categoria:c[4],objetivos:c[5],metodologia:c[6],levar:c[7]};
+    if(c.length<3){const p=pasteParse('event',t,{date:UI.day})[0];if(p)o={data:p.date,horario:p.start+'-'+p.end,titulo:p.title};} // texto livre: 12/03 08:00-10:00 Tutoria
     const d=impDate(c[0]);if(d){o.data=d;delete o.dia;}
     items.push(impItem('ev',o,'Linha '+(i+1)));
   });
@@ -13180,7 +13165,7 @@ function openImport(mode){
   const ia=mode==='ia';
   openModal('<form id="fImp" class="form"><div class="fh"><h2>'+(ia?'Colar a organização da IA':'Criar eventos em lote')+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
     (ia?'<p class="muted small" style="margin:0">Cole a resposta inteira da IA (o bloco JSON basta). Eventos, tarefas, finanças, refeições, mercado, hábitos, objetivos e datas aparecem abaixo para você conferir antes de criar. Para a IA responder no formato certo, use "Para IA" (o formato já vai junto) ou copie só o formato.</p>':
-      '<p class="muted small" style="margin:0">Uma linha por evento: <b>dia | início-fim | título | local | categoria | objetivos | metodologia | levar</b>. Só os três primeiros são obrigatórios. Dia pode ser seg, ter… (toda semana) ou uma data.</p>')+
+      '<p class="muted small" style="margin:0">Uma linha por evento: <b>dia | início-fim | título | local | categoria | objetivos | metodologia | levar</b>. Só os três primeiros são obrigatórios. Dia pode ser seg, ter… (toda semana) ou uma data. Também vale texto livre, uma linha por evento: <b>12/03 08:00-10:00 Tutoria</b>.</p>')+
     '<textarea name="txt" rows="'+(ia?9:8)+'" placeholder="'+(ia?'Cole aqui a resposta da IA':'seg,qua | 08:00-10:00 | Tutoria | UEPA')+'" spellcheck="false" style="font-family:monospace;font-size:13px"></textarea>'+
     '<div class="frow">'+(ia?'<button type="button" class="btn sm" data-a="imp-copy-fmt">'+ic('copy',14)+' Copiar só o formato para a IA</button><button type="button" class="btn sm" data-a="ia-open">'+ic('copy',14)+' Copiar resumo + formato</button>':'<button type="button" class="btn sm" data-a="imp-copy-tpl">'+ic('copy',14)+' Copiar modelo</button><button type="button" class="btn sm" data-a="imp-fill-tpl">Usar modelo</button>')+'<button type="button" class="btn sm ghost" data-a="imp-all" data-on="1">Marcar todos</button><button type="button" class="btn sm ghost" data-a="imp-all" data-on="">Limpar</button></div>'+
     '<div id="impPrev"></div>'+
@@ -13599,7 +13584,6 @@ async function pgFillForm(kind){
   PG.fillUndo=undo;
   if(msg)msg.innerHTML=(n?'O Pingado preencheu '+n+(n===1?' campo':' campos')+'. ':'')+(ns?ns+(ns===1?' sugestão apareceu':' sugestões apareceram')+' ao lado dos campos já escritos. ':'')+(!n&&!ns?'Nada a acrescentar com a base que tenho. ':'')+(n?'<button type="button" class="btn sm ghost" data-a="pg-fill-undo">Desfazer</button>':'');
 }
-const pgFillEvent=()=>pgFillForm('event');
 /* ----- interface ----- */
 const pgMd=t=>{
   let h=esc(t).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code>$1</code>');
@@ -13666,7 +13650,7 @@ function pgSubmit(){
   const t=ta.value,imgs=PG.att.slice();ta.value='';ta.style.height='auto';PG.att=[];pgSend(t,imgs).then(()=>{});pgRender();
 }
 function pgOpen(on){
-  if(on===false)PG.mode=PG.mode;pgBuildPanel();PG.open=on===undefined?!PG.open:!!on;const p=$('#pgPanel');p.hidden=!PG.open;document.body.classList.toggle('pgopen',PG.open);
+  pgBuildPanel();PG.open=on===undefined?!PG.open:!!on;const p=$('#pgPanel');p.hidden=!PG.open;document.body.classList.toggle('pgopen',PG.open);
   if(PG.open){if(!PG.loaded){pgLoad();PG.loaded=true;}pgRender();setTimeout(()=>{const t=$('#pgIn');if(t&&pgReady())t.focus();},60);}
 }
 /* ----- Ajustes ----- */
@@ -13818,7 +13802,6 @@ function pmGet(){
   return p;
 }
 const pmDur=(p,ph)=>Math.max(1,Number(p.cfg[ph]||25))*60;
-const pmKey=p=>p.cur.taskId||'free';
 function pmSubs(p){const t=p.cur.taskId&&taskById(p.cur.taskId);if(t)return t.subs=t.subs||[];return p.subs.free=p.subs.free||[];}
 function pmLeft(p){return p.cur.running?Math.max(0,Math.round((p.cur.endsAt-Date.now())/1000)):p.cur.left;}
 const pmFmt=s=>pad(Math.floor(s/60))+':'+pad(s%60);
@@ -13881,7 +13864,7 @@ Object.assign(ACT,{
 Object.assign(ACT,{
   'wk-tools'(){
     const row=(a,icon,t)=>'<button class="mm-row" data-a="more-do" data-x="'+a+'">'+ic(icon,18)+t+'</button>';
-    openModal('<div class="fh"><h2>Ferramentas da semana</h2><button class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+row('quick','zap','Inserção rápida')+row('ia-open','copy','Para IA')+row('paste-open','download','Colar da IA')+row('batch-open','list','Em lote')+row('paste-events','list','Colar eventos (texto livre)')+row('wk-repeat','repeat','Repetir a semana passada'));
+    openModal('<div class="fh"><h2>Ferramentas da semana</h2><button class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+row('quick','zap','Inserção rápida')+row('ia-open','copy','Para IA')+row('paste-open','download','Colar da IA')+row('batch-open','list','Em lote'));
   },
   'rule-new'(){
     openModal('<form id="fRule" class="form"><div class="fh"><h2>Nova regra</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
