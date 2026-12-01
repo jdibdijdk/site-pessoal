@@ -3062,6 +3062,8 @@ body.dens-c .llist .nrow{min-height:40px;padding:2px 10px}
 body .trow .tsub,body .trow .tsub span{font-size:12.5px;line-height:1.35}body .trow .tsub span{color:var(--mut)}body .trow .tsub.done span{opacity:.55}body .tsubs .tsnew{font-size:12.5px}
 .tiporow{display:inline-flex;align-items:center;gap:6px;margin-right:10px}.tiporow select{max-width:190px}
 .bagbox{margin:0}.bagbox .plist{padding:8px}
+.sheet.tinted{background:linear-gradient(180deg,color-mix(in srgb,var(--mg) 42%,var(--card)) 0,color-mix(in srgb,var(--mg) 16%,var(--card)) 200px,var(--card) 440px),var(--card)}
+html[data-theme="dark"] .sheet.tinted{background:linear-gradient(180deg,color-mix(in srgb,var(--mg) 24%,var(--card)) 0,var(--card) 360px),var(--card)}
 </style>
 </head>
 <body>
@@ -4564,7 +4566,6 @@ function tcard(o){
     '<div class="ts"><button class="chk big '+(o.done?'on':'')+'" data-a="toggle-occ" data-aid="'+a.id+'" data-key="'+esc(o.key)+'" aria-label="Marcar como concluída" title="Concluir">'+ic('check',18)+'</button>'+(o.done?'':'<button class="icon-btn missb '+(o.miss?'on':'')+'" data-a="miss-occ" data-aid="'+a.id+'" data-key="'+esc(o.key)+'" title="'+(o.miss?'Desfazer o Não fiz':'Não fiz')+'" aria-label="Não fiz">'+ic('x',17)+'</button>')+
     '<button class="icon-btn" data-a="dup-date" data-k="act" data-aid="'+a.id+'" data-key="'+esc(o.key)+'" title="Duplicar em outra data" aria-label="Duplicar em outra data">'+ic('copy',17)+'</button>'+
     '<button class="icon-btn" data-a="edit-act" data-aid="'+a.id+'" title="Editar" aria-label="Editar">'+ic('edit',17)+'</button>'+
-    '<button class="icon-btn" data-a="dup-act" data-aid="'+a.id+'" title="Duplicar com materiais e objetivos" aria-label="Duplicar">'+ic('copy',17)+'</button>'+
     '<button class="icon-btn" data-a="del-act" data-aid="'+a.id+'" title="Excluir" aria-label="Excluir">'+ic('trash',17)+'</button></div></article>';
 }
 
@@ -6096,7 +6097,7 @@ function rerender(){
    18. JANELAS (MODAL), CONFIRMAÇÃO E CAMPOS REUTILIZÁVEIS
    ========================================================================== */
 function openModal(html,wide){
-  const sh=$('#sheet');sh.innerHTML=html;sh.className='sheet'+(wide?' wide':'');
+  const sh=$('#sheet');sh.innerHTML=html;const tm=String(html).slice(0,400).match(/data-tint="(#[0-9a-fA-F]{3,8})"/);sh.className='sheet'+(wide?' wide':'')+(tm?' tinted':'');if(tm)sh.style.setProperty('--mg',tm[1]);else sh.style.removeProperty('--mg');
   $('#modal').hidden=false;document.body.classList.add('noscroll');UI.openOcc=null;UI.openTask=null;$('#modal').scrollTop=0;
 }
 function closeModal(){
@@ -6149,7 +6150,7 @@ const pickedValues=(root,name)=>$$('[data-pick="'+name+'"] input:checked',root).
 const linkItems=()=>S.links.map(l=>({id:l.id,label:l.title,sub:l.cat}));
 const bagBox=(inner,n)=>'<details class="picker bagbox"><summary>Selecionar<span class="pc">'+bagCntTxt(n)+'</span>'+ic('chevD',14)+'</summary><div class="plist">'+inner+'</div></details>';
 const bagCntTxt=n=>n?n+(n===1?' item':' itens'):'nada selecionado';
-function bagCnt(root){$$('.bagbox',root||document).forEach(b=>{const f=b.closest('form'),n=$$('input[name=it]:checked',b).length+((f&&f.id==='fAct'&&typeof FORMPACK!=='undefined'&&FORMPACK.extras)?FORMPACK.extras.length:0);const pc=$('.pc',b);if(pc)pc.textContent=bagCntTxt(n);});}
+function bagCnt(root){$$('.bagbox',root||document).forEach(b=>{const f=b.closest('form'),n=$$('input[name=it]:checked',b).length+$$('[data-pick=kits] input:checked',b).length+((f&&f.id==='fAct'&&typeof FORMPACK!=='undefined'&&FORMPACK.extras)?FORMPACK.extras.length:0);const pc=$('.pc',b);if(pc)pc.textContent=bagCntTxt(n);});const bm=$('#bagmore',root||document);if(bm){const nn=$$('input[name=it]:checked',root).length+((typeof FORMPACK!=='undefined'&&FORMPACK.extras)?FORMPACK.extras.length:0),br=$('[name=bring]',bm);bm.hidden=!(nn>0||(br&&br.value.trim())||Object.keys(typeof FORMPLAN!=='undefined'?FORMPLAN||{}:{}).length);}}
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.bagbox'))bagCnt(e.target.closest('form'));});
 function itemsPickHTML(sel){
   const set=new Set(sel||[]);
@@ -6201,6 +6202,7 @@ Object.assign(ACT,{
     const inp=$('#bagIn');if(!inp)return;const v=inp.value.trim();if(!v){inp.focus();return;}
     const f=inp.closest('form'),it=S.items.find(i=>norm(i.name)===norm(v));
     if(it){const cb=$('input[name=it][value="'+it.id+'"]',f);if(cb){cb.checked=true;autoStow(cb);}}
+    else if(f.id==='fTask'){toast('Esse item não está no catálogo. Cadastre em Ajustes.');return;}
     else if(!FORMPACK.extras.some(x=>norm(x.name)===norm(v)))FORMPACK.extras.push({id:uid(),name:v,type:'Outro',into:''});
     inp.value='';renderPlan();renderBagSel();inp.focus();
   },
@@ -6380,7 +6382,7 @@ function updTitlePrev(){
 const TIPO_DERIVE=[[/aula/i,'estudo','Aula'],[/estudo individual/i,'estudo','Estudo Individual'],[/rod[ií]zio|plant[aã]o|ambulat/i,'clinica','Rodízio'],[/descanso|tempo livre/i,'livre','Organização'],[/atividade f[ií]sica|treino/i,'fisica','Organização'],[/locomo|rotina|limpeza|culin|alimenta|mercado/i,'rotina','Organização'],[/documento|reuni|roteiro|abertura|fechamento/i,'documento','Atividade'],[/simulado|corre|revis|flash/i,'estudo','Atividade']];
 // um só campo (Tipo de atividade): o bloco e a natureza são derivados dele nos bastidores
 function tipoDerive(t){const m=TIPO_DERIVE.find(x=>x[0].test(String(t||"")));return m?{blockType:m[1],kind:m[2]}:null;}
-const OPTS=[{k:'link',label:'Link',icon:'link'},{k:'obj',label:'Objetivos',icon:'target'},{k:'met',label:'Metodologia',icon:'list'},{k:'bag',label:'O que levar',icon:'bag'},{k:'money',label:'Dinheiro',icon:'dollar'},{k:'vinc',label:'Vínculos',icon:'layers'},{k:'tipo',label:'Tipo e título',icon:'tag'}];
+const OPTS=[{k:'link',label:'Link',icon:'link'},{k:'obj',label:'Objetivos',icon:'target'},{k:'met',label:'Metodologia',icon:'list'},{k:'bag',label:'O que levar',icon:'bag'},{k:'money',label:'Dinheiro',icon:'dollar'},{k:'vinc',label:'Vínculos',icon:'layers'}];
 /* ==========================================================================
    AGILIDADE: repetir a semana passada, duplicar com outra data, lembrar o último valor,
    colar em lote (tarefas, eventos, documentos), densidade compacta e atalhos de teclado
@@ -6664,9 +6666,8 @@ function openActForm(opts){
     '<div class="opt" data-opt="link" '+(has.link?'':'hidden')+'><label class="f">Link útil<input name="link" inputmode="url" value="'+esc(p.link)+'" autocomplete="off"></label></div>'+
     '<div class="opt" data-opt="obj" '+(has.obj?'':'hidden')+'><label class="f">Objetivos da Atividade<textarea name="doWhat" rows="3">'+esc(p.doWhat)+'</textarea></label></div>'+
     '<div class="opt" data-opt="met" '+(has.met?'':'hidden')+'><label class="f">Metodologia<textarea name="where" rows="3">'+esc(p.where)+'</textarea></label></div>'+
-    '<div class="opt" data-opt="bag" '+(has.bag?'':'hidden')+'><div class="f"><span>O que levar</span>'+bagBox(bagPickHTML(p.itemIds),(p.itemIds||[]).length+(p.extras||[]).length)+'</div>'+
-    '<div class="f"><span>Kits da mochila</span>'+pickerHTML('kits',(S.kits||[]).map(k=>({id:k.id,label:k.name,sub:(k.itemIds||[]).length+' itens'})),p.kitIds||[],'Selecionar kits')+'</div>'+
-    '<details class="bagmore"'+(p.bring||Object.keys(p.plan||{}).length?' open':'')+'><summary>'+ic('settings',14)+' Aplicativos e observações</summary><div id="planbox"></div>'+
+    '<div class="opt" data-opt="bag" '+(has.bag?'':'hidden')+'><div class="f"><span>O que levar</span>'+bagBox(bagPickHTML(p.itemIds)+pickerHTML('kits',(S.kits||[]).map(k=>({id:k.id,label:k.name,sub:(k.itemIds||[]).length+' itens'})),p.kitIds||[],'Kits da mochila'),(p.itemIds||[]).length+(p.extras||[]).length+(p.kitIds||[]).length)+'</div>'+
+    '<details class="bagmore" id="bagmore" hidden'+(p.bring||Object.keys(p.plan||{}).length?' open':'')+'><summary>'+ic('settings',14)+' Aplicativos e observações</summary><div id="planbox"></div>'+
     '<label class="f">Quando arrumar / observações dos itens<textarea name="bring" rows="2" placeholder="Um item por linha">'+esc(p.bring)+'</textarea></label></details></div>'+
     '<div class="opt" data-opt="money" '+(has.money?'':'hidden')+'>'+moneyBlock(p.moneys)+'</div>'+
     '<div class="opt" data-opt="vinc" '+(has.vinc?'':'hidden')+'>'+
@@ -6685,7 +6686,7 @@ function openActForm(opts){
   const f=$('#fAct');f.dataset.aid=a0?a0.id:'';UI.prevSid='';mountCatPicks(f);renderProfChips();renderPlaceChips();setTimeout(updTrvWarn,0);
   f.addEventListener('input',()=>setTimeout(()=>applyBagRules(f),0));f.addEventListener('click',()=>setTimeout(()=>applyBagRules(f),0));
   f.addEventListener('change',e=>{if(!a0&&e.target&&(e.target.name==='theme'||(e.target.closest&&e.target.closest('[data-pick="focos"]'))))actLastFill(f);});
-  FORMPLAN=JSON.parse(JSON.stringify(p.plan||{}));FORMPACK={stow:Object.assign({},p.stow||{}),extras:JSON.parse(JSON.stringify(p.extras||[]))};renderPlan();renderPack();renderBagSel();updTitlePrev();renderSlotPrev();
+  FORMPLAN=JSON.parse(JSON.stringify(p.plan||{}));FORMPACK={stow:Object.assign({},p.stow||{}),extras:JSON.parse(JSON.stringify(p.extras||[]))};renderPlan();renderPack();renderBagSel();bagCnt(f);updTitlePrev();renderSlotPrev();
   f.elements.tipoAtv.addEventListener('change',()=>{const d=tipoDerive(f.elements.tipoAtv.value);if(d){f.elements.blockType.value=d.blockType;f.elements.kind.value=d.kind;}});
   f.addEventListener('submit',ev=>{
     ev.preventDefault();
@@ -6732,7 +6733,7 @@ function openTaskForm(opts){
     '<label class="f">Título<input name="title" required value="'+esc(p.title)+'" autocomplete="off"></label>'+
     '<div class="pgfillrow"><button type="button" class="btn sm pgb" data-a="pg-fill-task" title="O Pingado completa descrição, metodologia, observações e tempo com base no título e em tarefas passadas; se você já escreveu algo, ele sugere ao lado"><span class="pgbi16">'+pgMascot('idle',16)+'</span> Delegar ao Pingado</button><span id="pgFillMsg" class="muted small">Completa as colunas vazias e sugere melhorias nas que você já escreveu.</span></div>'+
     '<label class="f">Descrição / o que falta<textarea name="notes" rows="2">'+esc(p.notes)+'</textarea></label>'+
-    '<div class="f"><span>Prazo próprio</span><div class="frow" style="flex-wrap:nowrap"><input type="date" name="deadline" value="'+esc(p.deadline)+'" style="flex:1"><input type="time" name="deadlineTime" value="'+esc(p.deadlineTime||'')+'" style="width:110px"></div><div class="quick"><button type="button" class="chip" data-a="quick-due" data-v="0">Hoje</button><button type="button" class="chip" data-a="quick-due" data-v="1">Amanhã</button><button type="button" class="chip" data-a="quick-due" data-v="7">+7 dias</button><button type="button" class="chip" data-a="quick-due" data-v="">Sem prazo</button></div></div>'+
+    '<div class="f"><span>Prazo</span><div class="frow" style="flex-wrap:nowrap"><input type="date" name="deadline" value="'+esc(p.deadline)+'" style="flex:1"><input type="time" name="deadlineTime" value="'+esc(p.deadlineTime||'')+'" style="width:110px"></div><div class="quick"><button type="button" class="chip" data-a="quick-due" data-v="0">Hoje</button><button type="button" class="chip" data-a="quick-due" data-v="1">Amanhã</button><button type="button" class="chip" data-a="quick-due" data-v="7">+7 dias</button><button type="button" class="chip" data-a="quick-due" data-v="">Sem prazo</button></div>'+pickerHTML('dates',dateItems(),p.dateIds,'Ou ligar a uma data da aba Datas')+'</div>'+
     '<div class="f"><span>Foco</span>'+focoPickHTML('focos',p.focoIds)+'</div>'+
     '<div class="f"><span>Categoria</span>'+catPickHTML('cat',p.catId)+'</div>'+
     '<details class="adv"'+(advOpen?' open':'')+'><summary>Opções avançadas</summary>'+
@@ -6740,22 +6741,22 @@ function openTaskForm(opts){
     '<div class="fgrid"><div class="f"><span>Tempo estimado</span><div class="frow" style="flex-wrap:nowrap;align-items:center"><select name="mh" aria-label="Horas">'+Array.from({length:13},(_,i)=>'<option value="'+i+'" '+(Math.floor((p.min||0)/60)===i?'selected':'')+'>'+i+' h</option>').join('')+'</select><select name="mm" aria-label="Minutos">'+(()=>{const mm=(p.min||0)%60,l=[0,5,10,15,20,25,30,35,40,45,50,55];if(l.indexOf(mm)<0){l.push(mm);l.sort((x,y)=>x-y);}return l.map(v=>'<option value="'+v+'" '+(mm===v?'selected':'')+'>'+v+' min</option>').join('');})()+'</select></div></div>'+
     '<label class="f">Subtarefas <small>uma por linha</small><textarea name="subs" rows="2">'+esc((p.subs||[]).map(x=>x.t).join('\n'))+'</textarea></label></div>'+
     '<label class="f">Metodologia<textarea name="where" rows="2">'+esc(p.where)+'</textarea></label>'+
-    '<div class="f"><span>O que levar / usar</span>'+bagBox(itemsPickHTML(p.itemIds),(p.itemIds||[]).length)+'</div><div id="planbox"></div>'+
+    '<div class="f"><span>O que levar / usar</span>'+bagBox(bagPickHTML(p.itemIds),(p.itemIds||[]).length)+'</div><div id="planbox"></div>'+
     '<div class="fgrid"><div class="f"><span>Repetir</span><select name="repMode"><option value="">Não repete</option><option value="wk" '+sel('wk',p.repeat&&p.repeat.mode)+'>Semanal (dias da semana)</option><option value="mo" '+sel('mo',p.repeat&&p.repeat.mode)+'>Mensal (dia do mês)</option><option value="af" '+sel('af',p.repeat&&p.repeat.mode)+'>X dias após concluir</option></select></div>'+
-    '<label class="f">Dia do mês ou nº de dias <small>mensal: 1–31 · após concluir: dias</small><input type="number" name="repN" min="1" max="365" value="'+esc(p.repeat&&p.repeat.mode==='mo'?p.repeat.dom:p.repeat&&p.repeat.mode==='af'?p.repeat.days:'')+'"></label></div>'+
-    '<div class="f"><span>Dias da semana <small>para o modo semanal</small></span><div class="frow">'+REP_WD.map((x,i)=>'<label class="chip cb"><input type="checkbox" name="repWd" value="'+i+'" '+(p.repeat&&p.repeat.mode==='wk'&&(p.repeat.wd||[]).indexOf(i)>=0?'checked':'')+'><span>'+x+'</span></label>').join('')+'</div></div>'+
+    '<label class="f" id="repNbox" hidden><span id="repNlbl">Dia do mês</span><input type="number" name="repN" min="1" max="365" value="'+esc(p.repeat&&p.repeat.mode==='mo'?p.repeat.dom:p.repeat&&p.repeat.mode==='af'?p.repeat.days:'')+'"></label></div>'+
+    '<div class="f" id="repWbox" hidden><span>Dias da semana</span><div class="frow">'+REP_WD.map((x,i)=>'<label class="chip cb"><input type="checkbox" name="repWd" value="'+i+'" '+(p.repeat&&p.repeat.mode==='wk'&&(p.repeat.wd||[]).indexOf(i)>=0?'checked':'')+'><span>'+x+'</span></label>').join('')+'</div></div>'+
     '<div class="f"><span>Depende de (tarefa pré-requisito)</span><select name="blockedBy"><option value="">Nenhuma</option>'+S.tasks.filter(x=>(!x.done||x.id===p.blockedBy)&&(!t0||x.id!==t0.id)).map(x=>'<option value="'+x.id+'" '+sel(x.id,p.blockedBy)+'>'+esc(x.title)+'</option>').join('')+'</select></div>'+
-    '<div class="f"><span>Datas e prazos ligados</span>'+pickerHTML('dates',dateItems(),p.dateIds,'Ligar a datas / prazos')+'<span class="hint" style="font-size:12px;color:var(--mut2)">Crie datas na aba Datas.</span></div>'+
     '<div class="fgrid"><label class="f">Documento relacionado<select name="docId"><option value="">Nenhum</option>'+(()=>{let lg=null,o='';docPickItems().forEach(i=>{if(i.g!==lg){if(lg!==null)o+='</optgroup>';lg=i.g;o+='<optgroup label="'+esc(i.g)+'">';}o+='<option value="'+i.id+'" '+sel(i.id,p.docId)+'>'+esc(i.label)+'</option>';});return o+(lg!==null?'</optgroup>':'');})()+'</select></label>'+
     '<div class="f"><span>Objetivos maiores</span>'+pickerHTML('goals',goalItems(),p.goalIds,'Em qual objetivo se encaixa')+'</div></div>'+
     '<div class="f"><span>Baralhos <small>flashcards para estudar junto</small></span>'+pickerHTML('mdecks',deckItems(),p.deckIds||[],'Mencionar baralhos')+'</div>'+
     '<div class="f"><span>Atividades vinculadas</span>'+pickerHTML('acts',S.acts.map(a=>({id:a.id,label:aT(a),sub:''})),p.activityIds,'Selecionar atividades')+'</div>'+
-    '<label class="f">Link útil<input name="link" inputmode="url" value="'+esc(p.link)+'" autocomplete="off"></label>'+
-    '<div class="f"><span>Links salvos</span>'+pickerHTML('links',linkItems(),p.linkIds,'Citar links da aba Links')+'</div>'+
+    '<div class="f"><span>Links</span><input name="link" inputmode="url" value="'+esc(p.link)+'" placeholder="Colar um link" autocomplete="off">'+pickerHTML('links',linkItems(),p.linkIds,'Ou citar links salvos (aba Links)')+'</div>'+
     moneyBlock(p.moneys)+
     '</details>'+
     '<div class="ff">'+(t0?'<button type="button" class="btn danger" data-a="del-task" data-id="'+t0.id+'">Excluir</button>':'')+'<span class="sp"></span><button type="button" class="btn" data-a="cancel">Cancelar</button><button class="btn primary">Salvar</button></div></form>');
-  const f=$('#fTask');mountCatPicks(f);FORMPLAN=JSON.parse(JSON.stringify(p.plan||{}));renderPlan();
+  const f=$('#fTask');mountCatPicks(f);FORMPLAN=JSON.parse(JSON.stringify(p.plan||{}));FORMPACK={stow:{},extras:[]};renderPlan();renderBagSel();bagCnt(f);
+  const updRep=()=>{const m=f.elements.repMode.value;$('#repNbox').hidden=!(m==='mo'||m==='af');$('#repWbox').hidden=m!=='wk';$('#repNlbl').textContent=m==='af'?'Dias após concluir':'Dia do mês (1–31)';};
+  f.elements.repMode.addEventListener('change',updRep);updRep();
   f.addEventListener('submit',ev=>{
     ev.preventDefault();const E=f.elements;
     const data={title:E.title.value.trim(),notes:E.notes.value.trim(),obs:E.obs.value.trim(),where:E.where.value.trim(),plan:readPlan(f),itemIds:$$('input[name=it]:checked',f).map(i=>i.value),deadline:E.deadline.value,deadlineTime:E.deadlineTime.value,docId:E.docId.value,catId:$('[data-catpick="cat"]',f).dataset.value||'',
@@ -6793,14 +6794,13 @@ function openDocForm(opts){
     '<label class="f">Nome do documento<input name="title" required value="'+esc(p.title)+'" autocomplete="off"></label>'+
     '<div class="fgrid"><div class="f"><span>Categoria</span>'+catPickHTML('cat',p.catId)+'</div><label class="f">Pasta<select name="folder">'+dfolderOptions(p.folderId)+'</select></label></div>'+
     '<div class="fgrid"><label class="f">Status<select name="status"><option value="">Sem status</option>'+DST.map(x=>'<option value="'+x[0]+'" '+sel(x[0],p.status)+'>'+x[1]+'</option>').join('')+'</select></label>'+
-    '<label class="f" id="dsrcWrap"><span id="dsrcLbl">Link da fonte</span><input name="srcLink" inputmode="url" value="'+esc(p.srcLink)+'" placeholder="Cole o link da fonte" autocomplete="off"></label>'+
+    '<label class="f"><span id="dsLbl">Fonte</span><input name="source" value="'+esc(p.source||p.srcLink)+'" placeholder="Livro, aula, site ou link" autocomplete="off"></label></div>'+
+    '<input type="hidden" name="srcLink" value="'+esc(p.srcLink)+'">'+
     '<label class="f"><span id="dlinkLbl">Link</span><input name="link" inputmode="url" value="'+esc(p.link)+'" placeholder="Google Docs ou Drive" autocomplete="off"></label>'+
     '<div class="f"><span>Foco</span>'+focoPickHTML('focos',p.focoIds)+'</div>'+
     '<details class="adv"'+(advOpen?' open':'')+'><summary>Opções avançadas</summary>'+
-    '<label class="f"><span id="dsLbl">Fonte</span><input name="source" value="'+esc(p.source)+'" placeholder="Livro, aula, site, artigo" autocomplete="off"></label></div>'+
     '<div class="f"><span>Tipo de arquivo</span><div class="dxrow"><span id="dxIcon"></span><select name="ext" aria-label="Tipo de arquivo"><option value="">Automático (pelo link ou nome)</option>'+Object.keys(FX).map(k=>'<option value="'+k+'" '+sel(k,p.ext)+'>'+esc(FX[k].nome)+'</option>').join('')+'</select></div><small id="dxHint" class="muted"></small></div>'+
-    '<div class="f"><span>Ações pendentes</span><div class="frow">'+DEFAULT_TODO.map(l=>'<label class="chip cb"><input type="checkbox" name="dt" value="'+l+'" '+(checked.indexOf(l)>=0?'checked':'')+'><span>'+l+'</span></label>').join('')+'</div></div>'+
-    '<label class="f">Outras ações<input name="extra" value="'+esc(extras.join(', '))+'" autocomplete="off"></label>'+
+    '<div class="f"><span>Ações pendentes</span><div class="frow">'+DEFAULT_TODO.map(l=>'<label class="chip cb"><input type="checkbox" name="dt" value="'+l+'" '+(checked.indexOf(l)>=0?'checked':'')+'><span>'+l+'</span></label>').join('')+extras.map(l=>'<label class="chip cb"><input type="checkbox" name="dt" value="'+esc(l)+'" checked><span>'+esc(l)+'</span></label>').join('')+'<button type="button" class="chip" data-a="dt-add">'+ic('plus',13)+' ação</button></div></div>'+
     '<label class="f">Notas<textarea name="notes" rows="2">'+esc(p.notes)+'</textarea></label>'+
     '<div class="f"><span>Objetivos</span>'+pickerHTML('goals',goalItems(),p.goalIds,'Em qual objetivo se encaixa')+'</div>'+
     '<div class="f"><span>Links salvos</span>'+pickerHTML('links',linkItems(),p.linkIds,'Citar links da aba Links')+'</div>'+
@@ -6819,9 +6819,8 @@ function openDocForm(opts){
   const updSt=(focus)=>{
     const st=f.elements.status.value,fin=st==='finalizado';
     $('#dsLbl',f).textContent=fin?'Fonte utilizada':st==='iniciar'?'Fonte a utilizar':st==='andamento'?'Fonte em uso':'Fonte';
-    $('#dsrcWrap',f).hidden=!(st==='iniciar'||st==='andamento');
     $('#dlinkLbl',f).textContent=fin?'Link do resumo no Google Drive':'Link';
-    if(focus&&(st==='iniciar'||st==='andamento')&&!f.elements.srcLink.value)f.elements.srcLink.focus();
+    if(focus&&(st==='iniciar'||st==='andamento')&&!f.elements.source.value)f.elements.source.focus();
   };
   f.elements.status.addEventListener('change',()=>updSt(true));updSt(false);
   if(opts.focus){const fe=f.elements[opts.focus];if(fe)setTimeout(()=>fe.focus(),50);}
@@ -6830,8 +6829,9 @@ function openDocForm(opts){
     const st=E.status.value;
     if(st==='finalizado'&&!E.link.value.trim()){toast('Finalizado precisa do link do resumo no Google Drive.');E.link.focus();return;}
     if(st==='finalizado'&&!E.source.value.trim()){toast('Informe qual fonte foi utilizada.');E.source.focus();return;}
-    if((st==='iniciar'||st==='andamento')&&!E.srcLink.value.trim()){toast('Cole o link da fonte a utilizar.');E.srcLink.focus();return;}
-    const chosen=$$('input[name=dt]:checked',f).map(i=>i.value),extra=E.extra.value.split(',').map(s=>s.trim()).filter(Boolean);
+    if((st==='iniciar'||st==='andamento')&&!E.source.value.trim()&&!E.srcLink.value.trim()){toast('Informe a fonte a utilizar (nome ou link).');E.source.focus();return;}
+    {const sv=E.source.value.trim();if(/^https?:\/\//i.test(sv)){E.srcLink.value=sv;E.source.value=hostOf(sv)||sv;}}
+    const chosen=$$('input[name=dt]:checked',f).map(i=>i.value),extra=[];
     const lbls=Array.from(new Set(chosen.concat(extra))),old=d0?d0.todo:[];
     const todo=lbls.map(l=>old.find(x=>x.label===l)||{id:uid(),label:l,done:false});
     const data={title:E.title.value.trim(),catId:$('[data-catpick="cat"]',f).dataset.value||'',link:E.link.value.trim(),notes:E.notes.value.trim(),todo:todo,goalIds:pickedValues(f,'goals'),focoIds:pickedValues(f,'focos'),linkIds:pickedValues(f,'links'),noteIds:pickedValues(f,'notes'),folderId:E.folder.value,ext:E.ext.value,status:st,source:E.source.value.trim(),srcLink:E.srcLink.value.trim()};
@@ -6957,10 +6957,9 @@ function openOcc(aid,key){
   const facts=[['calendar','Dia',WDL[d.getDay()]+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()],['clock','Horário',o.start+' às '+o.end+(o.slot.mode==='weekly'?((o.slot.every||1)>1?' | a cada '+o.slot.every+' semanas':' | toda semana'):o.slot.mode==='days'?' | a cada '+(o.slot.every||1)+' dia(s)':'')+(o.ov?' | exceção neste dia':'')]];
   if(a.place)facts.push(['pin','Local',a.place]);
   if(a.teacher||a.noTeacher)facts.push(['user','Professor(a)',a.teacher||'Sem professores']);
-  openModal('<div class="mh">'+evTags(a)+'<span class="kd">'+esc(kind.label)+'</span><span class="sp"></span>'+
+  openModal('<div class="mh" data-tint="'+evColor(a)+'">'+evTags(a)+'<span class="kd">'+esc(kind.label)+'</span><span class="sp"></span>'+
     '<button class="icon-btn" data-a="dup-date" data-k="act" data-aid="'+aid+'" data-key="'+esc(key)+'" title="Duplicar em outra data" aria-label="Duplicar em outra data">'+ic('copy',19)+'</button>'+
     '<button class="icon-btn" data-a="edit-act" data-aid="'+aid+'" title="Editar" aria-label="Editar">'+ic('edit',19)+'</button>'+
-    '<button class="icon-btn" data-a="dup-act" data-aid="'+aid+'" title="Duplicar" aria-label="Duplicar">'+ic('copy',18)+'</button>'+
     '<button class="icon-btn" data-a="del-act" data-aid="'+aid+'" title="Excluir" aria-label="Excluir">'+ic('trash',18)+'</button>'+
     '<button class="icon-btn" data-a="close" title="Fechar" aria-label="Fechar">'+ic('x',19)+'</button></div>'+
     '<h2 class="vt">'+esc(aT(a))+'</h2>'+(focoIdsOf(a).length?'<div class="tmeta">'+focoChips(a)+'</div>':'')+
@@ -6984,7 +6983,7 @@ function openTaskView(id){
   if(doc)pills.push('<button class="pillx" data-a="view-doc" data-id="'+doc.id+'">'+ic('file',13)+esc(doc.title)+'</button>');
   const links=[];if(t.link)links.push(blueLink(t.link));savedLinks(t.linkIds).forEach(l=>links.push(blueLink(l.url,l.title)));
   const its=(t.itemIds||[]).map(itemById).filter(Boolean);
-  openModal('<div class="mh">'+tagHTML(t.catId)+'<span class="kd">Tarefa</span>'+(t.done?'<span class="due">Concluída</span>':'')+'<span class="sp"></span>'+
+  openModal('<div class="mh" data-tint="'+catColor(t.catId)+'">'+tagHTML(t.catId)+'<span class="kd">Tarefa</span>'+(t.done?'<span class="due">Concluída</span>':'')+'<span class="sp"></span>'+
     '<button class="icon-btn" data-a="edit-task" data-id="'+id+'" title="Editar" aria-label="Editar">'+ic('edit',19)+'</button>'+
     '<button class="icon-btn" data-a="doc-from" data-w="task" data-id="'+id+'" title="'+(t.docId&&docById(t.docId)?'Abrir o documento':'Criar documento desta tarefa')+'" aria-label="Documento">'+ic(t.docId&&docById(t.docId)?'file':'filePlus',18)+'</button>'+
     '<button class="icon-btn" data-a="sched-task" data-id="'+id+'" title="Agendar em um horário" aria-label="Agendar">'+ic('calendar',18)+'</button>'+
@@ -7003,8 +7002,8 @@ function openTaskView(id){
     '<div class="mfoot"><button class="btn '+(t.done?'':'primary')+'" data-a="toggle-task" data-id="'+id+'">'+ic('check',15)+(t.done?' Concluída (desfazer)':' Marcar como concluída')+'</button></div>');
   UI.openTask=id;return true;
 }
-function openCardModal(html){openModal('<div class="mh"><span class="sp"></span><button class="icon-btn" data-a="close" title="Fechar" aria-label="Fechar">'+ic('x',19)+'</button></div>'+html);}
-function openDocView(id){const d=docById(id);if(d)openCardModal(docCard(d));}
+function openCardModal(html,col){openModal('<div class="mh"'+(col?' data-tint="'+col+'"':'')+'><span class="sp"></span><button class="icon-btn" data-a="close" title="Fechar" aria-label="Fechar">'+ic('x',19)+'</button></div>'+html);}
+function openDocView(id){const d=docById(id);if(d)openCardModal(docCard(d),catColor(d.catId));}
 function openDateView(id){const d=dateById(id);if(d)openCardModal(dateCard(d));}
 function openGoalView(id){
   const g=goalById(id);if(!g)return;const par=g.parentId&&goalById(g.parentId),kids=goalKids(g.id),p=goalProg(g),ts=S.tasks.filter(t=>(t.goalIds||[]).indexOf(g.id)>=0),sk=goalSkills(g);
@@ -18070,6 +18069,7 @@ Object.assign(ACT,{
     if(!t&&!/<img/.test(h)){toast('Escreva a anotação.');return;}
     d.anns=d.anns||[];d.anns.unshift({id:uid(),t:t,h:h,ref:(($('#dannRef')||{}).value||'').trim(),at:Date.now()});d.updated=Date.now();save();
     $('#dannList').innerHTML=dannListHTML(d);ed.innerHTML='';$('#dannRef').value='';},
+  'dt-add'(el){askText('Nova ação pendente','',v=>{const row=el.parentNode;const lb=document.createElement('label');lb.className='chip cb';lb.innerHTML='<input type="checkbox" name="dt" checked><span></span>';lb.querySelector('input').value=v;lb.querySelector('span').textContent=v;row.insertBefore(lb,el);});},
   'dann-fmt'(el){const box=el.closest('.dann-new,.mfnw,.cadit'),ed=(box&&$('.dannEd',box))||$('#dannTxt');if(!ed)return;ed.focus();document.execCommand(el.dataset.f,false,null);},
   'dann-note'(el){const d=docById(el.dataset.id),x=d&&(d.anns||[]).find(a=>a.id===el.dataset.aid);if(!x)return;
     const n=normNote({id:uid(),type:'nota',title:'Anotação: '+d.title+(x.ref?' ('+x.ref+')':''),html:'<p><b>Arquivo:</b> '+esc(d.title)+(d.link?' <a href="'+esc(normUrl(d.link))+'" target="_blank" rel="noopener">link</a>':'')+'</p>'+(x.h?cleanHTML(x.h):'<p>'+esc(x.t)+'</p>'),folderId:'',catId:d.catId||'',cd:null,focoIds:(d.focoIds||[]).slice(),created:Date.now(),updated:Date.now()});
@@ -19369,7 +19369,7 @@ function focoModalHTML(f,tab){
   }
   else body=L.notes.map(n=>'<div class="ftit"><span data-a="n-goto" data-k="note" data-id="'+n.id+'">'+esc(n.title||'Sem título')+'</span><small>'+esc({questao:'Questão',caso:'Caso clínico',bula:'Bulário',fluxo:'Fluxograma'}[n.type]||'Nota')+'</small></div>').join('')+'<button class="btn sm ghost" data-a="ft-add" data-w="note" data-id="'+f.id+'">'+ic('plus',13)+' Nota deste foco</button>';
   if(!body.replace(/<button[^>]*>.*?<\/button>/g,'').trim())body='<div class="muted small" style="padding:8px 0">Nada vinculado ainda.</div>'+body;
-  return '<div class="form"><div class="fh"><div style="min-width:0">'+focoPill(f)+'<h2 style="margin-top:6px">'+esc(f.name)+'</h2></div><span class="sp"></span><button class="icon-btn" data-a="ft-edit" data-id="'+f.id+'" aria-label="Editar">'+ic('edit',18)+'</button><button class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
+  return '<div class="form" data-tint="'+st.color+'"><div class="fh"><div style="min-width:0">'+focoPill(f)+'<h2 style="margin-top:6px">'+esc(f.name)+'</h2></div><span class="sp"></span><button class="icon-btn" data-a="ft-edit" data-id="'+f.id+'" aria-label="Editar">'+ic('edit',18)+'</button><button class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
     ''+masHTML(f)+'<div class="frow" style="margin:0 0 8px"><button class="btn sm" data-a="st-free-foco" data-id="'+f.id+'">'+ic('repeat',14)+' Revisão livre deste Foco (pré-prova)</button></div><div class="ftbar big"><i style="width:'+p.pct+'%;background:'+esc(st.color)+'"></i></div><div class="muted small" style="margin:4px 0 10px">'+p.pct+'% | '+p.tdone+'/'+p.ttot+' tarefas | '+p.edone+'/'+p.etot+' eventos</div>'+
     '<div class="seg">'+tabs.map(t=>'<button class="'+(tab===t[0]?'on':'')+'" data-a="ft-tab" data-id="'+f.id+'" data-v="'+t[0]+'">'+t[1]+' ('+t[2]+')</button>').join('')+'</div><div class="ftbody">'+body+'</div></div>';
 }
