@@ -3094,6 +3094,9 @@ html[data-theme="dark"] .sheet.tinted{background:linear-gradient(180deg,color-mi
 .semf>.dxt{grid-column:1}
 @media(max-width:760px){.dxrow2{grid-template-columns:1fr}}
 .pdiag{margin-top:8px;display:flex;flex-direction:column;gap:4px}.pdrow{display:flex;align-items:center;gap:6px;font-size:13px}.pdrow.ok{color:var(--ink)}.pdrow.ok svg{color:#2F9E6A}.pdrow.bad svg{color:#E5484D}
+body.pgtint::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--pg) 46%,var(--bg)) 0,color-mix(in srgb,var(--pg) 18%,var(--bg)) 340px,var(--bg) 720px)}
+html[data-theme="dark"] body.pgtint::before{background:linear-gradient(180deg,color-mix(in srgb,var(--pg) 26%,var(--bg)) 0,var(--bg) 560px)}
+.cdtree .dtf{margin-left:10px}.cdtree .crsplt small{color:var(--mut)}.cdone{font-size:12px}
 </style>
 </head>
 <body>
@@ -6107,7 +6110,22 @@ function renderMain(){
   try{NC.badge();}catch(e){}
   updateBadge();afterRender();
 }
+// cor de fundo das aulas: a do foco (da aula ou do curso); sem foco, a da pasta do curso
+function crsTintColor(){
+  if(UI.tab!=='docs'||UI.docSub!=='aulas'||!UI.aul)return '';
+  const A=UI.aul;let c=null,l=null;
+  if(A.v==='course')c=crsById(A.cid);
+  else if(A.v==='play'){const f=crsFindL(A.cid,A.mid,A.lid);if(f){c=f.c;l=f;}}
+  else if(A.v==='session'){const tg=(function(){try{return crsTarget();}catch(e){return null;}})();if(tg){c=tg.c;l=tg.l?{c:tg.c,m:tg.m,l:tg.l}:null;}}
+  if(!c)return '';
+  const ids=l?crsFocos(l.c,l.m,l.l):(c.focoIds||[]),f=ids.map(focoById).filter(Boolean)[0];
+  if(f)return focoStyle(f).color;
+  const fc=(c.focoIds||[]).map(focoById).filter(Boolean)[0];
+  return fc?focoStyle(fc).color:(c.color||'');
+}
+function pageTint(){const col=crsTintColor();document.body.classList.toggle('pgtint',!!col);if(col)document.body.style.setProperty('--pg',col);else document.body.style.removeProperty('--pg');}
 function afterRender(){
+  pageTint();
   if(UI.tab==='habitos')hbAfter();
   if(UI.tab==='semana'){fitWeek();fixGridScroll();}
   if(UI.tab==='notas')notasAfterRender();
@@ -17986,7 +18004,7 @@ const crsKindIc=k=>({video:'play',pdf:'file',doc:'note',galeria:'image',link:'li
 function normPart(p){return Object.assign({id:uid(),t:'',url:'',kind:'video',min:0,done:false,flash:false,kindSet:false},p||{});}
 function normLesson(l){const o=Object.assign({id:uid(),t:'',url:'',kind:'video',min:0,done:false,doneAt:0,noteId:'',focoIds:[],skillIds:[],actId:'',parts:[],flash:false},l||{});if(o.kind==='galeria')o.kind='link';if(!Array.isArray(o.focoIds))o.focoIds=[];if(!Array.isArray(o.skillIds))o.skillIds=[];o.parts=(Array.isArray(o.parts)?o.parts:[]).map(normPart);return o;}
 function normMod(m){const o=Object.assign({id:uid(),t:'',focoIds:[],skillIds:[],lessons:[],subs:[]},m||{});if(!Array.isArray(o.focoIds))o.focoIds=[];if(!Array.isArray(o.skillIds))o.skillIds=[];o.lessons=(Array.isArray(o.lessons)?o.lessons:[]).map(normLesson);o.subs=(Array.isArray(o.subs)?o.subs:[]).map(normMod);return o;}
-function normCrs(c){const o=Object.assign({id:uid(),title:'',desc:'',color:'',focoIds:[],skillIds:[],mods:[],created:Date.now(),updated:Date.now()},c||{});if(!Array.isArray(o.focoIds))o.focoIds=[];if(!Array.isArray(o.skillIds))o.skillIds=[];o.mods=(Array.isArray(o.mods)?o.mods:[]).map(normMod);return o;}
+function normCrs(c){const o=Object.assign({id:uid(),title:'',desc:'',color:'',icon:'',focoIds:[],skillIds:[],mods:[],created:Date.now(),updated:Date.now()},c||{});o.icon=String(o.icon||'');if(!Array.isArray(o.focoIds))o.focoIds=[];if(!Array.isArray(o.skillIds))o.skillIds=[];o.mods=(Array.isArray(o.mods)?o.mods:[]).map(normMod);return o;}
 function normSess(s){const o=Object.assign({id:uid(),title:'',items:[],created:Date.now()},s||{});o.items=(Array.isArray(o.items)?o.items:[]).map(i=>Object.assign({id:uid(),t:'',url:'',kind:'link',ref:'',noteId:'',done:false,focoIds:[]},i));return o;}
 const crsLoose=()=>({id:'__avulsas',title:'Aulas avulsas',desc:'',color:'',focoIds:[],skillIds:[],loose:true,mods:[{id:'__m',t:'',focoIds:[],skillIds:[],subs:[],lessons:(S.aulas=S.aulas||[])}]});
 const crsById=id=>id==='__avulsas'?crsLoose():(S.courses||[]).find(c=>c.id===id);
@@ -18222,9 +18240,9 @@ function renderAulas(){
   if(A.v==='sessions')return crsSessionsHTML();
   if(A.v==='session'&&sessById(A.sid))return crsSessionView(sessById(A.sid));
   UI.aul={v:'home'};
-  const cs=S.courses||[],loose=S.aulas||[],tile=c=>{const L=folderLook({color:c.color,icon:'pastaMenos'}),pg=crsProg(c);return '<div class="ftile pst" style="'+L.style+'" data-a="crs-open" data-id="'+c.id+'" role="button" tabindex="0" title="'+esc(c.title)+'"><span class="fti">'+ic('pastaMenos',22)+'</span><span class="ftn">'+esc(c.title)+'</span><span class="ftc">'+pg.done+'/'+pg.tot+' aulas</span></div>';};
-  let h='<div class="toolbar">'+docSubSeg('aulas')+'<span class="sp"></span><button class="btn sm '+(UI.crsTree?'on':'')+'" data-a="crs-tree">'+ic('list',14)+' Cursos e módulos</button>'+(UI.crsTree?'<button class="btn sm ghost" data-a="crs-foldall" data-v="0">Expandir tudo</button><button class="btn sm ghost" data-a="crs-foldall" data-v="1">Recolher tudo</button>':'')+'<button class="btn sm" data-a="sess-list">'+ic('layers',14)+' Sessões de estudo'+((S.sessions||[]).length?' ('+S.sessions.length+')':'')+'</button><button class="btn sm crsed" data-a="les-new" data-c="__avulsas">'+ic('plus',14)+' Aula</button><button class="btn primary crsed" data-a="crs-new">'+ic('plus',15)+' Novo curso</button>'+crsEyeBtn()+'</div>';
-  if(!cs.length&&!loose.length)return h+'<div class="empty">Nenhum curso ainda.<br><button class="btn primary" data-a="crs-new">'+ic('plus',15)+' Criar curso</button></div>';
+  const cs=S.courses||[],loose=S.aulas||[],tile=c=>{const L=folderLook({color:c.color,icon:c.icon||'pastaMenos'}),pg=crsProg(c);return '<div class="ftile pst" style="'+L.style+'" data-a="crs-open" data-id="'+c.id+'" role="button" tabindex="0" title="'+esc(c.title)+'"><span class="fti">'+icoHTML(L.icon,22)+'</span><span class="ftn">'+esc(c.title)+'</span><span class="ftc">'+pg.done+'/'+pg.tot+' aulas</span></div>';};
+  let h='<div class="toolbar">'+docSubSeg('aulas')+'<span class="sp"></span><button class="btn sm '+(UI.crsTree?'on':'')+'" data-a="crs-tree">'+ic('list',14)+' Cursos e módulos</button>'+(UI.crsTree?'<button class="btn sm ghost" data-a="crs-foldall" data-v="0">Expandir tudo</button><button class="btn sm ghost" data-a="crs-foldall" data-v="1">Recolher tudo</button>':'')+'<button class="btn sm" data-a="sess-list">'+ic('layers',14)+' Sessões de estudo'+((S.sessions||[]).length?' ('+S.sessions.length+')':'')+'</button><button class="btn sm crsed" data-a="les-new" data-c="__avulsas">'+ic('plus',14)+' Aula</button><button class="btn crsed" data-a="crs-drive" title="Cole só o link da pasta do Drive e o site organiza o curso">'+ic('download',14)+' Importar do Drive</button><button class="btn primary crsed" data-a="crs-new">'+ic('plus',15)+' Novo curso</button>'+crsEyeBtn()+'</div>';
+  if(!cs.length&&!loose.length)return h+'<div class="empty">Nenhum curso ainda.<br><button class="btn primary" data-a="crs-drive">'+ic('download',15)+' Importar do Drive</button> <button class="btn" data-a="crs-new">'+ic('plus',15)+' Criar curso</button></div>';
   if(UI.crsTree)return h+crsTreeHTML();
   if(cs.length)h+='<div class="ftiles">'+cs.map(tile).join('')+'</div>';
   if(loose.length)h+='<div class="sechead">Aulas avulsas <span class="count">'+loose.length+'</span></div><div class="crstree"><div class="crsc">'+loose.map(l=>crsLessonRow(crsLoose(),{id:'__m'},l,true)).join('')+'</div></div>';
@@ -18249,8 +18267,8 @@ function crsModHTML(c,m,d,fold){
 }
 function crsCourseView(c){
   const pg=crsProg(c),fold=UI.crsFold||{},fo=(c.focoIds||[]).map(focoById).filter(Boolean),sk=(c.skillIds||[]).map(skById).filter(Boolean);
-  let h='<div class="toolbar"><nav class="crumbs" style="margin:0"><button class="crumb" data-a="aul-home">Aulas</button><span class="sep">›</span><button class="crumb on">'+esc(c.title)+'</button></nav><span class="sp"></span><button class="btn sm ghost" data-a="crs-foldall" data-v="0">Expandir tudo</button><button class="btn sm ghost" data-a="crs-foldall" data-v="1">Recolher tudo</button><button class="btn sm crsed" data-a="crs-batch" data-id="'+c.id+'">'+ic('list',14)+' Colar aulas</button><button class="btn sm crsed" data-a="crs-pg" data-id="'+c.id+'" title="O Pingado sugere foco, módulos e partes">'+pgMascot('idle',14)+' Organizar com o Pingado</button><button class="btn sm crsed" data-a="mod-new" data-c="'+c.id+'">'+ic('plus',14)+' Módulo</button><span class="crsed"><button class="icon-btn sm" data-a="crs-mv" data-t="crs" data-d="-1" data-c="'+c.id+'" title="Mover o curso para antes" aria-label="Mover o curso para antes">'+ic('chevU',14)+'</button><button class="icon-btn sm" data-a="crs-mv" data-t="crs" data-d="1" data-c="'+c.id+'" title="Mover o curso para depois" aria-label="Mover o curso para depois">'+ic('chevD',14)+'</button></span><button class="btn sm crsed" data-a="crs-edit" data-id="'+c.id+'">'+ic('edit',14)+' Editar</button><button class="btn sm danger crsed" data-a="crs-del" data-id="'+c.id+'">'+ic('trash',14)+'</button>'+crsEyeBtn()+'</div>';
-  h+='<div class="card sec"><div class="arth"><h2 class="vt" style="margin:0;flex:1">'+esc(c.title)+'</h2></div>'+(c.desc?'<p class="muted" style="margin:4px 0">'+esc(c.desc)+'</p>':'')+
+  let h='<div class="toolbar"><nav class="crumbs" style="margin:0"><button class="crumb" data-a="aul-home">Aulas</button><span class="sep">›</span><button class="crumb on">'+esc(c.title)+'</button></nav><span class="sp"></span><button class="btn sm ghost" data-a="crs-foldall" data-v="0">Expandir tudo</button><button class="btn sm ghost" data-a="crs-foldall" data-v="1">Recolher tudo</button><button class="btn sm crsed" data-a="crs-batch" data-id="'+c.id+'">'+ic('list',14)+' Colar aulas</button><button class="btn sm crsed" data-a="crs-drive" data-id="'+c.id+'" title="Ler uma pasta do Drive e organizar sozinho">'+ic('download',14)+' Importar do Drive</button><button class="btn sm crsed" data-a="crs-pg" data-id="'+c.id+'" title="O Pingado sugere foco, módulos e partes">'+pgMascot('idle',14)+' Organizar com o Pingado</button><button class="btn sm crsed" data-a="mod-new" data-c="'+c.id+'">'+ic('plus',14)+' Módulo</button><span class="crsed"><button class="icon-btn sm" data-a="crs-mv" data-t="crs" data-d="-1" data-c="'+c.id+'" title="Mover o curso para antes" aria-label="Mover o curso para antes">'+ic('chevU',14)+'</button><button class="icon-btn sm" data-a="crs-mv" data-t="crs" data-d="1" data-c="'+c.id+'" title="Mover o curso para depois" aria-label="Mover o curso para depois">'+ic('chevD',14)+'</button></span><button class="btn sm crsed" data-a="crs-edit" data-id="'+c.id+'">'+ic('edit',14)+' Editar</button><button class="btn sm danger crsed" data-a="crs-del" data-id="'+c.id+'">'+ic('trash',14)+'</button>'+crsEyeBtn()+'</div>';
+  h+='<div class="card sec"><div class="arth"><h2 class="vt" style="margin:0;flex:1;display:flex;align-items:center;gap:8px">'+(c.icon?'<span class="fico" style="'+folderLook({color:c.color,icon:c.icon}).style+'">'+icoHTML(c.icon,22)+'</span>':'')+esc(c.title)+'</h2></div>'+(c.desc?'<p class="muted" style="margin:4px 0">'+esc(c.desc)+'</p>':'')+
     (pg.tot?'<div class="skbar big"><i style="width:'+Math.round(pg.done/pg.tot*100)+'%"></i></div><div class="muted small">'+pg.done+' de '+pg.tot+' aulas assistidas</div>':'')+
     ((fo.length||sk.length)?'<div class="artchips" style="margin-top:6px">'+fo.map(f=>focoPill(f)).join('')+sk.map(s=>'<span class="lzdot" style="--d:'+esc(skColor(s))+'"><i></i>'+esc(s.name)+'</span>').join('')+'</div>':'')+'</div>';
   if(!c.mods.length)return h+'<div class="empty">Sem módulos. <button class="btn" data-a="mod-new" data-c="'+c.id+'">Novo módulo</button> <button class="btn" data-a="crs-batch" data-id="'+c.id+'">Colar aulas</button></div>';
@@ -18321,19 +18339,127 @@ function crsSessionView(s){
 /* ----- diálogos ----- */
 const crsSkItems=()=>(S.skills||[]).map(s=>({id:s.id,label:s.name,sub:skCat(s.cat)[1]}));
 function crsCourseDlg(cid){
-  const x=cid?crsById(cid):null,p=Object.assign({title:'',desc:'',color:'',focoIds:[],skillIds:[]},x||{});
+  const x=cid?crsById(cid):null,p=Object.assign({title:'',desc:'',color:'',icon:'',focoIds:[],skillIds:[]},x||{});
   openModal('<form id="fCrs" class="form"><div class="fh"><h2>'+(x?'Editar curso':'Novo curso')+'</h2><button type="button" class="icon-btn" data-a="cancel" aria-label="Fechar">'+ic('x')+'</button></div>'+
-    '<label class="f">Curso<input name="title" required value="'+esc(p.title)+'" autocomplete="off"></label><label class="f">Descrição<input name="desc" value="'+esc(p.desc)+'" autocomplete="off"></label>'+swatchHTML('color',p.color,'#B8BCC8')+
+    '<label class="f">Curso<input name="title" required value="'+esc(p.title)+'" autocomplete="off"></label><label class="f">Descrição<input name="desc" value="'+esc(p.desc)+'" autocomplete="off"></label>'+swatchHTML('color',p.color,'#B8BCC8')+iconPickHTML(p.icon,'pastaMenos')+
     '<div class="f"><span>Focos</span>'+focoPickHTML('cfoco',p.focoIds)+'</div><label class="f">Novo subfoco <small class="muted">(opcional: nasce dentro do primeiro foco escolhido)</small><input name="subfoco" placeholder="Ex.: AVC isquêmico" autocomplete="off"></label><div class="f"><span>Habilidades</span>'+pickerHTML('csk',crsSkItems(),p.skillIds,'Habilidades')+'</div>'+
     (x?'':'<label class="f">Aulas <small>opcional: uma por linha; “# Módulo” e “## Submódulo”; linha recuada vira parte da aula acima; cole o link no fim</small><textarea name="batch" rows="5" placeholder="# Módulo 1&#10;Aula 1 https://drive.google.com/file/d/…&#10;Aula 2 (45 min) https://…"></textarea></label>')+
     '<div class="ff"><span class="sp"></span><button type="button" class="btn" data-a="cancel">Cancelar</button><button class="btn primary">Salvar</button></div></form>',true);
+  iconPickBind($('#fCrs'));
+  if(!x&&$('#fCrs [name=batch]'))cdWatch($('#fCrs [name=batch]'),'',()=>$('#fCrs [name=title]').value.trim());
   $('#fCrs').addEventListener('submit',e=>{
-    e.preventDefault();const f=e.target,E=f.elements,d={title:E.title.value.trim(),desc:E.desc.value.trim(),color:E.color.value||'',focoIds:pickedValues(f,'cfoco'),skillIds:pickedValues(f,'csk'),updated:Date.now()};if(!d.title)return;
+    e.preventDefault();const f=e.target,E=f.elements,d={title:E.title.value.trim(),desc:E.desc.value.trim(),color:E.color.value||'',icon:E.icon.value||'',focoIds:pickedValues(f,'cfoco'),skillIds:pickedValues(f,'csk'),updated:Date.now()};if(!d.title)return;
     const sf=(E.subfoco.value||'').trim();if(sf){const par=focoById(d.focoIds[0]);if(!par){toast('Escolha o foco principal para criar o subfoco dentro dele.');return;}let nf=(S.focos||[]).find(z=>z.area===par.area&&norm(z.name)===norm(sf));if(!nf){nf={id:'fc_'+uid(),area:par.area,mod:par.mod,name:sf,parent:par.id};S.focos.push(nf);}if(d.focoIds.indexOf(nf.id)<0)d.focoIds.push(nf.id);}
     let c=x;if(x)Object.assign(x,d);else{c=normCrs(d);S.courses=S.courses||[];S.courses.push(c);if(E.batch&&E.batch.value.trim())crsBatchApply(c,E.batch.value);UI.aul={v:'course',cid:c.id};}
     save();closeModal();renderMain();
   });
 }
+/* ===== Curso a partir de uma pasta do Drive: lê as pastas e arquivos e já organiza módulos, aulas e partes ===== */
+const CRS_PART_RE=/^(.*?)[\s._\-–|:]*\(?\s*(?:parte|part|pt|p)\.?\s*[-_ ]?0*(\d{1,2})\s*\)?\s*$/i;
+const CRS_KORD={video:0,pdf:1,doc:2,link:3},CRS_KLBL={video:'Vídeo',pdf:'PDF',doc:'Documento',link:'Arquivo'};
+const crsItemKind=it=>it.type==='video'?'video':it.type==='pdf'?'pdf':it.type==='doc'?'doc':crsGuessKind(it.url,it.name);
+function crsGroupItems(items,one,folderName){
+  const files=items.filter(x=>x.type!=='image'&&x.type!=='folder');
+  const mk=(it,no)=>({it:it,kind:crsItemKind(it),no:no||0});
+  if(one&&files.length>1)return [{t:folderName||'Aula',rows:files.map(it=>{const m=bkClean(it.name).match(CRS_PART_RE);return mk(it,m?Number(m[2]):0);})}];
+  const groups=[],by={};
+  files.forEach(it=>{
+    const nm=bkClean(it.name),m=nm.match(CRS_PART_RE),base=((m?m[1]:nm)||nm).trim(),key=norm(base);
+    let g=by[key];if(!g){g=by[key]={t:base,rows:[]};groups.push(g);}
+    g.rows.push(mk(it,m?Number(m[2]):0));
+  });
+  return groups;
+}
+function crsLessonOf(g){
+  const rows=g.rows.map((r,i)=>Object.assign({i:i},r));
+  if(rows.length===1)return {t:g.t,url:rows[0].it.url,kind:rows[0].kind,parts:[]};
+  rows.sort((a,b)=>(CRS_KORD[a.kind]*1000+a.no)-(CRS_KORD[b.kind]*1000+b.no)||a.i-b.i);
+  const cnt={},seen={};rows.forEach(r=>{cnt[r.kind]=(cnt[r.kind]||0)+1;});
+  return {t:g.t,url:'',kind:rows[0].kind,parts:rows.map(r=>({t:r.no?'Parte '+r.no:CRS_KLBL[r.kind]+(cnt[r.kind]>1?' '+(seen[r.kind]=(seen[r.kind]||0)+1):''),url:r.it.url,kind:r.kind}))};
+}
+function crsPlan(tree,one){
+  const walk=(n,key)=>{
+    const files=n.items.filter(x=>x.type!=='image'&&x.type!=='folder');
+    const m={key:key,name:key==='r'?'':(bkClean(n.name)||n.name||''),lessons:[],subs:[],oneCapable:files.length>1&&!n.subs.length};
+    crsGroupItems(n.items,!!one[key],m.name).forEach((g,i)=>{const l=crsLessonOf(g);l.key=key+':'+i+':'+norm(g.t);m.lessons.push(l);});
+    n.subs.forEach((x,i)=>m.subs.push(walk(x,key+'.'+i)));
+    return m;
+  };
+  return {title:bkClean(tree.name)||'Curso',root:walk(tree,'r')};
+}
+const crsPlanCount=(m,sel)=>m.lessons.filter(l=>sel.has(l.key)).length+m.subs.reduce((a,x)=>a+crsPlanCount(x,sel),0);
+const crsPlanTotal=m=>m.lessons.length+m.subs.reduce((a,x)=>a+crsPlanTotal(x),0);
+function crsPlanHTML(m,root){
+  const lessons=m.lessons.map(l=>'<label class="bkrow"><input type="checkbox" data-cl="'+esc(l.key)+'" '+(UI.cd.sel.has(l.key)?'checked':'')+'><span class="crsplt">'+ic(crsKindIc(l.parts.length?l.parts[0].kind:l.kind),13)+' '+esc(l.t)+(l.parts.length?' <small>('+l.parts.map(p=>esc(p.t)).join(' · ')+')</small>':'')+'</span></label>').join('');
+  const body=lessons+m.subs.map(x=>crsPlanHTML(x,false)).join('');
+  if(root)return (m.lessons.length?'<details class="dtf" open><summary><b>'+ic('layers',13)+' Aulas soltas da pasta principal</b></summary>'+lessons+'</details>':'')+m.subs.map(x=>crsPlanHTML(x,false)).join('');
+  return '<details class="dtf" open><summary><label class="chip cb"><input type="checkbox" data-cm="'+esc(m.key)+'" checked><span>'+ic('folder',13)+' '+esc(m.name||'Aulas')+' <small>('+crsPlanTotal(m)+')</small></span></label>'+(m.oneCapable?'<label class="chip cb cdone" title="Cada arquivo da pasta vira uma parte de uma única aula"><input type="checkbox" data-one="'+esc(m.key)+'" '+(UI.cd.one[m.key]?'checked':'')+'><span>pasta = uma aula só</span></label>':'')+'</summary>'+body+'</details>';
+}
+function crsApplyPlan(c,plan,sel){
+  const get=(list,name)=>{let m=list.find(z=>(z.t||'')===name);if(!m){m=normMod({t:name});list.push(m);}return m;};
+  const put=(pm,list)=>{
+    if(!crsPlanCount(pm,sel))return 0;
+    const m=get(list,pm.name);let n=0;
+    pm.lessons.filter(l=>sel.has(l.key)).forEach(l=>{m.lessons.push(normLesson({t:l.t,url:l.url,kind:l.kind,min:0,parts:l.parts.map(p=>normPart({t:p.t,url:p.url,kind:p.kind}))}));n++;});
+    pm.subs.forEach(x=>{n+=put(x,m.subs);});return n;
+  };
+  return put(plan.root,c.mods);
+}
+function crsDriveDlg(cid,url,title){
+  const c=cid?crsById(cid):null;if(cid&&!c)return;
+  UI.cd={cid:cid,tree:null,plan:null,one:{},sel:new Set(),tok:0};
+  openModal('<form id="fCd" class="form"><div class="fh"><h2>'+(c?'Importar do Drive para '+esc(c.title):'Novo curso a partir do Drive')+'</h2><button type="button" class="icon-btn" data-a="cancel" aria-label="Fechar">'+ic('x')+'</button></div>'+
+    '<p class="muted small" style="margin:0">Cole só o link da pasta do Drive. O site lê as subpastas e os arquivos e organiza sozinho: cada subpasta vira um módulo (e submódulo), cada arquivo vira uma aula, e arquivos com o mesmo nome (vídeo e PDF, ou “Parte 1”, “Parte 2”) viram partes da mesma aula. Você confere antes de criar.</p>'+
+    '<div class="f"><span>Link da pasta do Drive</span><div class="frow" style="flex-wrap:nowrap"><input id="cdUrl" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off" style="flex:1" value="'+esc(url||'')+'"><button type="button" class="btn" data-a="cd-read">Ler e organizar</button></div></div>'+
+    '<div id="cdBody"></div>'+
+    '<div class="ff"><span class="sp"></span><button type="button" class="btn" data-a="cancel">Cancelar</button><button class="btn primary" id="cdGo" disabled>'+(c?'Adicionar ao curso':'Criar curso')+'</button></div></form>',true);
+  const f=$('#fCd');UI.cd.hint=title||'';
+  $('#cdUrl').addEventListener('paste',()=>setTimeout(()=>ACT['cd-read'](),60));
+  f.addEventListener('submit',e=>{
+    e.preventDefault();const D=UI.cd;if(!D||!D.plan)return;
+    const nm=($('#cdName')||{}).value||D.plan.title;let cc=D.cid?crsById(D.cid):null;
+    if(!cc){cc=normCrs({title:nm.trim()||'Curso',focoIds:pickedValues(f,'cdfoco')});S.courses=S.courses||[];S.courses.push(cc);}
+    const n=crsApplyPlan(cc,D.plan,D.sel);if(!n){toast('Marque ao menos uma aula.');if(!D.cid)S.courses=S.courses.filter(x=>x!==cc);return;}
+    cc.updated=Date.now();UI.aul={v:'course',cid:cc.id};save();closeModal();renderMain();toast(n+' aula(s) organizada(s) em '+(cc.mods.length)+' módulo(s).');
+  });
+  if(url)setTimeout(()=>ACT['cd-read'](),60);else setTimeout(()=>{const i=$('#cdUrl');if(i)i.focus();},40);
+}
+function cdRender(){
+  const D=UI.cd;if(!D||!D.tree)return;D.plan=crsPlan(D.tree,D.one);
+  const keys=[];(function w(m){m.lessons.forEach(l=>keys.push(l.key));m.subs.forEach(w);})(D.plan.root);
+  D.sel=new Set(keys.filter(k=>!D.off||!D.off.has(k)));
+  cdPaint();
+}
+function cdPaint(){
+  const D=UI.cd;if(!D||!D.plan)return;const tot=crsPlanTotal(D.plan.root),n=crsPlanCount(D.plan.root,D.sel),parts=(function c(m){return m.lessons.reduce((a,l)=>a+l.parts.length,0)+m.subs.reduce((a,x)=>a+c(x),0);})(D.plan.root),mods=(function c(m){return m.subs.length+m.subs.reduce((a,x)=>a+c(x),0);})(D.plan.root);
+  const isNew=!D.cid;
+  $('#cdBody').innerHTML=(isNew?'<label class="f">Nome do curso<input id="cdName" value="'+esc(D.plan.title||D.hint||'')+'" autocomplete="off"></label><div class="f"><span>Foco <small>opcional</small></span>'+focoPickHTML('cdfoco',[])+'</div>':'')+
+    '<div class="muted small" id="cdSum" style="margin:6px 0"><b>'+tot+' aulas</b> em '+mods+' módulo(s), com '+parts+' parte(s) separadas. Desmarque o que não quiser.</div><div class="cdtree" id="cdTree">'+crsPlanHTML(D.plan.root,true)+'</div>';
+  const b=$('#cdGo');b.disabled=!n;b.textContent=(D.cid?'Adicionar ':'Criar curso com ')+n+(n===1?' aula':' aulas');
+}
+Object.assign(ACT,{
+  'crs-drive'(el){crsDriveDlg(el.dataset.id||'');},
+  'cd-read'(){
+    const D=UI.cd;if(!D)return;const u=(($('#cdUrl')||{}).value||'').trim();if(!u){toast('Cole o link da pasta do Drive.');return;}
+    const box=$('#cdBody');box.innerHTML='<div class="muted small" style="padding:8px 0">Lendo a pasta e as subpastas…</div>';D.tree=null;D.plan=null;const tok=D.tok=Date.now();
+    driveTree(u,(t,err)=>{
+      if(!UI.cd||UI.cd.tok!==tok||!$('#fCd'))return;
+      if(!t){box.innerHTML='<div class="warn">'+esc(err||'Não consegui ler a pasta.')+'</div>';return;}
+      if(!dtCount(t)){box.innerHTML='<div class="muted small" style="padding:8px 0">A pasta não tem arquivos.</div>';return;}
+      D.tree=t;D.off=new Set();cdRender();
+    },n=>{if(UI.cd&&UI.cd.tok===tok){const b=$('#cdBody');if(b&&!UI.cd.tree)b.innerHTML='<div class="muted small" style="padding:8px 0">Lendo a pasta e as subpastas… '+n+' arquivos até agora</div>';}});
+  }
+});
+document.addEventListener('change',e=>{
+  const t=e.target,D=UI.cd;if(!t||!t.dataset||!D||!$('#fCd'))return;
+  if(t.dataset.cl!=null){if(t.checked)D.sel.add(t.dataset.cl);else D.sel.delete(t.dataset.cl);cdSum();}
+  else if(t.dataset.cm!=null){const d=t.closest('details');$$('input[data-cl]',d).forEach(c=>{c.checked=t.checked;if(t.checked)D.sel.add(c.dataset.cl);else D.sel.delete(c.dataset.cl);});$$('input[data-cm]',d).forEach(c=>{c.checked=t.checked;});cdSum();}
+  else if(t.dataset.one!=null){const off=new Set();$$('input[data-cl]').forEach(c=>{if(!c.checked)off.add(c.dataset.cl);});D.off=off;if(t.checked)D.one[t.dataset.one]=true;else delete D.one[t.dataset.one];const nm=($('#cdName')||{}).value;cdRender();if(nm&&$('#cdName'))$('#cdName').value=nm;}
+});
+function cdSum(){const D=UI.cd;if(!D||!D.plan)return;const n=crsPlanCount(D.plan.root,D.sel),b=$('#cdGo');if(b){b.disabled=!n;b.textContent=(D.cid?'Adicionar ':'Criar curso com ')+n+(n===1?' aula':' aulas');}}
+// colar o link da pasta num campo de texto abre a importação sozinho
+function cdWatch(ta,cid,titleFn){ta.addEventListener('input',()=>{const m=ta.value.match(/https?:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/[\w-]+\S*/);if(m)crsDriveDlg(cid,m[0],titleFn?titleFn():'');});}
+
 function crsParse(txt){
   let path=[];const out=[];
   String(txt||'').split('\n').forEach(raw=>{
@@ -18364,7 +18490,7 @@ function crsBatchApply(c,txt){
 function crsBatchDlg(cid){
   const c=crsById(cid);if(!c)return;
   openModal('<form id="fCrsB" class="form"><div class="fh"><h2>Colar aulas em '+esc(c.title)+'</h2><button type="button" class="icon-btn" data-a="cancel" aria-label="Fechar">'+ic('x')+'</button></div><label class="f"><textarea name="txt" rows="10" placeholder="# Módulo&#10;## Submódulo&#10;Aula 1 https://drive.google.com/file/d/…&#10;  Parte 2 da aula 1 (recuada) https://…&#10;Aula 2 (45 min) https://…"></textarea></label><div id="crsBP" class="muted small"></div><div class="ff"><span class="sp"></span><button type="button" class="btn" data-a="cancel">Cancelar</button><button class="btn primary">Adicionar</button></div></form>',true);
-  const f=$('#fCrsB');f.elements.txt.addEventListener('input',()=>{const p=crsParse(f.elements.txt.value),np=p.reduce((a,x)=>a+x.parts.length,0);$('#crsBP').textContent=p.length?p.length+' aula(s) em '+new Set(p.map(x=>x.path.join(' › '))).size+' módulo(s)'+(np?', com '+np+' parte(s) extra':'')+'.':'';});
+  const f=$('#fCrsB');cdWatch(f.elements.txt,cid);f.elements.txt.addEventListener('input',()=>{const p=crsParse(f.elements.txt.value),np=p.reduce((a,x)=>a+x.parts.length,0);$('#crsBP').textContent=p.length?p.length+' aula(s) em '+new Set(p.map(x=>x.path.join(' › '))).size+' módulo(s)'+(np?', com '+np+' parte(s) extra':'')+'.':'';});
   f.addEventListener('submit',e=>{e.preventDefault();const n=crsBatchApply(c,f.elements.txt.value);if(!n){toast('Nada para adicionar.');return;}c.updated=Date.now();save();closeModal();renderMain();toast(n+' aula(s) adicionada(s).');});
 }
 function crsModOpts(c,sel,skipId){
