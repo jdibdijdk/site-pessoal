@@ -5,7 +5,7 @@ const API_KEY = 'AIzaSyBU4owCJwloUlcfTP-cOeHjEo5hyzMH2tU';
 const FB_KEY = 'hRM2z3YEF6yPtTwKQyFMIAQs551d6Jwh';
 const BASE = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/rotina/';
 
-const VERSION = 'v84';
+const VERSION = 'v85';
 const CACHE = 'rotina-app-' + VERSION;
 const META = 'rotina-meta'; // dados dos widgets e avisos recebidos com o app fechado
 const FRONTS = ['painel', 'semana', 'tarefas', 'habitos', 'notas', 'fin'];
@@ -109,6 +109,8 @@ async function keepHistory(list) {
     await c.put('nthist.json', new Response(JSON.stringify(old.concat(list).slice(-50)), { headers: { 'content-type': 'application/json' } }));
   } catch (err) { /* sem cache */ }
 }
+const PUSH_PUB = 'BJtVT5ExeKLoPBxb_mq8wY6YBCpLKJeyo1BlvviTAfXzmy1X2RwK-DBTtwgGYvmTzjK14vat8R0Z5KjIqSku-oI';
+function urlB64(s) { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 async function broadcast(msg) { for (const c of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) c.postMessage(msg); }
 
 self.addEventListener('push', (e) => e.waitUntil((async () => {
@@ -133,6 +135,23 @@ self.addEventListener('push', (e) => e.waitUntil((async () => {
   }
   if (got.length) { await keepHistory(got); await broadcast({ type: 'pushed' }); }
   try { if (self.navigator.setAppBadge && got.length) await self.navigator.setAppBadge(got.length); } catch (err) { /* sem selo */ }
+})()));
+
+// o navegador trocou o endereço de entrega do aparelho: cadastra o novo e leva os avisos agendados junto, sem abrir o app
+self.addEventListener('pushsubscriptionchange', (e) => e.waitUntil((async () => {
+  try {
+    const old = e.oldSubscription;
+    const sub = e.newSubscription || await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(PUSH_PUB) });
+    const oldId = old ? await sha(old.endpoint) : '', newId = await sha(sub.endpoint);
+    const J = { 'Content-Type': 'application/json' };
+    let items = [];
+    if (oldId) { const r = await fetch(BASE + FB_KEY + '_push_' + oldId + '?key=' + API_KEY); if (r.ok) { const d = await r.json(); try { items = JSON.parse(d.fields.json.stringValue).items || []; } catch (x) { /* sem dados */ } } }
+    await fetch(BASE + FB_KEY + '_push_' + newId + '?key=' + API_KEY + '&updateMask.fieldPaths=json', { method: 'PATCH', headers: J, body: JSON.stringify({ fields: { json: { stringValue: JSON.stringify({ sub: sub.toJSON(), items: items }) } } }) });
+    const ix = BASE + FB_KEY + '_pushidx?key=' + API_KEY, r2 = await fetch(ix);
+    let ids = []; if (r2.ok) { const d2 = await r2.json(); try { ids = JSON.parse(d2.fields.ids.stringValue); } catch (x) { /* sem lista */ } }
+    if (ids.indexOf(newId) < 0) { ids.push(newId); await fetch(ix + '&updateMask.fieldPaths=ids', { method: 'PATCH', headers: J, body: JSON.stringify({ fields: { ids: { stringValue: JSON.stringify(ids) } } }) }); }
+    await broadcast({ type: 'resub' });
+  } catch (err) { /* o app refaz o cadastro na próxima abertura */ }
 })()));
 
 async function openOrFocus(u, msg) {

@@ -26,7 +26,6 @@ async function vapidHeader(endpoint, cfg) {
 export async function run(env = {}, now = Date.now()) {
   const cfg = Object.assign({}, DEF, Object.fromEntries(Object.entries(env).filter(([, v]) => typeof v === 'string' && v)));
   const log = [];
-  if (!cfg.VAPID_PRIVATE) { log.push('VAPID_PRIVATE não configurada'); return log; }
   const base = 'https://firestore.googleapis.com/v1/projects/' + cfg.FB_PROJECT + '/databases/(default)/documents/rotina/';
   const docUrl = (name, extra = '') => base + cfg.FB_KEY + '_' + name + '?key=' + cfg.FB_API_KEY + extra;
   const getDoc = async (name) => { const r = await fetch(docUrl(name)); if (r.status === 404) return null; if (!r.ok) throw new Error('Firestore ' + r.status); return r.json(); };
@@ -36,24 +35,28 @@ export async function run(env = {}, now = Date.now()) {
     const r = await fetch(docUrl(name, mask), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, { stringValue: v }])) }) });
     if (!r.ok) throw new Error('Firestore PATCH ' + r.status);
   };
-  const idx = await getDoc('pushidx');
-  const ids = JSON.parse(str(idx, 'ids') || '[]');
-  for (const id of ids) {
-    try {
-      const name = 'push_' + id, d = await getDoc(name);
-      if (!d) continue;
-      const c = JSON.parse(str(d, 'json') || '{}'), sent = JSON.parse(str(d, 'sent') || '{}');
-      const pend = JSON.parse(str(d, 'pending') || '[]');
-      Object.keys(sent).forEach((k) => { if (now - sent[k] > 4 * 864e5) delete sent[k]; });
-      const due = (c.items || []).filter((it) => it.a <= now && now - it.a <= WINDOW_MS && !sent[it.k]);
-      if (!due.length) continue;
-      due.forEach((it) => { sent[it.k] = now; pend.push({ k: it.k, t: it.t, b: it.b, u: it.u || '' }); });
-      await patch(name, { pending: JSON.stringify(pend.slice(-30)), sent: JSON.stringify(sent) });
-      const r = await fetch(c.sub.endpoint, { method: 'POST', headers: { Authorization: await vapidHeader(c.sub.endpoint, cfg), TTL: '3600', Urgency: 'high', 'Content-Length': '0' } });
-      log.push(id + ': ' + due.length + ' aviso(s), HTTP ' + r.status);
-      if (r.status === 404 || r.status === 410) await patch(name, { json: JSON.stringify({ items: [], sub: c.sub }) });
-    } catch (e) { log.push(id + ': ' + e.message); }
-  }
+  const beat = async () => { try { await patch('pushhb', { at: String(now), log: log.join(' | ').slice(0, 300) || 'ok' }); } catch (e) { /* sem batimento */ } };
+  if (!cfg.VAPID_PRIVATE) { log.push('VAPID_PRIVATE não configurada'); await beat(); return log; }
+  try {
+    const idx = await getDoc('pushidx');
+    const ids = JSON.parse(str(idx, 'ids') || '[]');
+    for (const id of ids) {
+      try {
+        const name = 'push_' + id, d = await getDoc(name);
+        if (!d) continue;
+        const c = JSON.parse(str(d, 'json') || '{}'), sent = JSON.parse(str(d, 'sent') || '{}');
+        const pend = JSON.parse(str(d, 'pending') || '[]');
+        Object.keys(sent).forEach((k) => { if (now - sent[k] > 4 * 864e5) delete sent[k]; });
+        const due = (c.items || []).filter((it) => it.a <= now && now - it.a <= WINDOW_MS && !sent[it.k]);
+        if (!due.length) continue;
+        due.forEach((it) => { sent[it.k] = now; pend.push({ k: it.k, t: it.t, b: it.b, u: it.u || '' }); });
+        await patch(name, { pending: JSON.stringify(pend.slice(-30)), sent: JSON.stringify(sent) });
+        const r = await fetch(c.sub.endpoint, { method: 'POST', headers: { Authorization: await vapidHeader(c.sub.endpoint, cfg), TTL: '3600', Urgency: 'high', 'Content-Length': '0' } });
+        log.push(id + ': ' + due.length + ' aviso(s), HTTP ' + r.status);
+        if (r.status === 404 || r.status === 410) await patch(name, { json: JSON.stringify({ items: [], sub: c.sub }) });
+      } catch (e) { log.push(id + ': ' + e.message); }
+    }
+  } finally { await beat(); }
   return log;
 }
 

@@ -3093,6 +3093,7 @@ html[data-theme="dark"] .sheet.tinted{background:linear-gradient(180deg,color-mi
 .semt{flex:1;font-size:14px}.semf.editing{background:var(--soft);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px}
 .semf>.dxt{grid-column:1}
 @media(max-width:760px){.dxrow2{grid-template-columns:1fr}}
+.pdiag{margin-top:8px;display:flex;flex-direction:column;gap:4px}.pdrow{display:flex;align-items:center;gap:6px;font-size:13px}.pdrow.ok{color:var(--ink)}.pdrow.ok svg{color:#2F9E6A}.pdrow.bad svg{color:#E5484D}
 </style>
 </head>
 <body>
@@ -9430,7 +9431,7 @@ function notifHTML(){
     '<div class="ntrows" '+(c.on?'':'style="opacity:.5;pointer-events:none"')+'>'+NT_KINDS.map(row).join('')+
     '<div class="ntrow"><label class="sw"><input type="checkbox" data-a="nt-quiet" '+(c.quiet.on?'checked':'')+'> <b>Horário de Silêncio</b></label><div class="muted small">Nada é avisado nesse intervalo.</div>'+
       (c.quiet.on?'<div class="addrow"><label class="f ntt"><span>Das</span><input type="time" data-ntq="from" value="'+c.quiet.from+'"></label><label class="f ntt"><span>Até</span><input type="time" data-ntq="to" value="'+c.quiet.to+'"></label></div>':'')+'</div></div>'+
-    '<div class="ntrow" style="border:0"><label class="sw"><input type="checkbox" data-a="push-toggle" '+(PUSH.on()?'checked':'')+(PUSH.busy?' disabled':'')+'> <b>Receber com o site fechado</b></label><div class="muted small">O servidor (Cloudflare) envia os avisos na hora, mesmo com o navegador fechado (conferência a cada 5 minutos). Precisa do Firebase conectado e da permissão de notificações.</div>'+(PUSH.err?'<div class="warn">'+esc(PUSH.err)+'</div>':'')+(PUSH.on()&&!PUSH.err?'<div class="muted small">Ativado neste aparelho.</div>':'')+'</div></div>';
+    '<div class="ntrow" style="border:0"><label class="sw"><input type="checkbox" data-a="push-toggle" '+(PUSH.on()?'checked':'')+(PUSH.busy?' disabled':'')+'> <b>Receber com o site fechado</b></label><div class="muted small">O servidor (Cloudflare) envia os avisos na hora, mesmo com o aplicativo fechado (conferência a cada minuto). Precisa do Firebase conectado e da permissão de notificações.</div>'+(PUSH.err?'<div class="warn">'+esc(PUSH.err)+'</div>':'')+pushDiagHTML()+'</div></div>';
 }
 Object.assign(ACT,{
   'rv-done'(el){const k=el.dataset.k;S.prefs.rvDone=S.prefs.rvDone||{};const p=k.split('|'),was=p[0]==='rf'?el.closest('.done'):S.prefs.rvDone[k];
@@ -9525,12 +9526,15 @@ const PUSH={
   },
   items(){
     const c=ntCfg(),now=Date.now();
-    return ntItems().filter(i=>i.at>now-3*36e5&&i.at<now+10*864e5).map(i=>{let a=i.at,n=0;while(ntQuiet(c,a)&&n++<288)a+=5*60000;return {k:i.key,a:a,t:i.title,b:i.body,u:ntUrl(i.key)};}).sort((x,y)=>x.a-y.a).slice(0,300);
+    const tests=(this.tests||[]).filter(x=>now-x.a<20*60000);this.tests=tests;
+    return ntItems().filter(i=>i.at>now-3*36e5&&i.at<now+10*864e5).map(i=>{let a=i.at,n=0;while(ntQuiet(c,a)&&n++<288)a+=5*60000;return {k:i.key,a:a,t:i.title,b:i.body,u:ntUrl(i.key)};}).concat(tests.map(x=>({k:x.k,a:x.a,t:'Teste do servidor',b:'Se você viu isto, os avisos chegam com o aplicativo fechado.',u:'./'}))).sort((x,y)=>x.a-y.a).slice(0,300);
   },
   async sync(force){
     if(!this.on()||!FB.active()||!this.supported())return;
-    const s=await this.sub();if(!s)return;
-    const cfg=ntCfg(),items=cfg.on?this.items():[],j=JSON.stringify({sub:s.toJSON(),items:items});
+    let s=await this.sub();
+    if(!s&&window.Notification&&Notification.permission==='granted'){try{s=await (NT_REG||await navigator.serviceWorker.ready).pushManager.subscribe({userVisibleOnly:true,applicationServerKey:this.b2u(PUSH_PUB)});}catch(e){}}
+    if(!s)return;
+    const cfg=ntCfg(),items=(cfg.on||(this.tests||[]).length)?this.items():[],j=JSON.stringify({sub:s.toJSON(),items:items});
     if(!force&&j===this.last)return;
     const id=await this.id(s.endpoint),k=FB.sdk;
     await k.setDoc(k.doc(FB.db,'rotina',FB_KEY+'_push_'+id),{json:j,updated:Date.now()},{merge:true});
@@ -9539,8 +9543,45 @@ const PUSH={
     this.last=j;
   }
 };
+PUSH.tests=[];
+PUSH.d=null;PUSH.dAt=0;
+PUSH.diag=async function(){
+  const d={perm:window.Notification?Notification.permission:'indisponível',sup:this.supported(),on:this.on(),sub:false,queued:0,hb:0,hbLog:'',err:''};
+  try{
+    const s=this.supported()?await this.sub():null;d.sub=!!s;
+    if(FB.active()||await FB.init()){
+      const k=FB.sdk;
+      if(s){const id=await this.id(s.endpoint),doc=await k.getDoc(k.doc(FB.db,'rotina',FB_KEY+'_push_'+id));if(doc.exists()){try{d.queued=(JSON.parse(doc.data().json||'{}').items||[]).filter(i=>i.a>Date.now()-36e5).length;}catch(e){}}}
+      const hb=await k.getDoc(k.doc(FB.db,'rotina',FB_KEY+'_pushhb'));if(hb.exists()){d.hb=Number(hb.data().at)||0;d.hbLog=String(hb.data().log||'');}
+    }else d.err='Firebase não conectado.';
+  }catch(e){d.err=e.message||String(e);}
+  this.d=d;this.dAt=Date.now();return d;
+};
+PUSH.testServer=async function(){
+  if(!this.on()){toast('Ative primeiro "Receber com o site fechado".');return;}
+  this.tests=(this.tests||[]).concat([{k:'teste|'+Date.now(),a:Date.now()}]);
+  try{await this.sync(true);toast('Teste enviado ao servidor. Feche o aplicativo: o aviso chega em até 1 minuto.');}catch(e){toast('Não consegui falar com o Firebase.');}
+};
+function pushDiagHTML(){
+  if(!PUSH.supported())return '<div class="muted small">Este navegador não oferece avisos com o aplicativo fechado (no iPhone, instale o site na tela inicial).</div>';
+  if(!PUSH.d||Date.now()-PUSH.dAt>30000){PUSH.diag().then(()=>{if(UI.tab==='ajustes')renderMain();});}
+  const d=PUSH.d;if(!d)return '<div class="muted small">Verificando os avisos…</div>';
+  const ok=(b,t,x)=>'<div class="pdrow '+(b?'ok':'bad')+'">'+ic(b?'check':'x',13)+'<span><b>'+t+'</b>'+(x?' <small>'+x+'</small>':'')+'</span></div>';
+  const ago=d.hb?Math.round((Date.now()-d.hb)/60000):null,srvOk=d.hb&&ago<=12&&!/VAPID_PRIVATE/.test(d.hbLog);
+  return '<div class="pdiag">'+
+    ok(d.perm==='granted','Permissão de notificações',d.perm==='granted'?'permitida':d.perm==='denied'?'bloqueada: libere nas configurações do navegador ou do aplicativo':'ainda não permitida')+
+    ok(d.on&&d.sub,'Este aparelho está cadastrado',d.on&&d.sub?'':'ative o botão acima')+
+    ok(d.on&&d.queued>0,'Avisos na fila do servidor',String(d.queued)+(d.queued?'':' (nada agendado nas próximas horas)'))+
+    ok(srvOk,'Servidor (Cloudflare)',d.hb?(/VAPID_PRIVATE/.test(d.hbLog)?'falta o segredo VAPID_PRIVATE no Worker':'última checagem há '+(ago<1?'menos de 1':ago)+' min'):'sem sinal: publique o Worker (npx wrangler deploy)')+
+    (d.err?'<div class="muted small">'+esc(d.err)+'</div>':'')+
+    '<div class="frow" style="margin-top:6px"><button class="btn sm" data-a="push-diag">'+ic('repeat',13)+' Verificar</button><button class="btn sm" data-a="push-test">'+ic('bell',13)+' Testar pelo servidor</button></div>'+
+    '<div class="muted small" style="margin-top:6px">No Android, para chegar sempre: Configurações &gt; Apps &gt; este aplicativo &gt; Bateria &gt; Sem restrições.</div></div>';
+}
 setInterval(()=>{PUSH.sync().catch(()=>{});},60000);
 setTimeout(()=>{PUSH.sync().catch(()=>{});},9000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')PUSH.sync().catch(()=>{});});
+// permissão já concedida e a pessoa nunca escolheu: liga o envio com o app fechado sozinho
+setTimeout(()=>{try{if(PUSH.supported()&&Notification.permission==='granted'&&LS.get('rotina_push')===null&&ntCfg().on)PUSH.enable();}catch(e){}},7000);
 
 ntInit();
 
@@ -11431,7 +11472,9 @@ Object.assign(ACT,{
       try{const prev=normalize(JSON.parse(raw));LS.set(PREV_KEY,JSON.stringify(S));S=prev;Cloud.force=true;save();closeModal();rerender();toast('Versão anterior restaurada.');}catch(e){toast('Não consegui restaurar.');}
     },'Restaurar');
   },
-  notif(){try{Notification.requestPermission().then(p=>{toast(p==='granted'?'Notificações permitidas.':'Notificações não permitidas.');if(UI.tab==='ajustes')renderMain();});}catch(e){toast('Este navegador não permite notificações aqui.');}}
+  notif(){try{Notification.requestPermission().then(p=>{toast(p==='granted'?'Notificações permitidas.':'Notificações não permitidas.');if(p==='granted'&&PUSH.supported()&&!PUSH.on())PUSH.enable();else if(UI.tab==='ajustes')renderMain();});}catch(e){toast('Este navegador não permite notificações aqui.');}},
+  'push-test'(){PUSH.testServer();},
+  'push-diag'(){PUSH.diag().then(()=>{if(UI.tab==='ajustes')renderMain();});toast('Verificando…');}
 });
 
 /* ==========================================================================
