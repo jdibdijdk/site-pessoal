@@ -3064,6 +3064,26 @@ body .trow .tsub,body .trow .tsub span{font-size:12.5px;line-height:1.35}body .t
 .bagbox{margin:0}.bagbox .plist{padding:8px}
 .sheet.tinted{background:linear-gradient(180deg,color-mix(in srgb,var(--mg) 42%,var(--card)) 0,color-mix(in srgb,var(--mg) 16%,var(--card)) 200px,var(--card) 440px),var(--card)}
 html[data-theme="dark"] .sheet.tinted{background:linear-gradient(180deg,color-mix(in srgb,var(--mg) 24%,var(--card)) 0,var(--card) 360px),var(--card)}
+.sinrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px}.sinrow:hover{background:var(--soft)}
+.sinrow.cont{font-weight:600;margin-top:2px}.sinfo{background:none;border:0;padding:2px;cursor:pointer;color:var(--mut);display:inline-grid}
+.sinname{background:none;border:0;padding:2px 0;font:inherit;font-weight:inherit;color:var(--ink);cursor:pointer;text-align:left;min-width:0;overflow-wrap:anywhere}.sinname:hover{text-decoration:underline}
+.sinx{display:inline-flex;gap:8px;color:var(--mut);font-weight:400}.sinact{margin-left:auto;display:inline-flex;gap:2px}
+.sinkids{margin:0 0 6px 22px;border-left:2px solid var(--line2);padding-left:8px}.sinic{color:var(--mut);display:inline-grid}
+.sinpill{border:0;cursor:pointer;font:inherit}.sinpill.sm{font-size:12px}
+.sinseg{flex-wrap:wrap;margin-bottom:10px}.sinbody{min-height:140px}
+.sinh{margin:14px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.sinro{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;padding:4px 0;font-size:14px}.sinro small{margin-left:auto}
+.dxrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:6px;align-items:center;margin-bottom:6px}
+.dxrow input{width:100%}
+.sindx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px}
+.sinpanel summary{cursor:pointer;font-weight:600}.sinsum small{font-weight:400;color:var(--mut);margin-left:6px}.sinpanel .fgrid{margin-top:8px}
+.semcols{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;align-items:flex-start}
+.semcol{flex:0 0 260px;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.semh{display:flex;gap:4px;align-items:center}.semh input{flex:1;font-weight:600;min-width:0}
+.semf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;border-top:1px dashed var(--line2);padding-top:6px}.semf input,.semf textarea{width:100%;grid-column:1}.semf .icon-btn{grid-column:2;grid-row:1}
+.semadd{flex:0 0 150px;border:1.5px dashed var(--line3);border-radius:12px;background:none;color:var(--mut);padding:18px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:13px}
+.soaps{margin-top:14px}.soapx{border-left:3px solid var(--acc);margin-top:10px}.soapxh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.soapxs h5{margin:8px 0 2px;display:flex;align-items:center;gap:6px}.soapxs h5 small{color:var(--mut);font-weight:400}
+@media(max-width:760px){.dxrow{grid-template-columns:1fr auto}.dxrow input:nth-child(2){grid-column:1}.sindx{grid-template-columns:1fr}.semcol{flex-basis:84%}.sinx{display:none}}
 </style>
 </head>
 <body>
@@ -3418,6 +3438,7 @@ const normExam=x=>({id:x.id||uid(),name:String(x.name||''),kind:x.kind==='par'?'
   att:(Array.isArray(x.att)?x.att:[]).filter(a=>a&&typeof a.data==='string'&&/^data:(image\/|application\/pdf)/.test(a.data)).map(a=>({id:a.id||uid(),name:String(a.name||'Anexo'),type:/^data:application\/pdf/.test(a.data)?'pdf':'img',data:a.data})),
   params:(Array.isArray(x.params)?x.params:[]).filter(q=>q&&typeof q==='object').map(q=>({id:q.id||uid(),name:String(q.name||''),value:String(q.value||''),ref:String(q.ref||''),hide:!!q.hide}))});
 function normNote(n){
+  if(n.sin&&typeof n.sin==='object')n.sin=sinNoteData(n);
   if(n.type==='bula'){
     n.kind=n.kind==='classe'?'classe':'med';n.cls=String(n.cls||'');
     n.meds=(Array.isArray(n.meds)?n.meds:[]).filter(m=>m&&typeof m==='object').map(m=>({id:m.id||uid(),name:String(m.name||'')}));
@@ -3443,6 +3464,7 @@ function normNote(n){
   PLAN_LISTS.forEach(l=>{n[l[0]]=Array.isArray(n[l[0]])?n[l[0]].map(x=>String(x==null?'':x)):[];});
   ['g1','g2','g3','g4','evo'].forEach(k=>{if(typeof n[k]!=='string')n[k]='';});
   n.gon=(n.gon&&typeof n.gon==='object')?n.gon:{};n.pl=(n.pl&&typeof n.pl==='object')?n.pl:{};
+  n.soaps=(Array.isArray(n.soaps)?n.soaps:[]).filter(x=>x&&typeof x==='object').map(x=>({id:x.id||uid(),date:String(x.date||''),s:String(x.s||''),o:String(x.o||''),a:String(x.a||''),p:String(x.p||'')}));
   return n;
 }
 /* Fluxograma: normalização do desenho (caixas e ligações) */
@@ -3478,7 +3500,7 @@ function normalize(o){
     items:(Array.isArray(o.items)?o.items:seedItems()).map(i=>{const x=Object.assign({apps:[],inside:[]},i);if(!Array.isArray(x.inside))x.inside=[];if(x.container===undefined)x.container=/^bolsa/i.test(x.name)||norm(x.group||'')==='bolsas';if(ver<5&&x.group==='Eletrônicos'&&(x.name==='Mouse Logitech'||x.name==='Extensão'))x.group='Acessórios';return x;}),
     links:arr('links'),
     linkCats:(Array.isArray(o.linkCats)&&o.linkCats.length)?o.linkCats:LINKCATS.slice(),
-    packed:o.packed||{},kits:Array.isArray(o.kits)?o.kits.filter(k=>k&&k.id):[],mfCause:(o.mfCause&&typeof o.mfCause==='object'&&!Array.isArray(o.mfCause))?o.mfCause:{},mfSims:Array.isArray(o.mfSims)?o.mfSims.slice(-100):[],wishes:arr('wishes').map(x=>Object.assign({img:'',title:'',url:'',price:0,qty:1,store:'',priority:2,catId:'',note:'',status:'quero',paid:0,created:Date.now(),updated:Date.now(),boughtAt:0},x)),courses:arr('courses').map(normCrs),aulas:arr('aulas').map(normLesson),sessions:arr('sessions').map(normSess),cad:arr('cad'),skills:arr('skills').map(normSk),skimg:arr('skimg').filter(x=>x&&x.id),arts:arr('arts').map(normArt),artimg:arr('artimg').filter(x=>x&&x.id),artproj:arr('artproj').filter(x=>x&&x.id),lazer:arr('lazer').map(x=>Object.assign({thumb:'',type:'outro',title:'',scope:'pessoal',status:'todo',catId:'',link:'',total:0,progress:0,unit:'',plannedMin:0,stars:0,review:'',noteId:'',note:'',created:Date.now(),updated:Date.now(),doneAt:0},x)),templates:Array.isArray(o.templates)?o.templates.filter(t=>t&&t.id):[],taskHist:Array.isArray(o.taskHist)?o.taskHist.slice(-500):[],revx:(o.revx&&typeof o.revx==='object'&&!Array.isArray(o.revx))?o.revx:{},bagRules:(Array.isArray(o.bagRules)?o.bagRules:[]).filter(r=>r&&r.value&&Array.isArray(r.itemIds)),health:arr('health'),hprefs:Object.assign({weeklyMin:150,sleepH:7,heightCm:''},o.hprefs||{}),fin:normFin(o.fin),
+    packed:o.packed||{},kits:Array.isArray(o.kits)?o.kits.filter(k=>k&&k.id):[],mfCause:(o.mfCause&&typeof o.mfCause==='object'&&!Array.isArray(o.mfCause))?o.mfCause:{},mfSims:Array.isArray(o.mfSims)?o.mfSims.slice(-100):[],wishes:arr('wishes').map(x=>Object.assign({img:'',title:'',url:'',price:0,qty:1,store:'',priority:2,catId:'',note:'',status:'quero',paid:0,created:Date.now(),updated:Date.now(),boughtAt:0},x)),courses:arr('courses').map(normCrs),aulas:arr('aulas').map(normLesson),sessions:arr('sessions').map(normSess),cad:arr('cad'),sins:arr('sins').map(normSin),skills:arr('skills').map(normSk),skimg:arr('skimg').filter(x=>x&&x.id),arts:arr('arts').map(normArt),artimg:arr('artimg').filter(x=>x&&x.id),artproj:arr('artproj').filter(x=>x&&x.id),lazer:arr('lazer').map(x=>Object.assign({thumb:'',type:'outro',title:'',scope:'pessoal',status:'todo',catId:'',link:'',total:0,progress:0,unit:'',plannedMin:0,stars:0,review:'',noteId:'',note:'',created:Date.now(),updated:Date.now(),doneAt:0},x)),templates:Array.isArray(o.templates)?o.templates.filter(t=>t&&t.id):[],taskHist:Array.isArray(o.taskHist)?o.taskHist.slice(-500):[],revx:(o.revx&&typeof o.revx==='object'&&!Array.isArray(o.revx))?o.revx:{},bagRules:(Array.isArray(o.bagRules)?o.bagRules:[]).filter(r=>r&&r.value&&Array.isArray(r.itemIds)),health:arr('health'),hprefs:Object.assign({weeklyMin:150,sleepH:7,heightCm:''},o.hprefs||{}),fin:normFin(o.fin),
     acts:arr('acts').map(a=>{const x=Object.assign({actualMin:0,kitIds:[],overrides:{},deckIds:[],title:'',kind:'Atividade',tipoAtv:'',blockType:'estudo',catId:'',teacher:'',noTeacher:false,obs:'',place:'',link:'',doWhat:'',where:'',plan:{},bring:'',slots:[],done:{},miss:{},goalIds:[],docIds:[],relId:'',itemIds:[],linkIds:[],stow:{},extras:[],moneys:[],noArea:false,themeNA:false},a);if(x.theme==null)x.theme=x.title;return x;}),
     tasks:arr('tasks').map(t=>Object.assign({actualMin:0,repeat:null,blockedBy:'',deckIds:[],title:'',notes:'',obs:'',deadline:'',catId:'',docId:'',link:'',done:false,activityIds:[],goalIds:[],linkIds:[],itemIds:[],where:'',plan:{},deadlineTime:'',dateIds:[],moneys:[],group:'',subs:[]},t)),
     docs:arr('docs').map(d=>Object.assign({title:'',catId:'',link:'',notes:'',todo:[],goalIds:[],linkIds:[],noteIds:[],folderId:'',ext:'',status:'',source:'',srcLink:'',starnote:false,driveId:'',driveMod:0,anns:[]},d)),
@@ -3604,7 +3626,7 @@ function save(){try{Watch.touch();}catch(e){}HBMEMO={};DAYMEMO={};S.savedAt=Math
 
 const UNSENT_KEY='rotina_unsent';
 // Listas que nunca devem encolher de repente sem você saber (a nuvem e o site checam as duas).
-const PROT=[['inks','Cadernos'],['acts','Eventos'],['tasks','Tarefas'],['docs','Documentos'],['courses','Cursos'],['aulas','Aulas avulsas'],['sessions','Sessões de estudo'],['cad','Caderno de erros'],['skills','Habilidades'],['arts','Artigos'],['lazer','Lazer'],['wishes','Desejos'],['goals','Objetivos'],['notes','Notas'],['pdfs','PDFs'],['decks','Baralhos'],['cards','Questões e cards'],['recipes','Receitas'],['pantry','Estoque'],['meals','Refeições'],['health','Saúde'],['links','Links'],['dates','Datas'],['habits','Hábitos'],['slides','Apresentações'],['docTpls','Modelos de documento'],['spends','Saídas']];
+const PROT=[['inks','Cadernos'],['acts','Eventos'],['tasks','Tarefas'],['docs','Documentos'],['courses','Cursos'],['aulas','Aulas avulsas'],['sessions','Sessões de estudo'],['cad','Caderno de erros'],['sins','Síndromes'],['skills','Habilidades'],['arts','Artigos'],['lazer','Lazer'],['wishes','Desejos'],['goals','Objetivos'],['notes','Notas'],['pdfs','PDFs'],['decks','Baralhos'],['cards','Questões e cards'],['recipes','Receitas'],['pantry','Estoque'],['meals','Refeições'],['health','Saúde'],['links','Links'],['dates','Datas'],['habits','Hábitos'],['slides','Apresentações'],['docTpls','Modelos de documento'],['spends','Saídas']];
 const getL=(st,k)=>k==='spends'?(st&&st.fin&&st.fin.spends)||[]:(st&&st[k])||[];
 function lossInfo(L,R){ // listas em que um lado tem menos da metade do outro (com pelo menos 3 no maior)
   const out=[];
@@ -7419,8 +7441,8 @@ function noteViewHTML(n){
   const has=f=>!!(n[f]&&noteText({html:n[f]}));
   if(isF)return h+fluxoHTML(n,edit)+(edit?'':noteLinksHTML(n));
   if(isB)return h+bulaBodyHTML(n,edit,ed)+noteDecksHTML(n)+(edit?'':noteLinksHTML(n));
-  if(isC)return h+(edit||UI.prOpt&&UI.prOpt.obj===false?'':objSumHTML(n))+casoBodyHTML(n,edit,ed)+noteDecksHTML(n)+(edit?'':noteLinksHTML(n));
-  if(!isQ){const nav=edit?'':noteNavHTML(n);return h+'<div class="nwrap'+(nav?' hasnav':'')+'"><div class="nmain">'+(edit||UI.prOpt&&UI.prOpt.obj===false?'':objSumHTML(n))+ed('html','ned','Escreva aqui. Use o estilo Título 1, 2 e 3 para montar o sumário; selecione um trecho e use Ctrl+K para ligá-lo a outra nota.')+noteDecksHTML(n)+(edit?'':noteLinksHTML(n))+'</div>'+nav+'</div>';}
+  if(isC)return h+sinNotePanel(n,edit)+(edit||UI.prOpt&&UI.prOpt.obj===false?'':objSumHTML(n))+casoBodyHTML(n,edit,ed)+noteDecksHTML(n)+(edit?'':noteLinksHTML(n));
+  if(!isQ){const nav=edit?'':noteNavHTML(n);return h+'<div class="nwrap'+(nav?' hasnav':'')+'"><div class="nmain">'+sinNotePanel(n,edit)+(edit||UI.prOpt&&UI.prOpt.obj===false?'':objSumHTML(n))+ed('html','ned','Escreva aqui. Use o estilo Título 1, 2 e 3 para montar o sumário; selecione um trecho e use Ctrl+K para ligá-lo a outra nota.')+noteDecksHTML(n)+(edit?'':noteLinksHTML(n))+'</div>'+nav+'</div>';}
   // seções com contorno e ícones; na leitura, "A) texto" vira a letra num círculo (como no MedFisher)
   const QH={'q-main':ic('help',15)+'Questão','q-wrong':'<span class="qbadge bad">'+ic('xCircle',14)+'Incorreta</span>','q-right':'<span class="qbadge ok">'+ic('checkCircle',14)+'Correta</span>','q-just':ic('msg',15)+'Resolução'};
   const sec=(cls,title,f,id,ph)=>{let body=ed(f,id,ph);if(!edit&&cls!=='q-just')body=qAltDecorate(body,cls);return '<section class="qsec qq '+cls+'"><h5>'+(QH[cls]||title)+(edit?'<small>'+title+'</small>':'')+'</h5>'+body+'</section>';};
@@ -7623,6 +7645,7 @@ function casoBodyHTML(n,edit,ed){
     h+='<section class="qsec soap soap-e" data-sec="evo"><h5>'+ic(SOAP_ICO.e,15)+' Evolução<small>E</small></h5>'+ed('evo','ned_evo','Como a paciente evoluiu depois da conduta…')+
       (reqs.length?'<div class="exams"><div class="exh"><span>Resultados dos exames solicitados</span></div>'+reqs.map(x=>examHTML(n,x,edit,'req','res')).join('')+'</div>':(edit?'<div class="muted small">Os exames que você incluir em "Solicito" aparecem aqui para receber o resultado.</div>':''))+'</section>';
   }
+  h+=soapsHTML(n,edit);
   if(!edit&&!h)h='<div class="muted small" style="margin:8px 0">Nenhum campo do SOAP preenchido ainda. Toque em editar para preencher.</div>';
   h+='<div class="soapend">'+CASO_LISTS.map(l=>'<div data-sec="'+l[0]+'">'+objListHTML(n,l[0],l[1],l[2],edit)+'</div>').join('')+'</div>';
   return h+'<div data-sec="free">'+free('Anotações livres')+'</div>';
@@ -7636,6 +7659,7 @@ function flushNote(){
   const v=UI.nview;if(!v||v.type!=='note'||!v.edit)return;const n=noteById(v.id);if(!n)return;
   let ch=false;
   $$('.ned.editing[data-f]').forEach(ed=>{const f=ed.dataset.f,h=cleanHTML(ed.innerHTML);if(h!==(n[f]||'')){n[f]=h;ch=true;}});
+  $$('.ned.editing[data-sf]').forEach(ed=>{const x=(n.soaps||[]).find(z=>z.id===ed.dataset.sf);if(!x)return;const k=ed.dataset.sk,h=cleanHTML(ed.innerHTML);if(h!==(x[k]||'')){x[k]=h;ch=true;}});
   if(n.type==='bula')$$('.ned.editing[data-bf]').forEach(ed=>{const k=ed.dataset.bf,m=ed.dataset.bm,h=cleanHTML(ed.innerHTML),b=n.bf[k];if(!b)return;const cur=m?(b.meds[m]||''):b.gen;if(h!==cur){if(m)b.meds[m]=h;else b.gen=h;ch=true;}});
   if(ch){n.updated=Date.now();save();}
 }
@@ -18070,7 +18094,7 @@ Object.assign(ACT,{
     d.anns=d.anns||[];d.anns.unshift({id:uid(),t:t,h:h,ref:(($('#dannRef')||{}).value||'').trim(),at:Date.now()});d.updated=Date.now();save();
     $('#dannList').innerHTML=dannListHTML(d);ed.innerHTML='';$('#dannRef').value='';},
   'dt-add'(el){askText('Nova ação pendente','',v=>{const row=el.parentNode;const lb=document.createElement('label');lb.className='chip cb';lb.innerHTML='<input type="checkbox" name="dt" checked><span></span>';lb.querySelector('input').value=v;lb.querySelector('span').textContent=v;row.insertBefore(lb,el);});},
-  'dann-fmt'(el){const box=el.closest('.dann-new,.mfnw,.cadit'),ed=(box&&$('.dannEd',box))||$('#dannTxt');if(!ed)return;ed.focus();document.execCommand(el.dataset.f,false,null);},
+  'dann-fmt'(el){const box=el.closest('.dann-new,.mfnw,.cadit,.sinnote'),ed=(box&&$('.dannEd',box))||$('#dannTxt');if(!ed)return;ed.focus();document.execCommand(el.dataset.f,false,null);},
   'dann-note'(el){const d=docById(el.dataset.id),x=d&&(d.anns||[]).find(a=>a.id===el.dataset.aid);if(!x)return;
     const n=normNote({id:uid(),type:'nota',title:'Anotação: '+d.title+(x.ref?' ('+x.ref+')':''),html:'<p><b>Arquivo:</b> '+esc(d.title)+(d.link?' <a href="'+esc(normUrl(d.link))+'" target="_blank" rel="noopener">link</a>':'')+'</p>'+(x.h?cleanHTML(x.h):'<p>'+esc(x.t)+'</p>'),folderId:'',catId:d.catId||'',cd:null,focoIds:(d.focoIds||[]).slice(),created:Date.now(),updated:Date.now()});
     S.notes.push(n);save();toast('Nota criada em Notas.');},
@@ -18623,45 +18647,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='wsq'){UI.wsQ=e
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='wscat'){UI.wsCat=t.value;renderMain();}else if(t.id==='wssort'){UI.wsSort=t.value;renderMain();}});
 
 
-/* ----- Assuntos: termômetro de domínio (aulas, notas, estabilidade dos cards e acerto no MedFisher) e Focos correlatos ----- */
-let MAST={k:'',m:null};
-const MAS_ST={nunca:['Nunca estudado','#8A94A6'],risco:['Em risco','#E5484D'],and:['Em andamento','#E0A030'],cons:['Consolidado','#2F9E6A']};
-function focoMasteryAll(){
-  const T=todayISO(),k=(S.savedAt||0)+'|'+T+'|'+((MFD.idx&&MFD.idx.length)||0)+'|'+MFD.st+'|'+((S.focos||[]).length);
-  if(MAST.k===k&&MAST.m)return MAST.m;
-  const m={};(S.focos||[]).forEach(f=>{m[f.id]={aulaDone:0,aulaTot:0,notes:0,cardsN:0,cardsRev:0,sumS:0,nS:0,mf:null};});
-  const byAct={};occurrences(addISO(T,-365),addISO(T,120)).forEach(o=>{const e=byAct[o.act.id]||(byAct[o.act.id]={d:0,t:0});e.t++;if(o.done)e.d++;});
-  S.acts.forEach(a=>{const e=byAct[a.id];if(!e)return;focoIdsOf(a).forEach(id=>{if(m[id]){m[id].aulaTot+=e.t;m[id].aulaDone+=e.d;}});});
-  S.notes.forEach(n=>focoIdsOf(n).forEach(id=>{if(m[id])m[id].notes++;}));
-  const deckFoco=d=>{const ids=new Set(focoIdsOf(d));let p=d,g=0;while(p&&p.parentId&&g++<10){p=deckById(p.parentId);if(p)focoIdsOf(p).forEach(i=>ids.add(i));}return ids;};
-  const dm={};S.decks.forEach(d=>{dm[d.id]=deckFoco(d);});
-  S.cards.forEach(c=>{const fs=dm[c.deckId];if(!fs||!fs.size)return;const st=c.s||{};Object.keys(st).forEach(k2=>{const it=st[k2];if(!it)return;fs.forEach(id=>{const e=m[id];if(!e)return;e.cardsN++;if(it.reps>0){e.cardsRev++;if(it.S>0){e.sumS+=it.S;e.nS++;}}});});});
-  if(MFD.idx){const by={};MFD.idx.forEach(q=>{const kk=norm(q.foco);if(kk)(by[kk]=by[kk]||[]).push(q);});(S.focos||[]).forEach(f=>{const l=by[norm(f.name)];if(l)m[f.id].mf=mfStatOf(l);});}
-  (S.focos||[]).forEach(f=>{
-    const e=m[f.id],parts={},w={};
-    if(e.aulaTot){parts.aula=Math.min(1,e.aulaDone/e.aulaTot);w.aula=.2;}
-    if(e.notes){parts.notas=Math.min(1,e.notes/3);w.notas=.15;}
-    if(e.nS){parts.cards=Math.min(1,(e.sumS/e.nS)/30);w.cards=.3;} // estabilidade média de 30 dias ou mais = 100%
-    if(e.mf&&e.mf.pct!=null){parts.quest=e.mf.pct/100;w.quest=.35;}
-    const ws=Object.keys(parts).reduce((a,x)=>a+w[x],0);
-    e.parts=parts;e.idx=ws?Math.round(Object.keys(parts).reduce((a,x)=>a+parts[x]*w[x],0)/ws*100):null;
-    const ans=e.mf?e.mf.ok+e.mf.err:0,touched=e.aulaDone||e.notes||e.cardsRev||ans;
-    const risk=(e.mf&&e.mf.pct!=null&&ans>=3&&e.mf.pct<65)||(e.nS>=3&&e.sumS/e.nS<4);
-    e.status=!touched?'nunca':risk?'risco':(e.idx!=null&&e.idx>=75&&Object.keys(parts).length>=2)?'cons':'and';
-  });
-  MAST={k:k,m:m};return m;
-}
-const focoMastery=f=>focoMasteryAll()[f.id]||{status:'nunca',idx:null,parts:{}};
-function masChip(f){
-  const e=focoMastery(f),st=MAS_ST[e.status];
-  return '<span class="masch" style="--c:'+st[1]+'" title="'+st[0]+(e.idx!=null?' | índice '+e.idx+'%':'')+'"><i></i>'+(e.status==='nunca'?st[0]:(e.idx!=null?e.idx+'% ':'')+st[0])+'</span>';
-}
-function masHTML(f){
-  const e=focoMastery(f),st=MAS_ST[e.status],P=e.parts||{};
-  const bar=(l,v,txt)=>'<div class="masbar"><span>'+l+'</span><div><i style="width:'+Math.round((v||0)*100)+'%"></i></div><b>'+(v==null?'—':txt)+'</b></div>';
-  return '<div class="mas"><div class="mas-h"><span class="masch" style="--c:'+st[1]+'"><i></i>'+st[0]+'</span><b>'+(e.idx!=null?'Domínio '+e.idx+'%':'Sem dados ainda')+'</b></div>'+
-    bar('Aulas',P.aula,e.aulaDone+'/'+e.aulaTot)+bar('Notas',P.notas,e.notes+(e.notes===1?' nota':' notas'))+bar('Cards (estabilidade)',P.cards,e.nS?Math.round(e.sumS/e.nS)+' d':'')+bar('Questões',P.quest,e.mf&&e.mf.pct!=null?e.mf.pct+'%':'')+'</div>';
-}
+/* ----- Assuntos: Focos correlatos ----- */
 // focos correlatos: a relação vale nos dois sentidos
 function focoRelated(f){
   const ids=new Set(f.relatedFocoIds||[]);(S.focos||[]).forEach(g=>{if((g.relatedFocoIds||[]).indexOf(f.id)>=0)ids.add(g.id);});ids.delete(f.id);
@@ -19302,16 +19288,210 @@ function focoProg(f){
   const tot=L.tasks.length+etot,done=tdone+edone;
   return {L:L,mf:mfStatOf(mfFocoList(f)),tdone:tdone,ttot:L.tasks.length,edone:edone,etot:etot,pct:tot?Math.round(done/tot*100):0,any:L.tasks.length+L.acts.length+L.notes.length+L.files.length};
 }
+/* ==========================================================================
+   SÍNDROMES (abordagem sindrômica): continente > precisas, diagnósticos anatômico, funcional e etiológico,
+   anotações, focos e notas ligados, exames solicitados e semiologia (achado → o que significa)
+   ========================================================================== */
+const SIN_DX=[['anat','Anatômicos','Diagnóstico anatômico','steth','da'],['func','Funcionais','Diagnóstico funcional','pulse','df'],['etio','Etiológicos','Diagnóstico etiológico','flask','de']];
+function normSin(x){
+  const o=Object.assign({id:uid(),name:'',area:'',parentId:'',anat:[],func:[],etio:[],notes:'',focoIds:[],noteIds:[],exams:[],sem:[]},x||{});
+  o.name=String(o.name||'');o.area=String(o.area||'');o.parentId=String(o.parentId||'');o.notes=typeof o.notes==='string'?o.notes:'';
+  const objs=a=>(Array.isArray(a)?a:[]).filter(d=>d&&typeof d==='object');
+  ['anat','func','etio'].forEach(k=>{o[k]=objs(o[k]).map(d=>({id:d.id||uid(),name:String(d.name||''),expl:String(d.expl||'')}));});
+  o.exams=objs(o.exams).map(e=>({id:e.id||uid(),name:String(e.name||''),when:String(e.when||'')}));
+  o.sem=objs(o.sem).map(c=>({id:c.id||uid(),name:String(c.name||''),findings:objs(c.findings).map(f=>({id:f.id||uid(),t:String(f.t||''),m:String(f.m||'')}))}));
+  o.focoIds=(Array.isArray(o.focoIds)?o.focoIds:[]).filter(Boolean);o.noteIds=(Array.isArray(o.noteIds)?o.noteIds:[]).filter(Boolean);
+  return o;
+}
+const sinById=id=>(S.sins||[]).find(x=>x.id===id);
+const sinKids=id=>(S.sins||[]).filter(x=>x.parentId===id);
+const sinIsCont=s=>!s.parentId||!sinById(s.parentId);
+const sinConts=()=>(S.sins||[]).filter(sinIsCont);
+const sinArea=s=>areaById(s.area)||areaById((sinById(s.parentId)||{}).area)||null;
+const areaPillHTML=a=>a?'<span class="fpill" style="--fc:'+esc(a.color)+'" title="'+esc(a.name)+'">'+icoHTML(a.icon,13)+'<span>'+esc(a.name)+'</span></span>':'';
+const sinPill=(s,cls)=>{const a=sinArea(s),c=a?a.color:'#5B6B85';return '<button type="button" class="fpill sinpill '+(cls||'')+'" style="--fc:'+esc(c)+'" data-a="sin-open" data-id="'+s.id+'" title="Abrir a síndrome">'+(a?icoHTML(a.icon,13):ic('layers',13))+'<span>'+esc(s.name||'Sem nome')+'</span></button>';};
+function sinNoteData(n){const d=Object.assign({sc:'',sp:[],da:'',daE:'',df:'',dfE:'',de:'',deE:''},(n&&n.sin)||{});d.sp=Array.isArray(d.sp)?d.sp.filter(Boolean):[];['sc','da','daE','df','dfE','de','deE'].forEach(k=>{d[k]=String(d[k]||'');});return d;}
+const sinNotesOf=s=>{const ids=new Set([s.id]);if(sinIsCont(s))sinKids(s.id).forEach(k=>ids.add(k.id));return S.notes.filter(n=>{const d=sinNoteData(n);return ids.has(d.sc)||d.sp.some(i=>ids.has(i));});};
+const sinDxCount=(s,k)=>s[k].filter(d=>d.name.trim()).length;
+
+function asSubBar(){return '<div class="seg" style="margin-bottom:12px" aria-label="Assuntos">'+[['focos','Focos','tag'],['sind','Síndromes','layers']].map(x=>'<button class="'+((UI.asSub||'focos')===x[0]?'on':'')+'" data-a="as-sub" data-v="'+x[0]+'">'+ic(x[2],15)+' '+x[1]+'</button>').join('')+'</div>';}
+function renderSindromes(){
+  const q=norm(UI.sinq||''),ar=UI.ftArea||'',all=S.sins||[];
+  const match=c=>{if(!q)return true;const grp=[c].concat(sinKids(c.id));return grp.some(s=>norm(s.name).includes(q)||SIN_DX.some(d=>s[d[0]].some(x=>norm(x.name).includes(q))));};
+  let h=asSubBar()+'<div class="toolbar"><div class="sbox" style="max-width:300px">'+ic('search',15)+'<input id="sinq" type="search" placeholder="Buscar síndrome ou diagnóstico" value="'+esc(UI.sinq||'')+'"></div><span class="sp"></span>'+
+    '<button class="btn sm ghost" data-a="sin-foldall" data-v="1">Expandir tudo</button><button class="btn sm ghost" data-a="sin-foldall" data-v="0">Recolher tudo</button><button class="btn primary" data-a="sin-new">'+ic('plus',15)+' Nova síndrome</button></div>'+
+    '<div class="seg" style="margin-bottom:12px">'+[['','Todas']].concat((S.areas||[]).map(a=>[a.id,a.name])).map(v=>'<button class="'+(ar===v[0]?'on':'')+'" data-a="set" data-k="ftArea" data-v="'+esc(v[0])+'">'+esc(v[1])+'</button>').join('')+'</div>';
+  if(!all.length)return h+'<div class="empty">Nenhuma síndrome ainda.<br>Crie a síndrome continente (ex.: Síndrome coronariana) e, dentro dela, as síndromes precisas.<br><button class="btn primary" data-a="sin-new">'+ic('plus',15)+' Nova síndrome</button></div>';
+  const open=S.prefs.sinOpen||{};let any=false;
+  (S.areas||[]).forEach(a=>{
+    const cs=sinConts().filter(c=>(sinArea(c)||{}).id===a.id&&(!ar||a.id===ar)&&match(c)).sort((x,y)=>x.name.localeCompare(y.name,'pt-BR'));if(!cs.length)return;any=true;
+    h+='<section class="ftarea"><h3 class="fth" style="--fc:'+esc(a.color)+'"><span class="fpill big">'+icoHTML(a.icon,18)+'<span>'+esc(a.name)+'</span></span><span class="muted small">'+cs.length+'</span></h3>';
+    cs.forEach(c=>{
+      const ks=sinKids(c.id).sort((x,y)=>x.name.localeCompare(y.name,'pt-BR')),isO=!!q||!!open[c.id];
+      h+='<div class="sinrow cont"><button class="ftfo sinfo" data-a="sin-fold" data-id="'+c.id+'" aria-expanded="'+isO+'" aria-label="'+(isO?'Recolher':'Expandir')+'">'+ic(isO?'chevD':'chevR',15)+'</button><button class="sinname" data-a="sin-open" data-id="'+c.id+'">'+esc(c.name||'Sem nome')+'</button><span class="count">'+ks.length+(ks.length===1?' precisa':' precisas')+'</span><span class="sinx">'+sinChips(c)+'</span>'+
+        '<span class="sinact"><button class="icon-btn sm" data-a="sin-new" data-p="'+c.id+'" title="Nova síndrome precisa" aria-label="Nova síndrome precisa">'+ic('plus',14)+'</button><button class="icon-btn sm" data-a="sin-edit" data-id="'+c.id+'" title="Editar" aria-label="Editar">'+ic('edit',14)+'</button><button class="icon-btn sm" data-a="sin-del" data-id="'+c.id+'" title="Excluir" aria-label="Excluir">'+ic('trash',14)+'</button></span></div>';
+      if(isO)h+='<div class="sinkids">'+(ks.length?ks.map(k=>'<div class="sinrow"><span class="sinic">'+ic('tag',13)+'</span><button class="sinname" data-a="sin-open" data-id="'+k.id+'">'+esc(k.name||'Sem nome')+'</button><span class="sinx">'+sinChips(k)+'</span><span class="sinact"><button class="icon-btn sm" data-a="sin-edit" data-id="'+k.id+'" title="Editar" aria-label="Editar">'+ic('edit',14)+'</button><button class="icon-btn sm" data-a="sin-del" data-id="'+k.id+'" title="Excluir" aria-label="Excluir">'+ic('trash',14)+'</button></span></div>').join(''):'<div class="muted small" style="padding:4px 0 6px 28px">Nenhuma síndrome precisa. Use o + para criar.</div>')+'</div>';
+    });
+    h+='</section>';
+  });
+  return any?h:h+'<div class="empty">Nada encontrado.</div>';
+}
+const sinChips=s=>SIN_DX.map(d=>{const n=sinDxCount(s,d[0]);return n?'<span class="ftm" title="'+d[2]+'s">'+ic(d[3],12)+n+'</span>':'';}).join('');
+function sinForm(id,parent){
+  const s=id?sinById(id):null,p=parent?sinById(parent):(s&&s.parentId?sinById(s.parentId):null),areas=S.areas||[];
+  if(!areas.length){toast('Cadastre as grandes áreas em Assuntos > Áreas.');return;}
+  const ac=s?(sinArea(s)||{}).id:(p?(sinArea(p)||{}).id:(UI.ftArea||areas[0].id));
+  openModal('<form id="fSin" class="form"><div class="fh"><h2>'+(s?'Editar síndrome':(p?'Nova síndrome precisa':'Nova síndrome'))+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
+    '<label class="f">Nome<input name="name" required value="'+esc(s?s.name:'')+'" autocomplete="off" placeholder="Ex.: Síndrome coronariana aguda"></label>'+
+    '<div class="fgrid"><div class="f"><span>Grande área</span><div class="frow">'+areas.map(a=>'<label class="chip cb"><input type="radio" name="area" value="'+a.id+'" '+(a.id===ac?'checked':'')+'><span>'+icoHTML(a.icon,13)+' '+esc(a.name)+'</span></label>').join('')+'</div></div>'+
+    '<label class="f">É precisa de qual continente?<select name="parent"><option value="">Nenhuma: esta é a continente</option>'+sinConts().filter(c=>!s||c.id!==s.id).sort((x,y)=>x.name.localeCompare(y.name,'pt-BR')).map(c=>'<option value="'+c.id+'" '+((p&&p.id===c.id)?'selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label></div>'+
+    '<div class="ff"><span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn primary">Salvar</button></div></form>');
+  const f=$('#fSin');setTimeout(()=>f.elements.name.focus(),40);
+  f.addEventListener('submit',ev=>{
+    ev.preventDefault();const E=f.elements,name=E.name.value.trim();if(!name)return;
+    const par=E.parent.value,pr=par?sinById(par):null,area=pr?((sinArea(pr)||{}).id||''):(E.area.value||'');
+    if(s&&par&&(par===s.id||sinById(par).parentId===s.id)){toast('Escolha outro continente.');return;}
+    if(s){s.name=name;s.parentId=par;s.area=area;if(!par)sinKids(s.id).forEach(k=>{k.area=area;});}
+    else{S.sins=S.sins||[];const n=normSin({name:name,parentId:par,area:area});S.sins.push(n);if(par){S.prefs.sinOpen=S.prefs.sinOpen||{};S.prefs.sinOpen[par]=1;}}
+    save();closeModal();UI.asSub='sind';renderMain();
+  });
+}
+function sinBodyHTML(s,tab){
+  const E=(k)=>esc(k);
+  const dx=SIN_DX.find(d=>d[0]===tab);
+  if(dx){
+    const k=dx[0],kids=sinIsCont(s)?sinKids(s.id):[],fromKids=[];kids.forEach(c=>c[k].filter(x=>x.name.trim()).forEach(x=>fromKids.push({c:c,x:x})));
+    const fromNotes=[];sinNotesOf(s).forEach(n=>{const d=sinNoteData(n);if(d[dx[4]].trim())fromNotes.push({n:n,name:d[dx[4]],expl:d[dx[4]+'E']});});
+    return '<div class="muted small" style="margin:0 0 8px">Diagnósticos '+dx[1].toLowerCase()+' ligados a esta síndrome. A explicação é opcional.</div>'+
+      '<div id="sinList">'+(s[k].length?s[k].map(x=>sinDxRow(k,x)).join(''):'<div class="muted small" style="padding:4px 0">Nenhum ainda.</div>')+'</div>'+
+      '<button type="button" class="btn sm" data-a="dx-add" data-k="'+k+'">'+ic('plus',14)+' Adicionar '+dx[2].toLowerCase()+'</button>'+
+      (fromKids.length?'<h5 class="sinh">Das síndromes precisas</h5>'+fromKids.map(o=>'<div class="sinro"><b>'+esc(o.x.name)+'</b>'+(o.x.expl?'<span> — '+esc(o.x.expl)+'</span>':'')+'<small>'+sinPill(o.c)+'</small></div>').join(''):'')+
+      (fromNotes.length?'<h5 class="sinh">Em notas e casos clínicos</h5>'+fromNotes.map(o=>'<div class="sinro"><b>'+esc(o.name)+'</b>'+(o.expl?'<span> — '+esc(o.expl)+'</span>':'')+'<small><a href="#" data-a="n-goto" data-k="note" data-id="'+o.n.id+'">'+esc(o.n.title||'Sem título')+'</a></small></div>').join(''):'');
+  }
+  if(tab==='notes'){
+    const rel=sinNotesOf(s);
+    return '<div class="sinnote"><div class="dann-tb"><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="bold" title="Negrito" aria-label="Negrito">'+ic('bold',14)+'</button><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="italic" title="Itálico" aria-label="Itálico">'+ic('italic',14)+'</button><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="insertUnorderedList" title="Lista" aria-label="Lista">'+ic('list',14)+'</button><span class="muted small">Cole imagens no texto</span></div>'+
+      '<div id="sinNotes" class="dannEd ned" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Anotações sobre a síndrome…" style="min-height:120px;max-height:none">'+cleanHTML(s.notes||'')+'</div></div>'+
+      '<div class="f" style="margin-top:12px"><span>Focos ligados</span>'+pickerHTML('sinfoco',focoItems(),s.focoIds,'Ligar focos')+'<div class="frow" id="sinFocoPills" style="margin-top:6px">'+sinFocoPills(s)+'</div></div>'+
+      '<div class="f"><span>Notas ligadas</span>'+pickerHTML('sinnote',noteItems(),s.noteIds,'Ligar notas')+'<div id="sinNotePills" style="margin-top:6px">'+sinNoteLinks(s)+'</div></div>'+
+      (rel.length?'<h5 class="sinh">Notas e casos que usam esta síndrome</h5>'+rel.map(n=>'<div class="ftit"><span data-a="n-goto" data-k="note" data-id="'+n.id+'">'+esc(n.title||'Sem título')+'</span><small>'+(n.type==='caso'?'Caso clínico':'Nota')+'</small></div>').join(''):'');
+  }
+  if(tab==='exams')return '<div class="muted small" style="margin:0 0 8px">Exames que costumo solicitar nesta síndrome e quando.</div><div id="sinList">'+(s.exams.length?s.exams.map(e=>'<div class="dxrow"><input data-sin="ex" data-f="name" data-id="'+e.id+'" value="'+esc(e.name)+'" placeholder="Exame (ex.: Troponina)" autocomplete="off" aria-label="Exame"><input data-sin="ex" data-f="when" data-id="'+e.id+'" value="'+esc(e.when)+'" placeholder="Quando (ex.: na admissão e após 3 h)" autocomplete="off" aria-label="Quando"><button type="button" class="icon-btn sm" data-a="ex-del" data-id="'+e.id+'" aria-label="Remover">'+ic('trash',14)+'</button></div>').join(''):'<div class="muted small" style="padding:4px 0">Nenhum exame ainda.</div>')+'</div><button type="button" class="btn sm" data-a="ex-add">'+ic('plus',14)+' Adicionar exame</button>';
+  // semiologia: uma coluna por exame físico ou história; cada achado e o que ele sugere
+  return '<div class="muted small" style="margin:0 0 8px">Uma coluna para cada exame físico ou parte da história. Em cada uma, os achados possíveis e o que cada um sugere sobre o paciente.</div><div class="semcols">'+
+    s.sem.map(c=>'<div class="semcol"><div class="semh"><input data-sin="col" data-id="'+c.id+'" value="'+esc(c.name)+'" placeholder="Exame ou história" autocomplete="off" aria-label="Nome do exame"><button type="button" class="icon-btn sm" data-a="col-del" data-id="'+c.id+'" aria-label="Remover coluna">'+ic('trash',14)+'</button></div>'+
+      c.findings.map(f=>'<div class="semf"><input data-sin="fd" data-col="'+c.id+'" data-f="t" data-id="'+f.id+'" value="'+esc(f.t)+'" placeholder="Achado" autocomplete="off" aria-label="Achado"><textarea data-sin="fd" data-col="'+c.id+'" data-f="m" data-id="'+f.id+'" rows="2" placeholder="O que significa / em que pensar" aria-label="Significado">'+esc(f.m)+'</textarea><button type="button" class="icon-btn sm" data-a="fd-del" data-col="'+c.id+'" data-id="'+f.id+'" aria-label="Remover achado">'+ic('x',13)+'</button></div>').join('')+
+      '<button type="button" class="btn sm ghost" data-a="fd-add" data-col="'+c.id+'">'+ic('plus',13)+' Achado</button></div>').join('')+
+    '<button type="button" class="semadd" data-a="col-add">'+ic('plus',16)+'<span>Exame físico ou história</span></button></div>';
+}
+const sinDxRow=(k,x)=>'<div class="dxrow"><input data-sin="dx" data-k="'+k+'" data-f="name" data-id="'+x.id+'" value="'+esc(x.name)+'" placeholder="Diagnóstico" autocomplete="off" aria-label="Diagnóstico"><input data-sin="dx" data-k="'+k+'" data-f="expl" data-id="'+x.id+'" value="'+esc(x.expl)+'" placeholder="Explicação (opcional)" autocomplete="off" aria-label="Explicação"><button type="button" class="icon-btn sm" data-a="dx-del" data-k="'+k+'" data-id="'+x.id+'" aria-label="Remover">'+ic('trash',14)+'</button></div>';
+const sinFocoPills=s=>s.focoIds.map(focoById).filter(Boolean).map(f=>'<span data-a="ft-open" data-id="'+f.id+'" style="cursor:pointer">'+focoPill(f,true)+'</span>').join('');
+const sinNoteLinks=s=>s.noteIds.map(noteById).filter(Boolean).map(n=>'<div class="ftit"><span data-a="n-goto" data-k="note" data-id="'+n.id+'">'+esc(n.title||'Sem título')+'</span></div>').join('');
+function sinModalHTML(s,tab){
+  const a=sinArea(s),par=sinById(s.parentId),isC=sinIsCont(s);
+  const tabs=SIN_DX.map(d=>[d[0],d[1]+' ('+sinDxCount(s,d[0])+')']).concat([['notes','Anotações'],['exams','Exames ('+s.exams.length+')'],['sem','Semiologia ('+s.sem.length+')']]);
+  return '<div class="form" data-tint="'+(a?a.color:'#5B6B85')+'"><div class="fh"><div style="min-width:0"><div class="frow">'+areaPillHTML(a)+(par?sinPill(par,'sm'):'<span class="tag outline">Continente</span>')+'</div><h2 style="margin-top:6px">'+esc(s.name||'Sem nome')+'</h2></div><span class="sp"></span><button class="icon-btn" data-a="sin-edit" data-id="'+s.id+'" aria-label="Editar">'+ic('edit',18)+'</button><button class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
+    (isC&&sinKids(s.id).length?'<div class="frow" style="margin:0 0 8px"><span class="muted small">Precisas:</span>'+sinKids(s.id).map(k=>sinPill(k,'sm')).join('')+'</div>':'')+
+    '<div class="seg sinseg">'+tabs.map(t=>'<button class="'+(tab===t[0]?'on':'')+'" data-a="sin-tab" data-id="'+s.id+'" data-v="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div class="sinbody" id="sinbody">'+sinBodyHTML(s,tab)+'</div></div>';
+}
+function sinRe(tab){const s=sinById(UI.sinOpen);if(!s)return;UI.sinTab=tab||UI.sinTab||'anat';$('#sheet').innerHTML=sinModalHTML(s,UI.sinTab);}
+function sinOpenModal(id,tab){const s=sinById(id);if(!s)return;UI.sinOpen=id;UI.sinTab=tab||UI.sinTab||'anat';openModal(sinModalHTML(s,UI.sinTab),true);}
+let sinT=null;const sinSave=()=>{clearTimeout(sinT);sinT=setTimeout(save,400);};
+function sinField(t){
+  const s=sinById(UI.sinOpen);if(!s)return;const d=t.dataset,v=t.value;
+  if(d.sin==='dx'){const x=s[d.k].find(z=>z.id===d.id);if(x)x[d.f]=v;}
+  else if(d.sin==='ex'){const x=s.exams.find(z=>z.id===d.id);if(x)x[d.f]=v;}
+  else if(d.sin==='col'){const c=s.sem.find(z=>z.id===d.id);if(c)c.name=v;}
+  else if(d.sin==='fd'){const c=s.sem.find(z=>z.id===d.col),f=c&&c.findings.find(z=>z.id===d.id);if(f)f[d.f]=v;}
+  sinSave();
+}
+document.addEventListener('input',e=>{
+  const t=e.target;if(!t||!t.dataset)return;
+  if(t.dataset.sin)sinField(t);
+  else if(t.id==='sinNotes'){const s=sinById(UI.sinOpen);if(s){s.notes=cleanHTML(t.innerHTML);sinSave();}}
+  else if(t.id==='sinq'){UI.sinq=t.value;clearTimeout(sinQT);sinQT=setTimeout(()=>{renderMain();const i=$('#sinq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250);}
+  else if(t.dataset.nsin!=null)nsinSet(t);
+});
+let sinQT=null;
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t)return;
+  const pk=t.closest&&t.closest('[data-pick="sinfoco"],[data-pick="sinnote"],[data-pick="nsinsp"]');
+  if(pk){
+    if(pk.dataset.pick==='nsinsp')nsinSet(pk);
+    else{const s=sinById(UI.sinOpen);if(!s)return;if(pk.dataset.pick==='sinfoco'){s.focoIds=pickedValues(pk.closest('.sinbody'),'sinfoco');const b=$('#sinFocoPills');if(b)b.innerHTML=sinFocoPills(s);}else{s.noteIds=pickedValues(pk.closest('.sinbody'),'sinnote');const b=$('#sinNotePills');if(b)b.innerHTML=sinNoteLinks(s);}sinSave();}
+  }else if(t.dataset&&t.dataset.nsin!=null)nsinSet(t);
+  else if(t.dataset&&t.dataset.sdate){const v=UI.nview,n=v&&noteById(v.id),x=n&&(n.soaps||[]).find(z=>z.id===t.dataset.sdate);if(x){x.date=t.value;n.updated=Date.now();save();}}
+});
+Object.assign(ACT,{
+  'as-sub'(el){UI.asSub=el.dataset.v;renderMain();window.scrollTo(0,0);},
+  'sin-fold'(el){const o=S.prefs.sinOpen=S.prefs.sinOpen||{},k=el.dataset.id;if(o[k])delete o[k];else o[k]=1;save();renderMain();},
+  'sin-foldall'(el){const o={};if(el.dataset.v==='1')sinConts().forEach(c=>{o[c.id]=1;});S.prefs.sinOpen=o;save();renderMain();},
+  'sin-new'(el){sinForm('',el.dataset.p||'');},
+  'sin-edit'(el){sinForm(el.dataset.id,'');},
+  'sin-del'(el){const s=sinById(el.dataset.id);if(!s)return;const ks=sinKids(s.id);
+    askConfirm('Excluir a síndrome “'+s.name+'”?',ks.length?'As '+ks.length+' síndromes precisas dela viram continentes.':'Os diagnósticos, exames e semiologia dela serão removidos.',()=>{
+      const old=S.sins.slice(),pa=ks.map(k=>[k,k.parentId]);ks.forEach(k=>{k.parentId='';k.area=(sinArea(s)||{}).id||k.area;});S.sins=S.sins.filter(x=>x!==s);save();closeModal();renderMain();
+      toastUndo('Síndrome excluída.',()=>{S.sins=old;pa.forEach(p=>{p[0].parentId=p[1];});save();renderMain();});},'Excluir');},
+  'sin-open'(el){sinOpenModal(el.dataset.id);},
+  'sin-tab'(el){sinOpenModalTab(el.dataset.v);},
+  'dx-add'(el){const s=sinById(UI.sinOpen);if(!s)return;s[el.dataset.k].push({id:uid(),name:'',expl:''});save();sinRe(UI.sinTab);const r=$$('#sinList .dxrow input[data-f=name]');if(r.length)r[r.length-1].focus();},
+  'dx-del'(el){const s=sinById(UI.sinOpen);if(!s)return;const k=el.dataset.k,i=s[k].findIndex(x=>x.id===el.dataset.id);if(i<0)return;const x=s[k][i];s[k].splice(i,1);save();sinRe(UI.sinTab);toastUndo('Removido.',()=>{s[k].splice(Math.min(i,s[k].length),0,x);save();sinRe(UI.sinTab);});},
+  'ex-add'(){const s=sinById(UI.sinOpen);if(!s)return;s.exams.push({id:uid(),name:'',when:''});save();sinRe('exams');const r=$$('#sinList .dxrow input[data-f=name]');if(r.length)r[r.length-1].focus();},
+  'ex-del'(el){const s=sinById(UI.sinOpen);if(!s)return;const i=s.exams.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const x=s.exams[i];s.exams.splice(i,1);save();sinRe('exams');toastUndo('Removido.',()=>{s.exams.splice(Math.min(i,s.exams.length),0,x);save();sinRe('exams');});},
+  'col-add'(){const s=sinById(UI.sinOpen);if(!s)return;s.sem.push({id:uid(),name:'',findings:[{id:uid(),t:'',m:''}]});save();sinRe('sem');const r=$$('.semcol .semh input');if(r.length)r[r.length-1].focus();},
+  'col-del'(el){const s=sinById(UI.sinOpen);if(!s)return;const i=s.sem.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const x=s.sem[i];s.sem.splice(i,1);save();sinRe('sem');toastUndo('Coluna removida.',()=>{s.sem.splice(Math.min(i,s.sem.length),0,x);save();sinRe('sem');});},
+  'fd-add'(el){const s=sinById(UI.sinOpen),c=s&&s.sem.find(x=>x.id===el.dataset.col);if(!c)return;c.findings.push({id:uid(),t:'',m:''});save();sinRe('sem');const cs=$$('.semcol');const ci=s.sem.indexOf(c),r=cs[ci]&&$$('.semf input',cs[ci]);if(r&&r.length)r[r.length-1].focus();},
+  'fd-del'(el){const s=sinById(UI.sinOpen),c=s&&s.sem.find(x=>x.id===el.dataset.col);if(!c)return;const i=c.findings.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const x=c.findings[i];c.findings.splice(i,1);save();sinRe('sem');toastUndo('Achado removido.',()=>{c.findings.splice(Math.min(i,c.findings.length),0,x);save();sinRe('sem');});}
+});
+function sinOpenModalTab(tab){sinRe(tab);}
+
+/* ----- painel "Abordagem sindrômica" nas notas de Patologia e nos casos clínicos ----- */
+function sinPrecisaItems(){return (S.sins||[]).filter(s=>!sinIsCont(s)).map(s=>({id:s.id,label:s.name||'Sem nome',g:(sinById(s.parentId)||{}).name||'Sem continente'})).sort((a,b)=>a.g.localeCompare(b.g,'pt-BR')||a.label.localeCompare(b.label,'pt-BR'));}
+function sinNotePanel(n,edit){
+  const d=sinNoteData(n),has=!!(d.sc||d.sp.length||d.da||d.df||d.de||d.daE||d.dfE||d.deE),isPat=n.nk==='nk_pat'||n.type==='caso';
+  if(!has&&!(edit&&isPat))return '';
+  if(!edit){
+    const sc=sinById(d.sc),sp=d.sp.map(sinById).filter(Boolean);
+    return '<section class="qsec sinpanel" data-sec="sin"><h5>'+ic('layers',15)+' Abordagem sindrômica</h5>'+
+      ((sc||sp.length)?'<div class="frow" style="margin:4px 0 8px">'+(sc?'<span class="muted small">Continente</span>'+sinPill(sc):'')+(sp.length?'<span class="muted small">Precisas</span>'+sp.map(x=>sinPill(x)).join(''):'')+'</div>':'')+
+      SIN_DX.map(x=>{const nm=d[x[4]],ex=d[x[4]+'E'];return (nm||ex)?'<div class="sinro"><span class="sinic">'+ic(x[3],14)+'</span><b>'+x[2]+':</b> '+esc(nm)+(ex?'<span class="muted"> — '+esc(ex)+'</span>':'')+'</div>':'';}).join('')+'</section>';
+  }
+  const conts=sinConts().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+  return '<details class="qsec sinpanel" data-sec="sin"'+((has||n.nk==='nk_pat')?' open':'')+'><summary><span class="sinsum">'+ic('layers',15)+' Abordagem sindrômica <small>nada aqui é obrigatório</small></span></summary>'+
+    '<div class="fgrid"><label class="f">Síndrome continente<select data-nsin="sc"><option value="">Nenhuma</option>'+conts.map(c=>'<option value="'+c.id+'" '+(c.id===d.sc?'selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label>'+
+    '<div class="f"><span>Síndromes precisas <small>pode ser mais de uma</small></span>'+pickerHTML('nsinsp',sinPrecisaItems(),d.sp,'Escolher síndromes precisas')+'</div></div>'+
+    ((S.sins||[]).length?'':'<div class="muted small">Crie as síndromes em Assuntos &gt; Síndromes para escolhê-las aqui.</div>')+
+    SIN_DX.map(x=>'<div class="sindx"><label class="f">'+x[2]+'<input data-nsin="'+x[4]+'" value="'+esc(d[x[4]])+'" autocomplete="off"></label><label class="f">Explicação<input data-nsin="'+x[4]+'E" value="'+esc(d[x[4]+'E'])+'" autocomplete="off"></label></div>').join('')+'</details>';
+}
+let nsinT=null;
+function nsinSet(t){
+  const v=UI.nview;if(!v||v.type!=='note')return;const n=noteById(v.id);if(!n)return;n.sin=sinNoteData(n);
+  if(t.dataset&&t.dataset.nsin)n.sin[t.dataset.nsin]=t.value;else n.sin.sp=pickedValues(t.closest('.sinpanel'),'nsinsp');
+  n.updated=Date.now();clearTimeout(nsinT);nsinT=setTimeout(save,400);
+}
+/* ----- vários SOAP, um abaixo do outro, para acompanhar a evolução do paciente ----- */
+function soapsHTML(n,edit){
+  const L=n.soaps||[];if(!edit&&!L.length)return '';
+  const has=(x,k)=>!!(x[k]&&noteText({html:x[k]}));
+  const edS=(x,k,ph)=>{const dec=edit?null:noteDecorate(x[k]||'',Object.assign({},UI.prOpt,{hov:true}));return '<div class="ned '+(edit?'editing':'')+'" '+(edit?'contenteditable="true" spellcheck="true" data-sf="'+x.id+'" data-sk="'+k+'"':'')+' data-ph="'+esc(ph)+'">'+(edit?cleanHTML(x[k]||''):dec.html+dec.fn)+'</div>';};
+  return '<div class="soaps" data-sec="soaps"><h5 class="soapfree">'+ic('layers',13)+' Evolução em SOAP</h5>'+L.map((x,i)=>'<section class="qsec soapx" data-sid="'+x.id+'"><div class="soapxh"><b>SOAP '+(i+2)+'</b>'+(edit?'<input type="date" data-sdate="'+x.id+'" value="'+esc(x.date||'')+'" aria-label="Data"><span class="sp"></span><button type="button" class="icon-btn sm" data-a="soap-del" data-id="'+x.id+'" aria-label="Excluir este SOAP">'+ic('trash',14)+'</button>':(x.date?'<span class="muted small">'+esc(fmtDMY(x.date))+'</span>':''))+'</div>'+
+    SOAP_SECS.map(sc=>{const k=sc[0];if(!edit&&!has(x,k))return '';return '<div class="soapxs soap-'+k+'"><h5>'+ic(SOAP_ICO[k],14)+' '+sc[1]+'<small>'+sc[2]+'</small></h5>'+edS(x,k,sc[3])+'</div>';}).join('')+'</section>').join('')+
+    (edit?'<button type="button" class="btn sm" data-a="soap-add">'+ic('plus',14)+' Adicionar SOAP (evolução)</button>':'')+'</div>';
+}
+Object.assign(ACT,{
+  'soap-add'(){const v=UI.nview,n=v&&noteById(v.id);if(!n)return;flushNote();n.soaps=n.soaps||[];n.soaps.push({id:uid(),date:todayISO(),s:'',o:'',a:'',p:''});n.updated=Date.now();save();renderMain();},
+  'soap-del'(el){const v=UI.nview,n=v&&noteById(v.id);if(!n)return;flushNote();const i=(n.soaps||[]).findIndex(x=>x.id===el.dataset.id);if(i<0)return;const x=n.soaps[i];n.soaps.splice(i,1);save();renderMain();toastUndo('SOAP removido.',()=>{n.soaps.splice(Math.min(i,n.soaps.length),0,x);save();renderMain();});}
+});
+
 function renderAssuntos(){
+  if(UI.asSub==='sind')return renderSindromes();
   const q=norm(UI.ftq||''),ar=UI.ftArea||'';
-  const mast=focoMasteryAll(),stc={};(S.focos||[]).forEach(f=>{stc[mast[f.id].status]=(stc[mast[f.id].status]||0)+1;});
-  const list=(S.focos||[]).filter(f=>(!ar||f.area===ar)&&(!q||norm(f.name+' '+f.mod).includes(q))&&(!UI.ftSt||mast[f.id].status===UI.ftSt));
-  let h='<div class="toolbar"><div class="sbox" style="max-width:300px">'+ic('search',15)+'<input id="ftq" type="search" placeholder="Buscar foco" value="'+esc(UI.ftq||'')+'"></div><span class="sp"></span>'+
+  const list=(S.focos||[]).filter(f=>(!ar||f.area===ar)&&(!q||norm(f.name+' '+f.mod).includes(q)));
+  let h=asSubBar()+'<div class="toolbar"><div class="sbox" style="max-width:300px">'+ic('search',15)+'<input id="ftq" type="search" placeholder="Buscar foco" value="'+esc(UI.ftq||'')+'"></div><span class="sp"></span>'+
     '<button class="btn sm ghost" data-a="as-foldall" data-v="0">Expandir tudo</button><button class="btn sm ghost" data-a="as-foldall" data-v="1">Recolher tudo</button><button class="btn sm ghost" data-a="mf-focodlg" title="Comparar e alinhar os focos com os do MedFisher">'+ic('repeat',14)+' Alinhar ao MedFisher</button><button class="btn sm ghost" data-a="ar-manage">'+ic('settings',14)+' Áreas</button><button class="btn primary" data-a="ft-new">'+ic('plus',15)+' Novo foco</button></div>'+
     '<div class="seg" style="margin-bottom:12px">'+[['','Todas']].concat((S.areas||[]).map(a=>[a.id,a.name])).map(v=>'<button class="'+(ar===v[0]?'on':'')+'" data-a="set" data-k="ftArea" data-v="'+esc(v[0])+'">'+esc(v[1])+'</button>').join('')+'</div>';
-  h+='<div class="frow" style="margin-bottom:12px"><span class="fl" style="min-width:auto">Domínio</span><button class="chip '+(!UI.ftSt?'on':'')+'" data-a="set" data-k="ftSt" data-v="">Todos</button>'+Object.keys(MAS_ST).map(k=>'<button class="chip '+(UI.ftSt===k?'on':'')+'" data-a="set" data-k="ftSt" data-v="'+k+'"><i class="lzd" style="background:'+MAS_ST[k][1]+'"></i>'+MAS_ST[k][0]+' ('+(stc[k]||0)+')</button>').join('')+'</div>';
   if(!list.length)return h+'<div class="empty">Nenhum foco.<br><button class="btn primary" data-a="ft-new">'+ic('plus',15)+' Novo foco</button></div>';
-  const fold=S.prefs.ftFold||{},forced=!!(q||UI.ftSt),isF=k=>!forced&&!!fold[k];
+  const fold=S.prefs.ftFold||{},forced=!!q,isF=k=>!forced&&!!fold[k];
   (S.areas||[]).forEach(a=>{
     const fs=list.filter(f=>f.area===a.id);if(!fs.length)return;
     const mods={};fs.forEach(f=>{(mods[f.mod]=mods[f.mod]||[]).push(f);});
@@ -19322,7 +19502,7 @@ function renderAssuntos(){
       const ms=MOD_ICO.find(x=>m!=='Princípios'&&x[0].test(m)),mK='m:'+a.id+'|'+m,mClosed=isF(mK);
       h+='<button class="ftmod ftfo" data-a="as-fold" data-k="'+esc(mK)+'" aria-expanded="'+!mClosed+'">'+ic(mClosed?'chevR':'chevD',13)+(ms?ic(ms[1],14):'')+'<span>'+esc(m)+'</span><span class="count">'+mods[m].length+'</span></button>'+(mClosed?'':'<div class="ftlist">')+(mClosed?'':mods[m].sort((x,y)=>x.name.localeCompare(y.name,'pt-BR')).map(f=>{
         const p=focoProg(f);
-        return '<button class="ftrow" data-a="ft-open" data-id="'+f.id+'"><span class="ftn">'+esc(f.name)+'</span>'+(p.any?'<span class="ftm">'+(p.ttot?ic('tasks',12)+p.tdone+'/'+p.ttot:'')+(p.etot?ic('calendar',12)+p.edone+'/'+p.etot:'')+(p.L.notes.length?ic('note',12)+p.L.notes.length:'')+(p.L.files.length?ic('file',12)+p.L.files.length:'')+'</span>'+masChip(f)+(p.mf.pct!=null?'<span class="ftm acc" title="Acerto no banco MedFisher">'+p.mf.pct+'% acerto</span>':'')+'<span class="ftbar"><i style="width:'+p.pct+'%"></i></span>':'<span class="ftm"></span><span></span>')+'</button>';
+        return '<button class="ftrow" data-a="ft-open" data-id="'+f.id+'"><span class="ftn">'+esc(f.name)+'</span>'+(p.any?'<span class="ftm">'+(p.ttot?ic('tasks',12)+p.tdone+'/'+p.ttot:'')+(p.etot?ic('calendar',12)+p.edone+'/'+p.etot:'')+(p.L.notes.length?ic('note',12)+p.L.notes.length:'')+(p.L.files.length?ic('file',12)+p.L.files.length:'')+'</span>'+(p.mf.pct!=null?'<span class="ftm acc" title="Acerto no banco MedFisher">'+p.mf.pct+'% acerto</span>':'')+'<span class="ftbar"><i style="width:'+p.pct+'%"></i></span>':'<span class="ftm"></span><span></span>')+'</button>';
       }).join(''))+(mClosed?'':'</div>');
     });
     h+='</section>';
@@ -19370,7 +19550,7 @@ function focoModalHTML(f,tab){
   else body=L.notes.map(n=>'<div class="ftit"><span data-a="n-goto" data-k="note" data-id="'+n.id+'">'+esc(n.title||'Sem título')+'</span><small>'+esc({questao:'Questão',caso:'Caso clínico',bula:'Bulário',fluxo:'Fluxograma'}[n.type]||'Nota')+'</small></div>').join('')+'<button class="btn sm ghost" data-a="ft-add" data-w="note" data-id="'+f.id+'">'+ic('plus',13)+' Nota deste foco</button>';
   if(!body.replace(/<button[^>]*>.*?<\/button>/g,'').trim())body='<div class="muted small" style="padding:8px 0">Nada vinculado ainda.</div>'+body;
   return '<div class="form" data-tint="'+st.color+'"><div class="fh"><div style="min-width:0">'+focoPill(f)+'<h2 style="margin-top:6px">'+esc(f.name)+'</h2></div><span class="sp"></span><button class="icon-btn" data-a="ft-edit" data-id="'+f.id+'" aria-label="Editar">'+ic('edit',18)+'</button><button class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
-    ''+masHTML(f)+'<div class="frow" style="margin:0 0 8px"><button class="btn sm" data-a="st-free-foco" data-id="'+f.id+'">'+ic('repeat',14)+' Revisão livre deste Foco (pré-prova)</button></div><div class="ftbar big"><i style="width:'+p.pct+'%;background:'+esc(st.color)+'"></i></div><div class="muted small" style="margin:4px 0 10px">'+p.pct+'% | '+p.tdone+'/'+p.ttot+' tarefas | '+p.edone+'/'+p.etot+' eventos</div>'+
+    '<div class="frow" style="margin:0 0 8px"><button class="btn sm" data-a="st-free-foco" data-id="'+f.id+'">'+ic('repeat',14)+' Revisão livre deste Foco (pré-prova)</button></div><div class="ftbar big"><i style="width:'+p.pct+'%;background:'+esc(st.color)+'"></i></div><div class="muted small" style="margin:4px 0 10px">'+p.pct+'% | '+p.tdone+'/'+p.ttot+' tarefas | '+p.edone+'/'+p.etot+' eventos</div>'+
     '<div class="seg">'+tabs.map(t=>'<button class="'+(tab===t[0]?'on':'')+'" data-a="ft-tab" data-id="'+f.id+'" data-v="'+t[0]+'">'+t[1]+' ('+t[2]+')</button>').join('')+'</div><div class="ftbody">'+body+'</div></div>';
 }
 function focoForm(id){
