@@ -3,7 +3,7 @@ main = "worker.js"
 compatibility_date = "2024-11-01"
 
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["* * * * *"]
 
 # Pingado (assistente Gemini). Segredos (nunca no código):
 #   npx wrangler secret put GEMINI_API_KEY     # chave do Google AI Studio
