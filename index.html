@@ -3084,6 +3084,15 @@ html[data-theme="dark"] .sheet.tinted{background:linear-gradient(180deg,color-mi
 .semadd{flex:0 0 150px;border:1.5px dashed var(--line3);border-radius:12px;background:none;color:var(--mut);padding:18px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:13px}
 .soaps{margin-top:14px}.soapx{border-left:3px solid var(--acc);margin-top:10px}.soapxh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.soapxs h5{margin:8px 0 2px;display:flex;align-items:center;gap:6px}.soapxs h5 small{color:var(--mut);font-weight:400}
 @media(max-width:760px){.dxrow{grid-template-columns:1fr auto}.dxrow input:nth-child(2){grid-column:1}.sindx{grid-template-columns:1fr}.semcol{flex-basis:84%}.sinx{display:none}}
+.dxitem{border-bottom:1px solid var(--line2);padding:6px 0}.dxitem.editing{background:var(--soft);border-radius:10px;padding:8px;border-bottom:0;margin-bottom:6px}
+.dxview{display:flex;align-items:flex-start;gap:8px}.dxt{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
+.dxrow2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:6px;margin-bottom:6px}.dxrow2 input,.dxitem.editing textarea,.dxitem.editing input{width:100%}
+.sinsv{display:flex;gap:6px;margin-top:6px}
+.etl{margin-top:4px;display:flex;flex-direction:column;gap:4px}.etr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}.etr .muted{min-width:96px}
+.dxitem.editing .f{margin:6px 0}
+.semt{flex:1;font-size:14px}.semf.editing{background:var(--soft);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px}
+.semf>.dxt{grid-column:1}
+@media(max-width:760px){.dxrow2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -19297,7 +19306,8 @@ function normSin(x){
   const o=Object.assign({id:uid(),name:'',area:'',parentId:'',anat:[],func:[],etio:[],notes:'',focoIds:[],noteIds:[],exams:[],sem:[]},x||{});
   o.name=String(o.name||'');o.area=String(o.area||'');o.parentId=String(o.parentId||'');o.notes=typeof o.notes==='string'?o.notes:'';
   const objs=a=>(Array.isArray(a)?a:[]).filter(d=>d&&typeof d==='object');
-  ['anat','func','etio'].forEach(k=>{o[k]=objs(o[k]).map(d=>({id:d.id||uid(),name:String(d.name||''),expl:String(d.expl||'')}));});
+  const ids=a=>(Array.isArray(a)?a:[]).filter(Boolean).map(String);
+  ['anat','func','etio'].forEach(k=>{o[k]=objs(o[k]).map(d=>{const r={id:d.id||uid(),name:String(d.name||''),expl:String(d.expl||'')};if(k==='etio'){r.sp=ids(d.sp);r.an=ids(d.an);r.fu=ids(d.fu);r.hist=String(d.hist||'');}return r;});});
   o.exams=objs(o.exams).map(e=>({id:e.id||uid(),name:String(e.name||''),when:String(e.when||'')}));
   o.sem=objs(o.sem).map(c=>({id:c.id||uid(),name:String(c.name||''),findings:objs(c.findings).map(f=>({id:f.id||uid(),t:String(f.t||''),m:String(f.m||'')}))}));
   o.focoIds=(Array.isArray(o.focoIds)?o.focoIds:[]).filter(Boolean);o.noteIds=(Array.isArray(o.noteIds)?o.noteIds:[]).filter(Boolean);
@@ -19309,12 +19319,12 @@ const sinIsCont=s=>!s.parentId||!sinById(s.parentId);
 const sinConts=()=>(S.sins||[]).filter(sinIsCont);
 const sinArea=s=>areaById(s.area)||areaById((sinById(s.parentId)||{}).area)||null;
 const areaPillHTML=a=>a?'<span class="fpill" style="--fc:'+esc(a.color)+'" title="'+esc(a.name)+'">'+icoHTML(a.icon,13)+'<span>'+esc(a.name)+'</span></span>':'';
-const sinPill=(s,cls)=>{const a=sinArea(s),c=a?a.color:'#5B6B85';return '<button type="button" class="fpill sinpill '+(cls||'')+'" style="--fc:'+esc(c)+'" data-a="sin-open" data-id="'+s.id+'" title="Abrir a síndrome">'+(a?icoHTML(a.icon,13):ic('layers',13))+'<span>'+esc(s.name||'Sem nome')+'</span></button>';};
-function sinNoteData(n){const d=Object.assign({sc:'',sp:[],da:'',daE:'',df:'',dfE:'',de:'',deE:''},(n&&n.sin)||{});d.sp=Array.isArray(d.sp)?d.sp.filter(Boolean):[];['sc','da','daE','df','dfE','de','deE'].forEach(k=>{d[k]=String(d[k]||'');});return d;}
+const sinPill=(s,cls)=>{const a=sinArea(s),c=a?a.color:'#5B6B85';return '<button type="button" class="fpill sinpill '+(cls||'')+'" style="--fc:'+esc(c)+'" data-a="sin-open" data-id="'+s.id+'" title="Abrir a síndrome">'+ic('steth',13)+'<span>'+esc(s.name||'Sem nome')+'</span></button>';};
+function sinNoteData(n){const d=Object.assign({sc:'',sp:[],da:'',daE:'',df:'',dfE:'',de:'',deE:'',pi:'',ex:'',di:''},(n&&n.sin)||{});d.sp=Array.isArray(d.sp)?d.sp.filter(Boolean):[];['sc','da','daE','df','dfE','de','deE','pi','ex','di'].forEach(k=>{d[k]=String(d[k]||'');});return d;}
 const sinNotesOf=s=>{const ids=new Set([s.id]);if(sinIsCont(s))sinKids(s.id).forEach(k=>ids.add(k.id));return S.notes.filter(n=>{const d=sinNoteData(n);return ids.has(d.sc)||d.sp.some(i=>ids.has(i));});};
 const sinDxCount=(s,k)=>s[k].filter(d=>d.name.trim()).length;
 
-function asSubBar(){return '<div class="seg" style="margin-bottom:12px" aria-label="Assuntos">'+[['focos','Focos','tag'],['sind','Síndromes','layers']].map(x=>'<button class="'+((UI.asSub||'focos')===x[0]?'on':'')+'" data-a="as-sub" data-v="'+x[0]+'">'+ic(x[2],15)+' '+x[1]+'</button>').join('')+'</div>';}
+function asSubBar(){return '<div class="seg" style="margin-bottom:12px" aria-label="Assuntos">'+[['focos','Focos','tag'],['sind','Síndromes','steth']].map(x=>'<button class="'+((UI.asSub||'focos')===x[0]?'on':'')+'" data-a="as-sub" data-v="'+x[0]+'">'+ic(x[2],15)+' '+x[1]+'</button>').join('')+'</div>';}
 function renderSindromes(){
   const q=norm(UI.sinq||''),ar=UI.ftArea||'',all=S.sins||[];
   const match=c=>{if(!q)return true;const grp=[c].concat(sinKids(c.id));return grp.some(s=>norm(s.name).includes(q)||SIN_DX.some(d=>s[d[0]].some(x=>norm(x.name).includes(q))));};
@@ -19330,7 +19340,7 @@ function renderSindromes(){
       const ks=sinKids(c.id).sort((x,y)=>x.name.localeCompare(y.name,'pt-BR')),isO=!!q||!!open[c.id];
       h+='<div class="sinrow cont"><button class="ftfo sinfo" data-a="sin-fold" data-id="'+c.id+'" aria-expanded="'+isO+'" aria-label="'+(isO?'Recolher':'Expandir')+'">'+ic(isO?'chevD':'chevR',15)+'</button><button class="sinname" data-a="sin-open" data-id="'+c.id+'">'+esc(c.name||'Sem nome')+'</button><span class="count">'+ks.length+(ks.length===1?' precisa':' precisas')+'</span><span class="sinx">'+sinChips(c)+'</span>'+
         '<span class="sinact"><button class="icon-btn sm" data-a="sin-new" data-p="'+c.id+'" title="Nova síndrome precisa" aria-label="Nova síndrome precisa">'+ic('plus',14)+'</button><button class="icon-btn sm" data-a="sin-edit" data-id="'+c.id+'" title="Editar" aria-label="Editar">'+ic('edit',14)+'</button><button class="icon-btn sm" data-a="sin-del" data-id="'+c.id+'" title="Excluir" aria-label="Excluir">'+ic('trash',14)+'</button></span></div>';
-      if(isO)h+='<div class="sinkids">'+(ks.length?ks.map(k=>'<div class="sinrow"><span class="sinic">'+ic('tag',13)+'</span><button class="sinname" data-a="sin-open" data-id="'+k.id+'">'+esc(k.name||'Sem nome')+'</button><span class="sinx">'+sinChips(k)+'</span><span class="sinact"><button class="icon-btn sm" data-a="sin-edit" data-id="'+k.id+'" title="Editar" aria-label="Editar">'+ic('edit',14)+'</button><button class="icon-btn sm" data-a="sin-del" data-id="'+k.id+'" title="Excluir" aria-label="Excluir">'+ic('trash',14)+'</button></span></div>').join(''):'<div class="muted small" style="padding:4px 0 6px 28px">Nenhuma síndrome precisa. Use o + para criar.</div>')+'</div>';
+      if(isO)h+='<div class="sinkids">'+(ks.length?ks.map(k=>'<div class="sinrow"><span class="sinic">'+ic('steth',13)+'</span><button class="sinname" data-a="sin-open" data-id="'+k.id+'">'+esc(k.name||'Sem nome')+'</button><span class="sinx">'+sinChips(k)+'</span><span class="sinact"><button class="icon-btn sm" data-a="sin-edit" data-id="'+k.id+'" title="Editar" aria-label="Editar">'+ic('edit',14)+'</button><button class="icon-btn sm" data-a="sin-del" data-id="'+k.id+'" title="Excluir" aria-label="Excluir">'+ic('trash',14)+'</button></span></div>').join(''):'<div class="muted small" style="padding:4px 0 6px 28px">Nenhuma síndrome precisa. Use o + para criar.</div>')+'</div>';
     });
     h+='</section>';
   });
@@ -19356,35 +19366,66 @@ function sinForm(id,parent){
     save();closeModal();UI.asSub='sind';renderMain();
   });
 }
+const sinEd=id=>!!(UI.sinEd&&UI.sinEd[id]);
+function sinSetEd(id,on){UI.sinEd=UI.sinEd||{};if(on)UI.sinEd[id]=1;else delete UI.sinEd[id];}
+const sinAt=(t,id,k,col)=>' data-t="'+t+'" data-id="'+id+'"'+(k?' data-k="'+k+'"':'')+(col?' data-col="'+col+'"':'');
+const sinBtns=(t,id,k,col)=>'<span class="sinact"><button type="button" class="icon-btn sm" data-a="row-edit"'+sinAt(t,id,k,col)+' title="Editar" aria-label="Editar">'+ic('edit',14)+'</button><button type="button" class="icon-btn sm" data-a="row-del"'+sinAt(t,id,k,col)+' title="Remover" aria-label="Remover">'+ic('trash',14)+'</button></span>';
+const sinSaveBtns=(t,id,k,col)=>'<div class="sinsv"><button type="button" class="btn sm primary" data-a="row-save"'+sinAt(t,id,k,col)+'>'+ic('check',14)+' Salvar</button><button type="button" class="btn sm ghost" data-a="row-cancel"'+sinAt(t,id,k,col)+'>Cancelar</button></div>';
+// diagnósticos de uma síndrome e os das suas precisas (para escolher na etiologia)
+const sinDxPool=(s,k)=>{const L=[];s[k].filter(x=>x.name.trim()).forEach(x=>L.push({x:x,from:''}));if(sinIsCont(s))sinKids(s.id).forEach(c=>c[k].filter(x=>x.name.trim()).forEach(x=>L.push({x:x,from:c.name})));return L;};
+const sinDxName=(s,k,id)=>{const o=sinDxPool(s,k).find(z=>z.x.id===id);return o?o.x.name:'';};
+const sinEtioOf=(s,k,id)=>{const f=k==='anat'?'an':'fu',L=s.etio.filter(e=>e[f].indexOf(id)>=0).slice();if(sinIsCont(s))sinKids(s.id).forEach(c=>c.etio.forEach(e=>{if(e[f].indexOf(id)>=0)L.push(e);}));return L;};
+function etioLinks(s,x){
+  const sp=x.sp.map(sinById).filter(Boolean),an=x.an.map(i=>sinDxName(s,'anat',i)).filter(Boolean),fu=x.fu.map(i=>sinDxName(s,'func',i)).filter(Boolean);
+  if(!sp.length&&!an.length&&!fu.length&&!x.hist)return '<div class="muted small etl">Ainda sem síndrome precisa, anatômico ou funcional ligados. Toque em editar.</div>';
+  return '<div class="etl">'+(sp.length?'<div class="etr"><span class="muted small">Síndrome precisa</span>'+sp.map(c=>sinPill(c,'sm')).join('')+'</div>':'')+
+    (an.length?'<div class="etr"><span class="muted small">Anatômico</span>'+an.map(n=>'<span class="tag outline">'+ic('steth',12)+' '+esc(n)+'</span>').join('')+'</div>':'')+
+    (fu.length?'<div class="etr"><span class="muted small">Funcional</span>'+fu.map(n=>'<span class="tag outline">'+ic('pulse',12)+' '+esc(n)+'</span>').join('')+'</div>':'')+
+    (x.hist?'<div class="etr"><span class="muted small">História e pistas</span><span>'+esc(x.hist)+'</span></div>':'')+'</div>';
+}
+function etioPick(s,x){
+  const grp=(lbl,g,pool,sel,name)=>'<div class="f"><span>'+lbl+'</span>'+(pool.length?'<div class="frow">'+pool.map(o=>'<label class="chip cb"><input type="checkbox" data-rg="'+g+'" value="'+o.id+'" '+(sel.indexOf(o.id)>=0?'checked':'')+'><span>'+esc(o.name)+(o.from?' <small>('+esc(o.from)+')</small>':'')+'</span></label>').join('')+'</div>':'<div class="muted small">'+name+'</div>')+'</div>';
+  return (sinIsCont(s)?grp('Síndrome precisa (específica)','sp',sinKids(s.id).map(c=>({id:c.id,name:c.name})),x.sp,'Crie antes as síndromes precisas desta continente.'):'')+
+    grp('Diagnóstico anatômico','an',sinDxPool(s,'anat').map(o=>({id:o.x.id,name:o.x.name,from:o.from})),x.an,'Cadastre antes os diagnósticos anatômicos na aba Anatômicos.')+
+    grp('Diagnóstico funcional','fu',sinDxPool(s,'func').map(o=>({id:o.x.id,name:o.x.name,from:o.from})),x.fu,'Cadastre antes os diagnósticos funcionais na aba Funcionais.')+
+    '<label class="f">História e pistas que esta etiologia prevê<textarea data-rf="hist" rows="2" placeholder="Ex.: idade, fatores de risco, evolução, achados do exame">'+esc(x.hist)+'</textarea></label>';
+}
+function sinDxRow(s,k,x){
+  if(sinEd(x.id))return '<div class="dxitem editing" data-row="'+x.id+'"><div class="dxrow2"><input data-rf="name" value="'+esc(x.name)+'" placeholder="Diagnóstico" autocomplete="off" aria-label="Diagnóstico"><input data-rf="expl" value="'+esc(x.expl)+'" placeholder="Explicação (opcional)" autocomplete="off" aria-label="Explicação"></div>'+(k==='etio'?etioPick(s,x):'')+sinSaveBtns('dx',x.id,k)+'</div>';
+  let rev='';
+  if(k!=='etio'){const L=sinEtioOf(s,k,x.id);if(L.length)rev='<div class="etr"><span class="muted small">Etiologias que apontam para este</span>'+L.map(e=>'<span class="tag outline">'+ic('flask',12)+' '+esc(e.name||'Sem nome')+'</span>').join('')+'</div>';}
+  return '<div class="dxitem"><div class="dxview"><div class="dxt"><b>'+esc(x.name||'Sem nome')+'</b>'+(x.expl?'<span class="muted"> — '+esc(x.expl)+'</span>':'')+'</div>'+sinBtns('dx',x.id,k)+'</div>'+(k==='etio'?etioLinks(s,x):rev)+'</div>';
+}
 function sinBodyHTML(s,tab){
-  const E=(k)=>esc(k);
   const dx=SIN_DX.find(d=>d[0]===tab);
   if(dx){
     const k=dx[0],kids=sinIsCont(s)?sinKids(s.id):[],fromKids=[];kids.forEach(c=>c[k].filter(x=>x.name.trim()).forEach(x=>fromKids.push({c:c,x:x})));
     const fromNotes=[];sinNotesOf(s).forEach(n=>{const d=sinNoteData(n);if(d[dx[4]].trim())fromNotes.push({n:n,name:d[dx[4]],expl:d[dx[4]+'E']});});
-    return '<div class="muted small" style="margin:0 0 8px">Diagnósticos '+dx[1].toLowerCase()+' ligados a esta síndrome. A explicação é opcional.</div>'+
-      '<div id="sinList">'+(s[k].length?s[k].map(x=>sinDxRow(k,x)).join(''):'<div class="muted small" style="padding:4px 0">Nenhum ainda.</div>')+'</div>'+
-      '<button type="button" class="btn sm" data-a="dx-add" data-k="'+k+'">'+ic('plus',14)+' Adicionar '+dx[2].toLowerCase()+'</button>'+
+    return '<div class="muted small" style="margin:0 0 8px">Diagnósticos '+dx[1].toLowerCase()+' ligados a esta síndrome. A explicação é opcional.'+(k==='etio'?' Em cada etiologia, ligue a síndrome precisa, o anatômico e o funcional que ela prevê: é o caminho inverso do raciocínio.':'')+'</div>'+
+      '<div id="sinList">'+(s[k].length?s[k].map(x=>sinDxRow(s,k,x)).join(''):'<div class="muted small" style="padding:4px 0">Nenhum ainda.</div>')+'</div>'+
+      '<button type="button" class="btn sm" data-a="row-add" data-t="dx" data-k="'+k+'">'+ic('plus',14)+' Adicionar '+dx[2].toLowerCase()+'</button>'+
       (fromKids.length?'<h5 class="sinh">Das síndromes precisas</h5>'+fromKids.map(o=>'<div class="sinro"><b>'+esc(o.x.name)+'</b>'+(o.x.expl?'<span> — '+esc(o.x.expl)+'</span>':'')+'<small>'+sinPill(o.c)+'</small></div>').join(''):'')+
       (fromNotes.length?'<h5 class="sinh">Em notas e casos clínicos</h5>'+fromNotes.map(o=>'<div class="sinro"><b>'+esc(o.name)+'</b>'+(o.expl?'<span> — '+esc(o.expl)+'</span>':'')+'<small><a href="#" data-a="n-goto" data-k="note" data-id="'+o.n.id+'">'+esc(o.n.title||'Sem título')+'</a></small></div>').join(''):'');
   }
   if(tab==='notes'){
     const rel=sinNotesOf(s);
-    return '<div class="sinnote"><div class="dann-tb"><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="bold" title="Negrito" aria-label="Negrito">'+ic('bold',14)+'</button><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="italic" title="Itálico" aria-label="Itálico">'+ic('italic',14)+'</button><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="insertUnorderedList" title="Lista" aria-label="Lista">'+ic('list',14)+'</button><span class="muted small">Cole imagens no texto</span></div>'+
+    return '<div class="sinnote"><div class="dann-tb"><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="bold" title="Negrito" aria-label="Negrito">'+ic('bold',14)+'</button><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="italic" title="Itálico" aria-label="Itálico">'+ic('italic',14)+'</button><button type="button" class="icon-btn sm" data-a="dann-fmt" data-f="insertUnorderedList" title="Lista" aria-label="Lista">'+ic('list',14)+'</button><span class="muted small">Cole imagens no texto. Salva sozinho.</span></div>'+
       '<div id="sinNotes" class="dannEd ned" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Anotações sobre a síndrome…" style="min-height:120px;max-height:none">'+cleanHTML(s.notes||'')+'</div></div>'+
       '<div class="f" style="margin-top:12px"><span>Focos ligados</span>'+pickerHTML('sinfoco',focoItems(),s.focoIds,'Ligar focos')+'<div class="frow" id="sinFocoPills" style="margin-top:6px">'+sinFocoPills(s)+'</div></div>'+
       '<div class="f"><span>Notas ligadas</span>'+pickerHTML('sinnote',noteItems(),s.noteIds,'Ligar notas')+'<div id="sinNotePills" style="margin-top:6px">'+sinNoteLinks(s)+'</div></div>'+
       (rel.length?'<h5 class="sinh">Notas e casos que usam esta síndrome</h5>'+rel.map(n=>'<div class="ftit"><span data-a="n-goto" data-k="note" data-id="'+n.id+'">'+esc(n.title||'Sem título')+'</span><small>'+(n.type==='caso'?'Caso clínico':'Nota')+'</small></div>').join(''):'');
   }
-  if(tab==='exams')return '<div class="muted small" style="margin:0 0 8px">Exames que costumo solicitar nesta síndrome e quando.</div><div id="sinList">'+(s.exams.length?s.exams.map(e=>'<div class="dxrow"><input data-sin="ex" data-f="name" data-id="'+e.id+'" value="'+esc(e.name)+'" placeholder="Exame (ex.: Troponina)" autocomplete="off" aria-label="Exame"><input data-sin="ex" data-f="when" data-id="'+e.id+'" value="'+esc(e.when)+'" placeholder="Quando (ex.: na admissão e após 3 h)" autocomplete="off" aria-label="Quando"><button type="button" class="icon-btn sm" data-a="ex-del" data-id="'+e.id+'" aria-label="Remover">'+ic('trash',14)+'</button></div>').join(''):'<div class="muted small" style="padding:4px 0">Nenhum exame ainda.</div>')+'</div><button type="button" class="btn sm" data-a="ex-add">'+ic('plus',14)+' Adicionar exame</button>';
-  // semiologia: uma coluna por exame físico ou história; cada achado e o que ele sugere
+  if(tab==='exams')return '<div class="muted small" style="margin:0 0 8px">Exames que costumo solicitar nesta síndrome e quando.</div><div id="sinList">'+(s.exams.length?s.exams.map(e=>sinEd(e.id)?
+      '<div class="dxitem editing" data-row="'+e.id+'"><div class="dxrow2"><input data-rf="name" value="'+esc(e.name)+'" placeholder="Exame (ex.: Troponina)" autocomplete="off" aria-label="Exame"><input data-rf="when" value="'+esc(e.when)+'" placeholder="Quando (ex.: na admissão e após 3 h)" autocomplete="off" aria-label="Quando"></div>'+sinSaveBtns('ex',e.id)+'</div>':
+      '<div class="dxitem"><div class="dxview"><div class="dxt"><b>'+esc(e.name||'Sem nome')+'</b>'+(e.when?'<span class="muted"> — '+esc(e.when)+'</span>':'')+'</div>'+sinBtns('ex',e.id)+'</div></div>').join(''):'<div class="muted small" style="padding:4px 0">Nenhum exame ainda.</div>')+'</div><button type="button" class="btn sm" data-a="row-add" data-t="ex">'+ic('plus',14)+' Adicionar exame</button>';
+  // semiologia: uma coluna para cada exame físico ou história; cada achado e o que ele sugere
   return '<div class="muted small" style="margin:0 0 8px">Uma coluna para cada exame físico ou parte da história. Em cada uma, os achados possíveis e o que cada um sugere sobre o paciente.</div><div class="semcols">'+
-    s.sem.map(c=>'<div class="semcol"><div class="semh"><input data-sin="col" data-id="'+c.id+'" value="'+esc(c.name)+'" placeholder="Exame ou história" autocomplete="off" aria-label="Nome do exame"><button type="button" class="icon-btn sm" data-a="col-del" data-id="'+c.id+'" aria-label="Remover coluna">'+ic('trash',14)+'</button></div>'+
-      c.findings.map(f=>'<div class="semf"><input data-sin="fd" data-col="'+c.id+'" data-f="t" data-id="'+f.id+'" value="'+esc(f.t)+'" placeholder="Achado" autocomplete="off" aria-label="Achado"><textarea data-sin="fd" data-col="'+c.id+'" data-f="m" data-id="'+f.id+'" rows="2" placeholder="O que significa / em que pensar" aria-label="Significado">'+esc(f.m)+'</textarea><button type="button" class="icon-btn sm" data-a="fd-del" data-col="'+c.id+'" data-id="'+f.id+'" aria-label="Remover achado">'+ic('x',13)+'</button></div>').join('')+
-      '<button type="button" class="btn sm ghost" data-a="fd-add" data-col="'+c.id+'">'+ic('plus',13)+' Achado</button></div>').join('')+
-    '<button type="button" class="semadd" data-a="col-add">'+ic('plus',16)+'<span>Exame físico ou história</span></button></div>';
+    s.sem.map(c=>'<div class="semcol"><div class="semh">'+(sinEd(c.id)?'<div class="dxitem editing" data-row="'+c.id+'" style="flex:1"><input data-rf="name" value="'+esc(c.name)+'" placeholder="Exame ou história" autocomplete="off" aria-label="Nome do exame">'+sinSaveBtns('col',c.id)+'</div>':'<b class="semt">'+esc(c.name||'Sem nome')+'</b>'+sinBtns('col',c.id))+'</div>'+
+      c.findings.map(f=>sinEd(f.id)?'<div class="semf editing" data-row="'+f.id+'"><input data-rf="t" value="'+esc(f.t)+'" placeholder="Achado" autocomplete="off" aria-label="Achado"><textarea data-rf="m" rows="2" placeholder="O que significa / em que pensar" aria-label="Significado">'+esc(f.m)+'</textarea>'+sinSaveBtns('fd',f.id,'',c.id)+'</div>':
+        '<div class="semf"><div class="dxt"><b>'+esc(f.t||'Sem nome')+'</b>'+(f.m?'<div class="muted">'+esc(f.m)+'</div>':'')+'</div>'+sinBtns('fd',f.id,'',c.id)+'</div>').join('')+
+      '<button type="button" class="btn sm ghost" data-a="row-add" data-t="fd" data-col="'+c.id+'">'+ic('plus',13)+' Achado</button></div>').join('')+
+    '<button type="button" class="semadd" data-a="row-add" data-t="col">'+ic('plus',16)+'<span>Exame físico ou história</span></button></div>';
 }
-const sinDxRow=(k,x)=>'<div class="dxrow"><input data-sin="dx" data-k="'+k+'" data-f="name" data-id="'+x.id+'" value="'+esc(x.name)+'" placeholder="Diagnóstico" autocomplete="off" aria-label="Diagnóstico"><input data-sin="dx" data-k="'+k+'" data-f="expl" data-id="'+x.id+'" value="'+esc(x.expl)+'" placeholder="Explicação (opcional)" autocomplete="off" aria-label="Explicação"><button type="button" class="icon-btn sm" data-a="dx-del" data-k="'+k+'" data-id="'+x.id+'" aria-label="Remover">'+ic('trash',14)+'</button></div>';
 const sinFocoPills=s=>s.focoIds.map(focoById).filter(Boolean).map(f=>'<span data-a="ft-open" data-id="'+f.id+'" style="cursor:pointer">'+focoPill(f,true)+'</span>').join('');
 const sinNoteLinks=s=>s.noteIds.map(noteById).filter(Boolean).map(n=>'<div class="ftit"><span data-a="n-goto" data-k="note" data-id="'+n.id+'">'+esc(n.title||'Sem título')+'</span></div>').join('');
 function sinModalHTML(s,tab){
@@ -19395,20 +19436,11 @@ function sinModalHTML(s,tab){
     '<div class="seg sinseg">'+tabs.map(t=>'<button class="'+(tab===t[0]?'on':'')+'" data-a="sin-tab" data-id="'+s.id+'" data-v="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div class="sinbody" id="sinbody">'+sinBodyHTML(s,tab)+'</div></div>';
 }
 function sinRe(tab){const s=sinById(UI.sinOpen);if(!s)return;UI.sinTab=tab||UI.sinTab||'anat';$('#sheet').innerHTML=sinModalHTML(s,UI.sinTab);}
-function sinOpenModal(id,tab){const s=sinById(id);if(!s)return;UI.sinOpen=id;UI.sinTab=tab||UI.sinTab||'anat';openModal(sinModalHTML(s,UI.sinTab),true);}
+function sinOpenModal(id,tab){const s=sinById(id);if(!s)return;UI.sinOpen=id;UI.sinEd={};UI.sinTab=tab||UI.sinTab||'anat';openModal(sinModalHTML(s,UI.sinTab),true);}
 let sinT=null;const sinSave=()=>{clearTimeout(sinT);sinT=setTimeout(save,400);};
-function sinField(t){
-  const s=sinById(UI.sinOpen);if(!s)return;const d=t.dataset,v=t.value;
-  if(d.sin==='dx'){const x=s[d.k].find(z=>z.id===d.id);if(x)x[d.f]=v;}
-  else if(d.sin==='ex'){const x=s.exams.find(z=>z.id===d.id);if(x)x[d.f]=v;}
-  else if(d.sin==='col'){const c=s.sem.find(z=>z.id===d.id);if(c)c.name=v;}
-  else if(d.sin==='fd'){const c=s.sem.find(z=>z.id===d.col),f=c&&c.findings.find(z=>z.id===d.id);if(f)f[d.f]=v;}
-  sinSave();
-}
 document.addEventListener('input',e=>{
   const t=e.target;if(!t||!t.dataset)return;
-  if(t.dataset.sin)sinField(t);
-  else if(t.id==='sinNotes'){const s=sinById(UI.sinOpen);if(s){s.notes=cleanHTML(t.innerHTML);sinSave();}}
+  if(t.id==='sinNotes'){const s=sinById(UI.sinOpen);if(s){s.notes=cleanHTML(t.innerHTML);sinSave();}}
   else if(t.id==='sinq'){UI.sinq=t.value;clearTimeout(sinQT);sinQT=setTimeout(()=>{renderMain();const i=$('#sinq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250);}
   else if(t.dataset.nsin!=null)nsinSet(t);
 });
@@ -19422,6 +19454,15 @@ document.addEventListener('change',e=>{
   }else if(t.dataset&&t.dataset.nsin!=null)nsinSet(t);
   else if(t.dataset&&t.dataset.sdate){const v=UI.nview,n=v&&noteById(v.id),x=n&&(n.soaps||[]).find(z=>z.id===t.dataset.sdate);if(x){x.date=t.value;n.updated=Date.now();save();}}
 });
+function sinRowObj(el){
+  const s=sinById(UI.sinOpen);if(!s)return null;const t=el.dataset.t,id=el.dataset.id;let arr,obj;
+  if(t==='dx')arr=s[el.dataset.k];else if(t==='ex')arr=s.exams;else if(t==='col')arr=s.sem;
+  else if(t==='fd'){const c=s.sem.find(x=>x.id===el.dataset.col);arr=c&&c.findings;}
+  if(!arr)return null;const i=arr.findIndex(x=>x.id===id);if(i<0)return null;obj=arr[i];
+  return {obj:obj,rm:()=>{const j=arr.indexOf(obj);if(j>=0){arr.splice(j,1);return ()=>{arr.splice(Math.min(j,arr.length),0,obj);};}return ()=>{};}};
+}
+const sinRowMain=(t,o)=>t==='ex'||t==='dx'||t==='col'?o.name:o.t;
+const sinRowOther=(t,o)=>t==='dx'?(o.expl||(o.hist||'')||((o.sp||[]).length+(o.an||[]).length+(o.fu||[]).length)):t==='ex'?o.when:t==='fd'?o.m:(o.findings||[]).some(f=>f.t||f.m);
 Object.assign(ACT,{
   'as-sub'(el){UI.asSub=el.dataset.v;renderMain();window.scrollTo(0,0);},
   'sin-fold'(el){const o=S.prefs.sinOpen=S.prefs.sinOpen||{},k=el.dataset.id;if(o[k])delete o[k];else o[k]=1;save();renderMain();},
@@ -19434,34 +19475,43 @@ Object.assign(ACT,{
       toastUndo('Síndrome excluída.',()=>{S.sins=old;pa.forEach(p=>{p[0].parentId=p[1];});save();renderMain();});},'Excluir');},
   'sin-open'(el){sinOpenModal(el.dataset.id);},
   'sin-tab'(el){sinOpenModalTab(el.dataset.v);},
-  'dx-add'(el){const s=sinById(UI.sinOpen);if(!s)return;s[el.dataset.k].push({id:uid(),name:'',expl:''});save();sinRe(UI.sinTab);const r=$$('#sinList .dxrow input[data-f=name]');if(r.length)r[r.length-1].focus();},
-  'dx-del'(el){const s=sinById(UI.sinOpen);if(!s)return;const k=el.dataset.k,i=s[k].findIndex(x=>x.id===el.dataset.id);if(i<0)return;const x=s[k][i];s[k].splice(i,1);save();sinRe(UI.sinTab);toastUndo('Removido.',()=>{s[k].splice(Math.min(i,s[k].length),0,x);save();sinRe(UI.sinTab);});},
-  'ex-add'(){const s=sinById(UI.sinOpen);if(!s)return;s.exams.push({id:uid(),name:'',when:''});save();sinRe('exams');const r=$$('#sinList .dxrow input[data-f=name]');if(r.length)r[r.length-1].focus();},
-  'ex-del'(el){const s=sinById(UI.sinOpen);if(!s)return;const i=s.exams.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const x=s.exams[i];s.exams.splice(i,1);save();sinRe('exams');toastUndo('Removido.',()=>{s.exams.splice(Math.min(i,s.exams.length),0,x);save();sinRe('exams');});},
-  'col-add'(){const s=sinById(UI.sinOpen);if(!s)return;s.sem.push({id:uid(),name:'',findings:[{id:uid(),t:'',m:''}]});save();sinRe('sem');const r=$$('.semcol .semh input');if(r.length)r[r.length-1].focus();},
-  'col-del'(el){const s=sinById(UI.sinOpen);if(!s)return;const i=s.sem.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const x=s.sem[i];s.sem.splice(i,1);save();sinRe('sem');toastUndo('Coluna removida.',()=>{s.sem.splice(Math.min(i,s.sem.length),0,x);save();sinRe('sem');});},
-  'fd-add'(el){const s=sinById(UI.sinOpen),c=s&&s.sem.find(x=>x.id===el.dataset.col);if(!c)return;c.findings.push({id:uid(),t:'',m:''});save();sinRe('sem');const cs=$$('.semcol');const ci=s.sem.indexOf(c),r=cs[ci]&&$$('.semf input',cs[ci]);if(r&&r.length)r[r.length-1].focus();},
-  'fd-del'(el){const s=sinById(UI.sinOpen),c=s&&s.sem.find(x=>x.id===el.dataset.col);if(!c)return;const i=c.findings.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const x=c.findings[i];c.findings.splice(i,1);save();sinRe('sem');toastUndo('Achado removido.',()=>{c.findings.splice(Math.min(i,c.findings.length),0,x);save();sinRe('sem');});}
+  'row-add'(el){const s=sinById(UI.sinOpen);if(!s)return;const t=el.dataset.t,k=el.dataset.k;let n;
+    if(t==='dx'){n={id:uid(),name:'',expl:''};if(k==='etio'){n.sp=[];n.an=[];n.fu=[];n.hist='';}s[k].push(n);}
+    else if(t==='ex'){n={id:uid(),name:'',when:''};s.exams.push(n);}
+    else if(t==='col'){const f={id:uid(),t:'',m:''};n={id:uid(),name:'',findings:[f]};s.sem.push(n);sinSetEd(f.id,true);}
+    else if(t==='fd'){const c=s.sem.find(x=>x.id===el.dataset.col);if(!c)return;n={id:uid(),t:'',m:''};c.findings.push(n);}
+    if(!n)return;sinSetEd(n.id,true);sinRe(UI.sinTab);const r=$('[data-row="'+n.id+'"] [data-rf]');if(r)r.focus();},
+  'row-edit'(el){sinSetEd(el.dataset.id,true);sinRe(UI.sinTab);const r=$('[data-row="'+el.dataset.id+'"] [data-rf]');if(r)r.focus();},
+  'row-cancel'(el){const o=sinRowObj(el);sinSetEd(el.dataset.id,false);if(o&&o.obj&&!sinRowMain(el.dataset.t,o.obj).trim()&&!sinRowOther(el.dataset.t,o.obj))o.rm();sinRe(UI.sinTab);},
+  'row-save'(el){const o=sinRowObj(el);if(!o)return;const box=$('[data-row="'+el.dataset.id+'"]');if(!box)return;
+    $$('[data-rf]',box).forEach(i=>{o.obj[i.dataset.rf]=i.value.trim();});
+    ['sp','an','fu'].forEach(g=>{const cs=$$('[data-rg="'+g+'"]',box);if(cs.length||el.dataset.k==='etio')o.obj[g]=cs.filter(c=>c.checked).map(c=>c.value);});
+    sinSetEd(el.dataset.id,false);
+    if(!sinRowMain(el.dataset.t,o.obj).trim())o.rm();
+    save();sinRe(UI.sinTab);},
+  'row-del'(el){const o=sinRowObj(el);if(!o)return;const undo=o.rm();sinSetEd(el.dataset.id,false);save();sinRe(UI.sinTab);toastUndo('Removido.',()=>{undo();save();sinRe(UI.sinTab);});}
 });
 function sinOpenModalTab(tab){sinRe(tab);}
 
 /* ----- painel "Abordagem sindrômica" nas notas de Patologia e nos casos clínicos ----- */
 function sinPrecisaItems(){return (S.sins||[]).filter(s=>!sinIsCont(s)).map(s=>({id:s.id,label:s.name||'Sem nome',g:(sinById(s.parentId)||{}).name||'Sem continente'})).sort((a,b)=>a.g.localeCompare(b.g,'pt-BR')||a.label.localeCompare(b.label,'pt-BR'));}
 function sinNotePanel(n,edit){
-  const d=sinNoteData(n),has=!!(d.sc||d.sp.length||d.da||d.df||d.de||d.daE||d.dfE||d.deE),isPat=n.nk==='nk_pat'||n.type==='caso';
+  const d=sinNoteData(n),has=!!(d.sc||d.sp.length||d.da||d.df||d.de||d.daE||d.dfE||d.deE||d.pi||d.ex||d.di),isPat=n.nk==='nk_pat'||n.type==='caso';
   if(!has&&!(edit&&isPat))return '';
   if(!edit){
     const sc=sinById(d.sc),sp=d.sp.map(sinById).filter(Boolean);
-    return '<section class="qsec sinpanel" data-sec="sin"><h5>'+ic('layers',15)+' Abordagem sindrômica</h5>'+
+    return '<section class="qsec sinpanel" data-sec="sin"><h5>'+ic('steth',15)+' Abordagem sindrômica</h5>'+
       ((sc||sp.length)?'<div class="frow" style="margin:4px 0 8px">'+(sc?'<span class="muted small">Continente</span>'+sinPill(sc):'')+(sp.length?'<span class="muted small">Precisas</span>'+sp.map(x=>sinPill(x)).join(''):'')+'</div>':'')+
-      SIN_DX.map(x=>{const nm=d[x[4]],ex=d[x[4]+'E'];return (nm||ex)?'<div class="sinro"><span class="sinic">'+ic(x[3],14)+'</span><b>'+x[2]+':</b> '+esc(nm)+(ex?'<span class="muted"> — '+esc(ex)+'</span>':'')+'</div>':'';}).join('')+'</section>';
+      SIN_DX.map(x=>{const nm=d[x[4]],ex=d[x[4]+'E'];return (nm||ex)?'<div class="sinro"><span class="sinic">'+ic(x[3],14)+'</span><b>'+x[2]+':</b> '+esc(nm)+(ex?'<span class="muted"> — '+esc(ex)+'</span>':'')+'</div>':'';}).join('')+
+      [['pi','Pistas da história e do exame','search'],['ex','Exames que confirmam','list'],['di','Diagnósticos que mais se confundem','help']].map(x=>d[x[0]]?'<div class="sinro"><span class="sinic">'+ic(x[2],14)+'</span><b>'+x[1]+':</b> '+esc(d[x[0]])+'</div>':'').join('')+'</section>';
   }
   const conts=sinConts().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
-  return '<details class="qsec sinpanel" data-sec="sin"'+((has||n.nk==='nk_pat')?' open':'')+'><summary><span class="sinsum">'+ic('layers',15)+' Abordagem sindrômica <small>nada aqui é obrigatório</small></span></summary>'+
+  return '<details class="qsec sinpanel" data-sec="sin"'+((has||n.nk==='nk_pat')?' open':'')+'><summary><span class="sinsum">'+ic('steth',15)+' Abordagem sindrômica <small>nada aqui é obrigatório</small></span></summary>'+
     '<div class="fgrid"><label class="f">Síndrome continente<select data-nsin="sc"><option value="">Nenhuma</option>'+conts.map(c=>'<option value="'+c.id+'" '+(c.id===d.sc?'selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label>'+
     '<div class="f"><span>Síndromes precisas <small>pode ser mais de uma</small></span>'+pickerHTML('nsinsp',sinPrecisaItems(),d.sp,'Escolher síndromes precisas')+'</div></div>'+
     ((S.sins||[]).length?'':'<div class="muted small">Crie as síndromes em Assuntos &gt; Síndromes para escolhê-las aqui.</div>')+
-    SIN_DX.map(x=>'<div class="sindx"><label class="f">'+x[2]+'<input data-nsin="'+x[4]+'" value="'+esc(d[x[4]])+'" autocomplete="off"></label><label class="f">Explicação<input data-nsin="'+x[4]+'E" value="'+esc(d[x[4]+'E'])+'" autocomplete="off"></label></div>').join('')+'</details>';
+    SIN_DX.map(x=>'<div class="sindx"><label class="f">'+x[2]+'<input data-nsin="'+x[4]+'" value="'+esc(d[x[4]])+'" autocomplete="off"></label><label class="f">Explicação<input data-nsin="'+x[4]+'E" value="'+esc(d[x[4]+'E'])+'" autocomplete="off"></label></div>').join('')+
+    [['pi','Pistas da história e do exame'],['ex','Exames que confirmam'],['di','Diagnósticos que mais se confundem']].map(x=>'<label class="f">'+x[1]+'<textarea data-nsin="'+x[0]+'" rows="2">'+esc(d[x[0]])+'</textarea></label>').join('')+'</details>';
 }
 let nsinT=null;
 function nsinSet(t){
