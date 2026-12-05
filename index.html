@@ -18267,7 +18267,7 @@ function crsModHTML(c,m,d,fold){
 }
 function crsCourseView(c){
   const pg=crsProg(c),fold=UI.crsFold||{},fo=(c.focoIds||[]).map(focoById).filter(Boolean),sk=(c.skillIds||[]).map(skById).filter(Boolean);
-  let h='<div class="toolbar"><nav class="crumbs" style="margin:0"><button class="crumb" data-a="aul-home">Aulas</button><span class="sep">›</span><button class="crumb on">'+esc(c.title)+'</button></nav><span class="sp"></span><button class="btn sm ghost" data-a="crs-foldall" data-v="0">Expandir tudo</button><button class="btn sm ghost" data-a="crs-foldall" data-v="1">Recolher tudo</button><button class="btn sm crsed" data-a="crs-batch" data-id="'+c.id+'">'+ic('list',14)+' Colar aulas</button><button class="btn sm crsed" data-a="crs-drive" data-id="'+c.id+'" title="Ler uma pasta do Drive e organizar sozinho">'+ic('download',14)+' Importar do Drive</button><button class="btn sm crsed" data-a="crs-pg" data-id="'+c.id+'" title="O Pingado sugere foco, módulos e partes">'+pgMascot('idle',14)+' Organizar com o Pingado</button><button class="btn sm crsed" data-a="mod-new" data-c="'+c.id+'">'+ic('plus',14)+' Módulo</button><span class="crsed"><button class="icon-btn sm" data-a="crs-mv" data-t="crs" data-d="-1" data-c="'+c.id+'" title="Mover o curso para antes" aria-label="Mover o curso para antes">'+ic('chevU',14)+'</button><button class="icon-btn sm" data-a="crs-mv" data-t="crs" data-d="1" data-c="'+c.id+'" title="Mover o curso para depois" aria-label="Mover o curso para depois">'+ic('chevD',14)+'</button></span><button class="btn sm crsed" data-a="crs-edit" data-id="'+c.id+'">'+ic('edit',14)+' Editar</button><button class="btn sm danger crsed" data-a="crs-del" data-id="'+c.id+'">'+ic('trash',14)+'</button>'+crsEyeBtn()+'</div>';
+  let h='<div class="toolbar"><nav class="crumbs" style="margin:0"><button class="crumb" data-a="aul-home">Aulas</button><span class="sep">›</span><button class="crumb on">'+esc(c.title)+'</button></nav><span class="sp"></span><button class="btn sm ghost" data-a="crs-foldall" data-v="0">Expandir tudo</button><button class="btn sm ghost" data-a="crs-foldall" data-v="1">Recolher tudo</button><button class="btn sm crsed" data-a="crs-batch" data-id="'+c.id+'">'+ic('list',14)+' Colar aulas</button><button class="btn sm crsed" data-a="crs-drive" data-id="'+c.id+'" title="Ler uma pasta do Drive e organizar sozinho">'+ic('download',14)+' Importar do Drive</button><button class="btn sm crsed" data-a="crs-dur" data-id="'+c.id+'" title="Lê sozinha o tempo dos vídeos que estão sem duração">'+ic('clock',14)+' Puxar duração</button><button class="btn sm crsed" data-a="crs-pg" data-id="'+c.id+'" title="O Pingado sugere foco, módulos e partes">'+pgMascot('idle',14)+' Organizar com o Pingado</button><button class="btn sm crsed" data-a="mod-new" data-c="'+c.id+'">'+ic('plus',14)+' Módulo</button><span class="crsed"><button class="icon-btn sm" data-a="crs-mv" data-t="crs" data-d="-1" data-c="'+c.id+'" title="Mover o curso para antes" aria-label="Mover o curso para antes">'+ic('chevU',14)+'</button><button class="icon-btn sm" data-a="crs-mv" data-t="crs" data-d="1" data-c="'+c.id+'" title="Mover o curso para depois" aria-label="Mover o curso para depois">'+ic('chevD',14)+'</button></span><button class="btn sm crsed" data-a="crs-edit" data-id="'+c.id+'">'+ic('edit',14)+' Editar</button><button class="btn sm danger crsed" data-a="crs-del" data-id="'+c.id+'">'+ic('trash',14)+'</button>'+crsEyeBtn()+'</div>';
   h+='<div class="card sec"><div class="arth"><h2 class="vt" style="margin:0;flex:1;display:flex;align-items:center;gap:8px">'+(c.icon?'<span class="fico" style="'+folderLook({color:c.color,icon:c.icon}).style+'">'+icoHTML(c.icon,22)+'</span>':'')+esc(c.title)+'</h2></div>'+(c.desc?'<p class="muted" style="margin:4px 0">'+esc(c.desc)+'</p>':'')+
     (pg.tot?'<div class="skbar big"><i style="width:'+Math.round(pg.done/pg.tot*100)+'%"></i></div><div class="muted small">'+pg.done+' de '+pg.tot+' aulas assistidas</div>':'')+
     ((fo.length||sk.length)?'<div class="artchips" style="margin-top:6px">'+fo.map(f=>focoPill(f)).join('')+sk.map(s=>'<span class="lzdot" style="--d:'+esc(skColor(s))+'"><i></i>'+esc(s.name)+'</span>').join('')+'</div>':'')+'</div>';
@@ -18390,7 +18390,7 @@ function crsPlan(tree,one){
 const crsPlanCount=(m,sel)=>m.lessons.filter(l=>sel.has(l.key)).length+m.subs.reduce((a,x)=>a+crsPlanCount(x,sel),0);
 const crsPlanTotal=m=>m.lessons.length+m.subs.reduce((a,x)=>a+crsPlanTotal(x),0);
 function crsPlanHTML(m,root){
-  const lessons=m.lessons.map(l=>'<label class="bkrow"><input type="checkbox" data-cl="'+esc(l.key)+'" '+(UI.cd.sel.has(l.key)?'checked':'')+'><span class="crsplt">'+ic(crsKindIc(l.parts.length?l.parts[0].kind:l.kind),13)+' '+esc(l.t)+(l.parts.length?' <small>('+l.parts.map(p=>esc(p.t)).join(' · ')+')</small>':'')+'</span></label>').join('');
+  const lessons=m.lessons.map(l=>'<label class="bkrow"><input type="checkbox" data-cl="'+esc(l.key)+'" '+(UI.cd.sel.has(l.key)?'checked':'')+'><span class="crsplt">'+ic(crsKindIc(l.parts.length?l.parts[0].kind:l.kind),13)+' '+esc(l.t)+(l.parts.length?' <small>('+l.parts.map(p=>esc(p.t)+(p.min?' '+p.min+' min':'')).join(' · ')+')</small>':(l.min?' <small>('+l.min+' min)</small>':''))+'</span></label>').join('');
   const body=lessons+m.subs.map(x=>crsPlanHTML(x,false)).join('');
   if(root)return (m.lessons.length?'<details class="dtf" open><summary><b>'+ic('layers',13)+' Aulas soltas da pasta principal</b></summary>'+lessons+'</details>':'')+m.subs.map(x=>crsPlanHTML(x,false)).join('');
   return '<details class="dtf" open><summary><label class="chip cb"><input type="checkbox" data-cm="'+esc(m.key)+'" checked><span>'+ic('folder',13)+' '+esc(m.name||'Aulas')+' <small>('+crsPlanTotal(m)+')</small></span></label>'+(m.oneCapable?'<label class="chip cb cdone" title="Cada arquivo da pasta vira uma parte de uma única aula"><input type="checkbox" data-one="'+esc(m.key)+'" '+(UI.cd.one[m.key]?'checked':'')+'><span>pasta = uma aula só</span></label>':'')+'</summary>'+body+'</details>';
@@ -18400,7 +18400,7 @@ function crsApplyPlan(c,plan,sel){
   const put=(pm,list)=>{
     if(!crsPlanCount(pm,sel))return 0;
     const m=get(list,pm.name);let n=0;
-    pm.lessons.filter(l=>sel.has(l.key)).forEach(l=>{m.lessons.push(normLesson({t:l.t,url:l.url,kind:l.kind,min:0,parts:l.parts.map(p=>normPart({t:p.t,url:p.url,kind:p.kind}))}));n++;});
+    pm.lessons.filter(l=>sel.has(l.key)).forEach(l=>{m.lessons.push(normLesson({t:l.t,url:l.url,kind:l.kind,min:l.min||0,parts:l.parts.map(p=>normPart({t:p.t,url:p.url,kind:p.kind,min:p.min||0}))}));n++;});
     pm.subs.forEach(x=>{n+=put(x,m.subs);});return n;
   };
   return put(plan.root,c.mods);
@@ -18409,7 +18409,7 @@ function crsDriveDlg(cid,url,title){
   const c=cid?crsById(cid):null;if(cid&&!c)return;
   UI.cd={cid:cid,tree:null,plan:null,one:{},sel:new Set(),tok:0};
   openModal('<form id="fCd" class="form"><div class="fh"><h2>'+(c?'Importar do Drive para '+esc(c.title):'Novo curso a partir do Drive')+'</h2><button type="button" class="icon-btn" data-a="cancel" aria-label="Fechar">'+ic('x')+'</button></div>'+
-    '<p class="muted small" style="margin:0">Cole só o link da pasta do Drive. O site lê as subpastas e os arquivos e organiza sozinho: cada subpasta vira um módulo (e submódulo), cada arquivo vira uma aula, e arquivos com o mesmo nome (vídeo e PDF, ou “Parte 1”, “Parte 2”) viram partes da mesma aula. Você confere antes de criar.</p>'+
+    '<p class="muted small" style="margin:0">Cole só o link da pasta do Drive. O site lê as subpastas e os arquivos e organiza sozinho: cada subpasta vira um módulo (e submódulo), cada arquivo vira uma aula, e arquivos com o mesmo nome (vídeo e PDF, ou “Parte 1”, “Parte 2”) viram partes da mesma aula. O tempo de cada vídeo também é lido sozinho. Você confere antes de criar.</p>'+
     '<div class="f"><span>Link da pasta do Drive</span><div class="frow" style="flex-wrap:nowrap"><input id="cdUrl" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off" style="flex:1" value="'+esc(url||'')+'"><button type="button" class="btn" data-a="cd-read">Ler e organizar</button></div></div>'+
     '<div id="cdBody"></div>'+
     '<div class="ff"><span class="sp"></span><button type="button" class="btn" data-a="cancel">Cancelar</button><button class="btn primary" id="cdGo" disabled>'+(c?'Adicionar ao curso':'Criar curso')+'</button></div></form>',true);
@@ -18428,16 +18428,25 @@ function cdRender(){
   const D=UI.cd;if(!D||!D.tree)return;D.plan=crsPlan(D.tree,D.one);
   const keys=[];(function w(m){m.lessons.forEach(l=>keys.push(l.key));m.subs.forEach(w);})(D.plan.root);
   D.sel=new Set(keys.filter(k=>!D.off||!D.off.has(k)));
-  cdPaint();
+  cdPaint();cdProbe();
 }
 function cdPaint(){
   const D=UI.cd;if(!D||!D.plan)return;const tot=crsPlanTotal(D.plan.root),n=crsPlanCount(D.plan.root,D.sel),parts=(function c(m){return m.lessons.reduce((a,l)=>a+l.parts.length,0)+m.subs.reduce((a,x)=>a+c(x),0);})(D.plan.root),mods=(function c(m){return m.subs.length+m.subs.reduce((a,x)=>a+c(x),0);})(D.plan.root);
-  const isNew=!D.cid;
-  $('#cdBody').innerHTML=(isNew?'<label class="f">Nome do curso<input id="cdName" value="'+esc(D.plan.title||D.hint||'')+'" autocomplete="off"></label><div class="f"><span>Foco <small>opcional</small></span>'+focoPickHTML('cdfoco',[])+'</div>':'')+
-    '<div class="muted small" id="cdSum" style="margin:6px 0"><b>'+tot+' aulas</b> em '+mods+' módulo(s), com '+parts+' parte(s) separadas. Desmarque o que não quiser.</div><div class="cdtree" id="cdTree">'+crsPlanHTML(D.plan.root,true)+'</div>';
+  const isNew=!D.cid,nmEl=$('#cdName'),nmV=nmEl?nmEl.value:null;if($('[data-pick=cdfoco]'))D.foco=pickedValues($('#fCd'),'cdfoco');
+  const durTxt=($('#cdDur')||{}).textContent||'';
+  $('#cdBody').innerHTML=(isNew?'<label class="f">Nome do curso<input id="cdName" value="'+esc(nmV!=null?nmV:(D.plan.title||D.hint||''))+'" autocomplete="off"></label><div class="f"><span>Foco <small>opcional</small></span>'+focoPickHTML('cdfoco',D.foco||[])+'</div>':'')+
+    '<div class="muted small" id="cdSum" style="margin:6px 0"><b>'+tot+' aulas</b> em '+mods+' módulo(s), com '+parts+' parte(s) separadas. Desmarque o que não quiser.</div><div class="muted small" id="cdDur" style="margin-bottom:6px">'+esc(durTxt)+'</div><div class="cdtree" id="cdTree">'+crsPlanHTML(D.plan.root,true)+'</div>';
   const b=$('#cdGo');b.disabled=!n;b.textContent=(D.cid?'Adicionar ':'Criar curso com ')+n+(n===1?' aula':' aulas');
 }
 Object.assign(ACT,{
+  'crs-dur'(el){crsFillDur(el.dataset.id);},
+  async 'les-dur'(){
+    const f=$('#fLes');if(!f)return;const msg=$('#lesDurMsg');msg.textContent='Buscando…';const ST={f:0};let n=0;
+    const rows=$$('.partrow',f);
+    if(rows.length){for(const r of rows){const u=$('[name=pu]',r).value.trim(),mi=$('[name=pm]',r);if(u&&mi&&!Number(mi.value)){const m=await crsProbeMin(u,ST);if(m){mi.value=m;n++;}}}}
+    else{const u=f.elements.url.value.trim();if(u&&!Number(f.elements.min.value)){const m=await crsProbeMin(u,ST);if(m){f.elements.min.value=m;n++;}}}
+    if($('#lesDurMsg'))$('#lesDurMsg').textContent=n?'Duração preenchida.':'Não consegui ler a duração deste link (ou já estava preenchida).';
+  },
   'crs-drive'(el){crsDriveDlg(el.dataset.id||'');},
   'cd-read'(){
     const D=UI.cd;if(!D)return;const u=(($('#cdUrl')||{}).value||'').trim();if(!u){toast('Cole o link da pasta do Drive.');return;}
@@ -18459,6 +18468,52 @@ document.addEventListener('change',e=>{
 function cdSum(){const D=UI.cd;if(!D||!D.plan)return;const n=crsPlanCount(D.plan.root,D.sel),b=$('#cdGo');if(b){b.disabled=!n;b.textContent=(D.cid?'Adicionar ':'Criar curso com ')+n+(n===1?' aula':' aulas');}}
 // colar o link da pasta num campo de texto abre a importação sozinho
 function cdWatch(ta,cid,titleFn){ta.addEventListener('input',()=>{const m=ta.value.match(/https?:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/[\w-]+\S*/);if(m)crsDriveDlg(cid,m[0],titleFn?titleFn():'');});}
+
+/* ===== Duração das aulas: lê sozinha o tempo do vídeo (YouTube, Vimeo, Drive e links diretos) ===== */
+function crsProbeVideo(src,ms){
+  return new Promise(res=>{
+    const v=document.createElement('video');v.preload='metadata';v.muted=true;v.referrerPolicy='no-referrer';
+    let done=false;const fin=x=>{if(done)return;done=true;clearTimeout(t);v.onloadedmetadata=v.onerror=null;try{v.removeAttribute('src');v.load();}catch(e){}res(x);};
+    const t=setTimeout(()=>fin(0),ms||9000);
+    v.onloadedmetadata=()=>fin(isFinite(v.duration)&&v.duration>0?v.duration:0);v.onerror=()=>fin(0);
+    v.src=src;
+  });
+}
+async function crsProbeMin(url,ST){
+  ST=ST||{f:0};const u=normUrl(url),e=crsEmbed(u),toMin=sec=>sec>0?Math.max(1,Math.round(sec/60)):0;
+  const viaWorker=async()=>{try{const i=await linkInfo(u);return i.durationMin||0;}catch(x){return 0;}};
+  if(e.k==='drive'){
+    const id=bkDriveId(u)||((e.src.match(/\/d\/([\w-]+)/)||[])[1]);
+    if(id&&ST.f<3){const m=toMin(await crsProbeVideo('https://drive.usercontent.google.com/download?id='+id+'&export=download&confirm=t',9000));if(m){ST.f=0;return m;}ST.f++;}
+    return viaWorker();
+  }
+  if(e.k==='video'){const m=toMin(await crsProbeVideo(e.src,9000));if(m)return m;}
+  if(e.k==='yt'||e.k==='vimeo'||e.k==='video')return viaWorker();
+  return 0;
+}
+const crsVideoJobs=c=>{const L=[];crsLessons(c).forEach(x=>{const l=x.l;if(l.parts.length)l.parts.forEach(p=>{if(p.kind==='video'&&p.url&&!(Number(p.min)>0))L.push(p);});else if(l.kind==='video'&&l.url&&!(Number(l.min)>0))L.push(l);});return L;};
+async function crsFillDur(cid){
+  const c=crsById(cid);if(!c)return;const jobs=crsVideoJobs(c);
+  if(!jobs.length){toast('Todas as aulas em vídeo já têm duração.');return;}
+  toast('Buscando a duração de '+jobs.length+' vídeo(s)…');
+  const ST={f:0};let i=0,ok=0;
+  const run=async()=>{while(i<jobs.length){const j=jobs[i++],m=await crsProbeMin(j.url,ST);if(m){j.min=m;ok++;}}};
+  await Promise.all([run(),run(),run()]);
+  if(ok){c.updated=Date.now();save();if(UI.tab==='docs')renderMain();}
+  toast(ok?ok+' de '+jobs.length+' duração(ões) preenchida(s).':'Não consegui ler a duração. Para vídeos do Drive, o arquivo precisa estar compartilhado por link; para o YouTube, confira o Worker em Ajustes > Pingado.');
+}
+async function cdProbe(){
+  const D=UI.cd;if(!D||!D.plan)return;const tok=D.ptok=Date.now();D.dc=D.dc||{};
+  const jobs=[];(function w(m){m.lessons.forEach(l=>{if(l.parts.length)l.parts.forEach(p=>{if(p.kind==='video')jobs.push(p);});else if(l.kind==='video')jobs.push(l);});m.subs.forEach(w);})(D.plan.root);
+  jobs.forEach(j=>{if(D.dc[j.url])j.min=D.dc[j.url];});
+  const todo=jobs.filter(j=>!j.min);if(!todo.length){cdPaint();return;}
+  const ST={f:0};let i=0,done=0,ok=0;
+  const upd=()=>{const e=$('#cdDur');if(e)e.textContent='Buscando a duração dos vídeos… '+done+'/'+todo.length+(ok?' ('+ok+' encontradas)':'');};
+  upd();
+  const run=async()=>{while(i<todo.length){if(!UI.cd||UI.cd.ptok!==tok)return;const j=todo[i++],m=await crsProbeMin(j.url,ST);if(m){j.min=m;D.dc[j.url]=m;ok++;}done++;upd();}};
+  await Promise.all([run(),run(),run()]);
+  if(UI.cd&&UI.cd.ptok===tok&&$('#fCd')){cdPaint();const e=$('#cdDur');if(e)e.textContent=ok?ok+' de '+todo.length+' durações encontradas.':'Não consegui ler as durações agora. Depois, use “Puxar duração” dentro do curso.';}
+}
 
 function crsParse(txt){
   let path=[];const out=[];
@@ -18524,6 +18579,7 @@ function crsLessonDlg(cid,mid,lid,opt){
     '<label class="f">Aula ou tema<input name="t" required value="'+esc(p.t)+'" autocomplete="off"></label>'+
     '<div class="f"><span>Link (Google Drive, YouTube, documento… o título é puxado sozinho)</span><div class="frow" style="flex-wrap:nowrap"><input name="url" value="'+esc(p.url)+'" placeholder="https://" autocomplete="off" style="flex:1"><button type="button" class="btn sm" data-a="les-title">Puxar título</button></div></div>'+
     '<div class="fgrid"><label class="f">Tipo<select name="kind">'+CRS_KINDS.map(k=>'<option value="'+k[0]+'" '+(p.kind===k[0]?'selected':'')+'>'+k[1]+'</option>').join('')+'</select></label><label class="f">Duração (min)<input type="number" name="min" min="0" step="1" value="'+(p.min||'')+'"></label></div>'+
+    '<div class="frow"><button type="button" class="btn sm ghost" data-a="les-dur">'+ic('clock',13)+' Puxar a duração do link</button><span class="muted small" id="lesDurMsg"></span></div>'+
     '<div class="f"><span>Partes desta aula <small class="muted">(opcional: várias partes do mesmo tema; o link acima passa a ser só de referência)</small></span><div id="lesParts">'+p.parts.map(crsPartRow).join('')+'</div><div class="frow"><button type="button" class="btn sm ghost" data-a="part-add">'+ic('plus',13)+' Parte</button></div></div>'+
     '<label class="chip cb" style="margin:4px 0"><input type="checkbox" name="flash" '+(p.flash?'checked':'')+'><span>Toda a aula é Flash (resumo rápido para quando eu errar muito o foco; partes Flash ficam em cada parte)</span></label>'+(x&&others.length?'<div class="f"><span>Juntar outras aulas como partes desta</span>'+pickerHTML('lmerge',others,[],'Escolher aulas')+'</div>':'')+
     (c.id==='__avulsas'?'':'<label class="f">Módulo<select name="mod">'+crsMods(c).map(z=>'<option value="'+z.m.id+'" '+((mid||c.mods[0].id)===z.m.id?'selected':'')+'>'+' '.repeat(z.d)+esc(z.m.t||'Aulas')+'</option>').join('')+'</select></label>')+

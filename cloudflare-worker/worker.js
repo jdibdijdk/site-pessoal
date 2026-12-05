@@ -259,6 +259,16 @@ async function liYoutube(id) {
     return { sec: Number(d.lengthSeconds) || 0, title: liDec(d.title), author: liDec(d.author) };
   } catch (e) { return null; }
 }
+// vídeo do Google Drive: duração pela API do Drive (o arquivo precisa estar compartilhado por link; ative a "Google Drive API" no projeto da chave)
+async function liDrive(id, key) {
+  if (!key) return null;
+  try {
+    const r = await fetch('https://www.googleapis.com/drive/v3/files/' + id + '?fields=name,videoMediaMetadata(durationMillis)&key=' + key);
+    if (!r.ok) return null;
+    const j = await r.json();
+    return { sec: Math.round((Number(j.videoMediaMetadata && j.videoMediaMetadata.durationMillis) || 0) / 1000), title: liDec(j.name), author: '' };
+  } catch (e) { return null; }
+}
 async function linkinfo(request, env, u) {
   const origins = String(env.ALLOWED_ORIGINS || '').split(',').map((x) => x.trim().replace(/\/$/, '')).filter(Boolean);
   const origin = request.headers.get('Origin') || '';
@@ -274,7 +284,8 @@ async function linkinfo(request, env, u) {
   try {
     const host = t.hostname.replace(/^www\./, '');
     const yid = (host === 'youtu.be' ? t.pathname.slice(1) : /(^|\.)youtube\.com$/.test(host) ? (t.searchParams.get('v') || (t.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/) || [])[1] || '') : '').slice(0, 11);
-    const yt0 = /^[\w-]{11}$/.test(yid) ? await liYoutube(yid) : null; // duração, título e canal pelo player do YouTube
+    const did = host === 'drive.google.com' ? ((t.pathname.match(/\/file\/d\/([\w-]{10,})/) || [])[1] || t.searchParams.get('id') || '') : '';
+    const yt0 = /^[\w-]{11}$/.test(yid) ? await liYoutube(yid) : (did ? await liDrive(did, env.DRIVE_API_KEY || env.FB_API_KEY || DEF.FB_API_KEY) : null); // duração, título e canal pelo player do YouTube ou pela API do Drive
     let r = { url: t.href }, html = '';
     try {
       r = await fetch(t, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; RotinaLink/1.0)', 'Accept-Language': 'pt-BR,pt;q=0.9,en;q=0.7', 'Accept': 'text/html,application/xhtml+xml', 'Cookie': 'CONSENT=YES+1' }, redirect: 'follow' });
