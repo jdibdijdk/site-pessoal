@@ -3101,6 +3101,7 @@ html[data-theme="dark"] body.pgtint::before{background:linear-gradient(180deg,co
 .ev.ev2.evc .el{width:100%;text-align:center}
 .ev.ev2.evc .el-fc{display:flex;justify-content:center}
 .ev.ev2.evc .el-tt{display:-webkit-box;text-align:center}
+.ev.ev2 .ev-cat{position:absolute;top:3px;right:4px;opacity:.7;line-height:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -4684,24 +4685,24 @@ function gridEvCard(ev,o,a,pt,pos,act,tip,hpx){
   const bg=bagOf(a,o.date),ni=bg.itemIds.filter(i=>!bg.stow[i]).length+bg.extras.length,nt=S.tasks.filter(t=>!t.done&&t.activityIds.includes(a.id)).length;
   const kits=bg.itemIds.map(itemById).filter(i=>i&&i.container).map(i=>i.name);
   const looseN=bg.itemIds.map(itemById).filter(i=>i&&!i.container&&!bg.stow[i.id]).map(i=>i.name).concat(bg.extras.map(x=>x.name)),bagTxt=kits.concat(looseN).join(', ');
-  // texto no meio da caixa; a disciplina vai junto do título; abaixo de 3 h só horário e título (o resto abre ao tocar)
-  const area=[pt.disc,pt.eixo].filter(Boolean).join(' | '),title=[pt.tipo&&pt.theme&&norm(pt.theme).includes(norm(pt.tipo))?'':pt.tipo,pt.theme,area].filter(Boolean).join(' | ')||aT(a); // não repete o tipo quando o tema já o contém (ex.: Tutoria | Tutoria: caso)
-  const dur=tmin(o.end)-tmin(o.start),long=dur>=180,fo0=evFoco(a);
-  const others=(long?[
-    ['fc',fo0?focoStyle(fo0).icon:'',fo0?fo0.name:''],
+  const title=[pt.tipo,pt.theme].filter(Boolean).join(' | ')||aT(a),area=[pt.disc,pt.eixo].filter(Boolean).join(' | ');
+  const L2=[ // [classe, ícone, texto]
+    ['tm','',o.start+' – '+o.end],
+    ['tt','',title],
+    ['fc',evFoco(a)?focoStyle(evFoco(a)).icon:'',evFoco(a)?evFoco(a).name:''],
     ['pl','pin',a.place],
     ['pr','user',a.teacher],
   ].concat(textLines(a.doWhat).map(x=>['dw','target',x]),
     [['bg','bag',bagTxt]],
     S.tasks.filter(t=>!t.done&&t.activityIds.includes(a.id)).map(t=>['tk','tasks',t.title]),
-    [['fd','utensils',foodLine(o)]]):[]).filter(x=>x[2]);
-  const tl=Math.max(1,Math.min(nar>1?2:3,L-1-Math.min(others.length,2)));
-  const ttRow=['tt','',title],tmRow=['tm','',o.start+' – '+o.end];
-  let rows=L>=2?[tmRow,ttRow].concat(others.slice(0,Math.max(0,L-1-tl))):[ttRow];
-  const ttl=L>=2?tl:1;
-  const h=rows.map(x=>x[0]==='fc'&&fo0?'<span class="el el-fc">'+focoPill(fo0,true)+'</span>':'<span class="el el-'+x[0]+'"'+(x[0]==='tt'?' style="-webkit-line-clamp:'+ttl+';white-space:normal"':'')+'>'+(x[1]&&nar===1?icoHTML(x[1],11):'')+esc(x[2])+'</span>').join('');
+    [['fd','utensils',foodLine(o)]]).filter(x=>x[2]);
+  let rows=L2;
+  if(L<rows.length){rows=[L2[1]];if(L>=2)rows.unshift(L2[0]);rows=rows.concat(L2.slice(2,2+Math.max(0,L-rows.length)));}
+  const tt2=L>=rows.length+1&&title.length>(nar===1?20:10); // sobra espaço: o título usa duas linhas
+  const fo0=evFoco(a),h=rows.map(x=>x[0]==='fc'&&fo0?'<span class="el el-fc">'+focoPill(fo0,true)+'</span>':'<span class="el el-'+x[0]+'"'+(x[0]==='tt'&&tt2?' style="-webkit-line-clamp:2;white-space:normal"':'')+'>'+(x[1]&&nar===1?icoHTML(x[1],11):'')+esc(x[2])+'</span>').join('');
   const trv=TRV_KEYS.has(a.id+'|'+o.key);
-  return '<div class="ev ev2 evc '+(nar>1?'nar'+nar+' ':'')+(long?'':'evs ')+(o.done?'done':o.miss?'miss':'')+(trv?' trv':'')+'" style="'+pos+'"'+act+' title="'+esc(tip+(trv?' | pouco tempo de deslocamento':''))+'">'+h+(trv?'<span class="ev-trvb" title="Pouco tempo de deslocamento até este evento">!</span>':'')+'<span class="ev-rs" data-aid="'+a.id+'" data-key="'+esc(o.key)+'" title="Arraste para mudar o horário final"></span></div>';
+  const cIc=a.catId?catIcon(a.catId):'';
+  return '<div class="ev ev2 evc '+(nar>1?'nar'+nar+' ':'')+(o.done?'done':o.miss?'miss':'')+(trv?' trv':'')+'" style="'+pos+'"'+act+' title="'+esc(tip+(trv?' | pouco tempo de deslocamento':''))+'">'+(cIc?'<span class="ev-cat" title="'+esc(area)+'">'+icoHTML(cIc,12)+'</span>':'')+h+(trv?'<span class="ev-trvb" title="Pouco tempo de deslocamento até este evento">!</span>':'')+'<span class="ev-rs" data-aid="'+a.id+'" data-key="'+esc(o.key)+'" title="Arraste para mudar o horário final"></span></div>';
 }
 const gpxFit=hrs=>GRID_DESK?Math.max(30,Math.min(64,(window.innerHeight-260)/Math.max(1,hrs))):GPX;
 // depois de desenhar: ajusta a altura da grade ao que sobra na janela, para ver a semana inteira sem rolar
