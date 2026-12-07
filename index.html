@@ -3102,6 +3102,8 @@ html[data-theme="dark"] body.pgtint::before{background:linear-gradient(180deg,co
 .ev.ev2.evc .el-fc{display:flex;justify-content:center}
 .ev.ev2.evc .el-tt{display:-webkit-box;text-align:center}
 .ev.ev2 .ev-cat{position:absolute;top:3px;right:4px;opacity:.7;line-height:0;pointer-events:none}
+.rvpcard{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}.rvph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rvpchip small{opacity:.8;margin-left:4px}.ankibtns .btn{display:flex;flex-direction:column;align-items:center;line-height:1.2}.ankibtns .btn small{font-size:11px;font-weight:400;opacity:.8}
 </style>
 </head>
 <body>
@@ -3518,7 +3520,7 @@ function normalize(o){
     items:(Array.isArray(o.items)?o.items:seedItems()).map(i=>{const x=Object.assign({apps:[],inside:[]},i);if(!Array.isArray(x.inside))x.inside=[];if(x.container===undefined)x.container=/^bolsa/i.test(x.name)||norm(x.group||'')==='bolsas';if(ver<5&&x.group==='Eletrônicos'&&(x.name==='Mouse Logitech'||x.name==='Extensão'))x.group='Acessórios';return x;}),
     links:arr('links'),
     linkCats:(Array.isArray(o.linkCats)&&o.linkCats.length)?o.linkCats:LINKCATS.slice(),
-    packed:o.packed||{},kits:Array.isArray(o.kits)?o.kits.filter(k=>k&&k.id):[],mfCause:(o.mfCause&&typeof o.mfCause==='object'&&!Array.isArray(o.mfCause))?o.mfCause:{},mfSims:Array.isArray(o.mfSims)?o.mfSims.slice(-100):[],wishes:arr('wishes').map(x=>Object.assign({img:'',title:'',url:'',price:0,qty:1,store:'',priority:2,catId:'',note:'',status:'quero',paid:0,created:Date.now(),updated:Date.now(),boughtAt:0},x)),courses:arr('courses').map(normCrs),aulas:arr('aulas').map(normLesson),sessions:arr('sessions').map(normSess),cad:arr('cad'),sins:arr('sins').map(normSin),skills:arr('skills').map(normSk),skimg:arr('skimg').filter(x=>x&&x.id),arts:arr('arts').map(normArt),artimg:arr('artimg').filter(x=>x&&x.id),artproj:arr('artproj').filter(x=>x&&x.id),lazer:arr('lazer').map(x=>Object.assign({thumb:'',type:'outro',title:'',scope:'pessoal',status:'todo',catId:'',link:'',total:0,progress:0,unit:'',plannedMin:0,stars:0,review:'',noteId:'',note:'',created:Date.now(),updated:Date.now(),doneAt:0},x)),templates:Array.isArray(o.templates)?o.templates.filter(t=>t&&t.id):[],taskHist:Array.isArray(o.taskHist)?o.taskHist.slice(-500):[],revx:(o.revx&&typeof o.revx==='object'&&!Array.isArray(o.revx))?o.revx:{},bagRules:(Array.isArray(o.bagRules)?o.bagRules:[]).filter(r=>r&&r.value&&Array.isArray(r.itemIds)),health:arr('health'),hprefs:Object.assign({weeklyMin:150,sleepH:7,heightCm:''},o.hprefs||{}),fin:normFin(o.fin),
+    packed:o.packed||{},kits:Array.isArray(o.kits)?o.kits.filter(k=>k&&k.id):[],mfCause:(o.mfCause&&typeof o.mfCause==='object'&&!Array.isArray(o.mfCause))?o.mfCause:{},mfSims:Array.isArray(o.mfSims)?o.mfSims.slice(-100):[],wishes:arr('wishes').map(x=>Object.assign({img:'',title:'',url:'',price:0,qty:1,store:'',priority:2,catId:'',note:'',status:'quero',paid:0,created:Date.now(),updated:Date.now(),boughtAt:0},x)),courses:arr('courses').map(normCrs),aulas:arr('aulas').map(normLesson),sessions:arr('sessions').map(normSess),cad:arr('cad'),sins:arr('sins').map(normSin),rvplans:arr('rvplans').map(normRvPlan),skills:arr('skills').map(normSk),skimg:arr('skimg').filter(x=>x&&x.id),arts:arr('arts').map(normArt),artimg:arr('artimg').filter(x=>x&&x.id),artproj:arr('artproj').filter(x=>x&&x.id),lazer:arr('lazer').map(x=>Object.assign({thumb:'',type:'outro',title:'',scope:'pessoal',status:'todo',catId:'',link:'',total:0,progress:0,unit:'',plannedMin:0,stars:0,review:'',noteId:'',note:'',created:Date.now(),updated:Date.now(),doneAt:0},x)),templates:Array.isArray(o.templates)?o.templates.filter(t=>t&&t.id):[],taskHist:Array.isArray(o.taskHist)?o.taskHist.slice(-500):[],revx:(o.revx&&typeof o.revx==='object'&&!Array.isArray(o.revx))?o.revx:{},bagRules:(Array.isArray(o.bagRules)?o.bagRules:[]).filter(r=>r&&r.value&&Array.isArray(r.itemIds)),health:arr('health'),hprefs:Object.assign({weeklyMin:150,sleepH:7,heightCm:''},o.hprefs||{}),fin:normFin(o.fin),
     acts:arr('acts').map(a=>{const x=Object.assign({actualMin:0,kitIds:[],overrides:{},deckIds:[],title:'',kind:'Atividade',tipoAtv:'',blockType:'estudo',catId:'',teacher:'',noTeacher:false,obs:'',place:'',link:'',doWhat:'',where:'',plan:{},bring:'',slots:[],done:{},miss:{},goalIds:[],docIds:[],relId:'',itemIds:[],linkIds:[],stow:{},extras:[],moneys:[],noArea:false,themeNA:false},a);if(x.theme==null)x.theme=x.title;return x;}),
     tasks:arr('tasks').map(t=>Object.assign({actualMin:0,repeat:null,blockedBy:'',deckIds:[],title:'',notes:'',obs:'',deadline:'',catId:'',docId:'',link:'',done:false,activityIds:[],goalIds:[],linkIds:[],itemIds:[],where:'',plan:{},deadlineTime:'',dateIds:[],moneys:[],group:'',subs:[]},t)),
     docs:arr('docs').map(d=>Object.assign({title:'',catId:'',link:'',notes:'',todo:[],goalIds:[],linkIds:[],noteIds:[],folderId:'',ext:'',status:'',source:'',srcLink:'',starnote:false,driveId:'',driveMod:0,anns:[]},d)),
@@ -3644,7 +3646,7 @@ function save(){try{Watch.touch();}catch(e){}HBMEMO={};DAYMEMO={};S.savedAt=Math
 
 const UNSENT_KEY='rotina_unsent';
 // Listas que nunca devem encolher de repente sem você saber (a nuvem e o site checam as duas).
-const PROT=[['inks','Cadernos'],['acts','Eventos'],['tasks','Tarefas'],['docs','Documentos'],['courses','Cursos'],['aulas','Aulas avulsas'],['sessions','Sessões de estudo'],['cad','Caderno de erros'],['sins','Síndromes'],['skills','Habilidades'],['arts','Artigos'],['lazer','Lazer'],['wishes','Desejos'],['goals','Objetivos'],['notes','Notas'],['pdfs','PDFs'],['decks','Baralhos'],['cards','Questões e cards'],['recipes','Receitas'],['pantry','Estoque'],['meals','Refeições'],['health','Saúde'],['links','Links'],['dates','Datas'],['habits','Hábitos'],['slides','Apresentações'],['docTpls','Modelos de documento'],['spends','Saídas']];
+const PROT=[['inks','Cadernos'],['acts','Eventos'],['tasks','Tarefas'],['docs','Documentos'],['courses','Cursos'],['aulas','Aulas avulsas'],['sessions','Sessões de estudo'],['cad','Caderno de erros'],['sins','Síndromes'],['rvplans','Prazos de revisão'],['skills','Habilidades'],['arts','Artigos'],['lazer','Lazer'],['wishes','Desejos'],['goals','Objetivos'],['notes','Notas'],['pdfs','PDFs'],['decks','Baralhos'],['cards','Questões e cards'],['recipes','Receitas'],['pantry','Estoque'],['meals','Refeições'],['health','Saúde'],['links','Links'],['dates','Datas'],['habits','Hábitos'],['slides','Apresentações'],['docTpls','Modelos de documento'],['spends','Saídas']];
 const getL=(st,k)=>k==='spends'?(st&&st.fin&&st.fin.spends)||[]:(st&&st[k])||[];
 function lossInfo(L,R){ // listas em que um lado tem menos da metade do outro (com pelo menos 3 no maior)
   const out=[];
@@ -4942,9 +4944,9 @@ function reviewListRaw(from,to){
     });
   });
   Object.keys(S.revx||{}).forEach(id=>{ // revisões de notas e questões (modo revisão ativa)
-    const e=S.revx[id],n=noteById(id);if(!n||!e.due||n.type==='questao')return;const key='rx|'+id+'|'+e.due,st=(S.rv||{})[key]||{},rd=st.to||e.due;
+    const e=S.revx[id],n=noteById(id);if(!n||!e.due||n.type==='questao')return;const dd=rvxDue(n);if(!dd)return;const key='rx|'+id+'|'+e.due,st=(S.rv||{})[key]||{},rd=st.to||dd;
     if(rd<from||rd>to)return;
-    out.push({key:key,kind:'rv',date:rd,orig:e.due,src:e.last||e.due,n:e.iv||1,min:st.min!=null?st.min:5,spent:st.spent||0,done:!!(done[key]||st.done),moved:rd!==e.due,theme:n.title||'Nota',catId:st.cat||n.catId||'',act:{id:id,kind:n.type==='questao'?'Questão':'Nota',focoIds:n.focoIds||[],catId:n.catId||'',title:n.title||'',theme:n.title||'',tipoAtv:'',blockType:'estudo',slots:[],done:{}}});
+    out.push({key:key,kind:'rv',date:rd,orig:dd,src:e.last||e.due,n:e.iv||1,min:st.min!=null?st.min:5,spent:st.spent||0,done:!!(done[key]||st.done),moved:rd!==dd,theme:n.title||'Nota',catId:st.cat||n.catId||'',act:{id:id,kind:n.type==='questao'?'Questão':'Nota',focoIds:n.focoIds||[],catId:n.catId||'',title:n.title||'',theme:n.title||'',tipoAtv:'',blockType:'estudo',slots:[],done:{}}});
   });
   const ret=rvRet(),lm=c.days[c.days.length-1].min;
   Object.keys(S.rvc||{}).forEach(id=>{ // série contínua (FSRS): depois da última revisão fixa, segue para sempre
@@ -5185,11 +5187,59 @@ Object.assign(ACT,{'rv-hist'(el){rvHistDlg(el.dataset.k);},'rv-view'(el){S.prefs
 const rvView=()=>S.prefs.rvView==='list'?'list':'cards';
 
 /* ----- revisão ativa (estilo Anki) para notas e questões: avalia, e a próxima revisão vai para a aba Revisões ----- */
-const ANKI_IV=[1,3,7,14,30,60,120];
-function ankiQueue(){
+const ANKI_IV=[1,3,7,14,30,60,120,180,270,365]; // sem prazo (ou depois dele): intervalos longos, para a vida toda
+/* Prazo de revisão: tudo é proporcional ao tempo que falta (uma prova daqui a 1 mês pede revisões bem mais próximas que uma daqui a 1 ano) */
+function normRvPlan(x){
+  const o=Object.assign({id:uid(),name:'',due:'',dateId:'',after:'forever',nextDateId:'',nextDue:'',focoIds:[],created:Date.now()},x||{});
+  ['name','due','dateId','nextDateId','nextDue'].forEach(k=>{o[k]=String(o[k]||'');});
+  o.after=['forever','date','new','none'].indexOf(o.after)>=0?o.after:'forever';o.focoIds=(Array.isArray(o.focoIds)?o.focoIds:[]).filter(Boolean);
+  return o;
+}
+const rvpById=id=>(S.rvplans||[]).find(p=>p.id===id);
+function rvPlanState(p){ // a data do prazo (viva, se ligada a uma data importante) e, vencido, passa para o próximo prazo
+  const T=todayISO(),dd=id=>{const d=id&&dateById(id);return d&&d.date?d.date:'';};
+  let D=(p.dateId&&dd(p.dateId))||p.due||'',guard=0,rolled=false;
+  while(D&&D<T&&guard++<4){
+    if(p.after==='date'&&dd(p.nextDateId)){p.dateId=p.nextDateId;p.due='';p.nextDateId='';p.after='forever';D=dd(p.dateId);rolled=true;}
+    else if(p.after==='new'&&p.nextDue){p.dateId='';p.due=p.nextDue;p.nextDue='';p.after='forever';D=p.due;rolled=true;}
+    else break;
+  }
+  if(rolled)setTimeout(()=>save(),0);
+  return Object.assign({},p,{D:D||'',expired:!!D&&D<T,dd:D?diffDays(D,T):null});
+}
+function rvPlanOf(n){
+  if(!n||n.rvp==='-')return null;const L=S.rvplans||[];let p=n.rvp?rvpById(n.rvp):null;
+  if(!p){const fi=focoIdsOf(n);if(fi.length)p=L.find(x=>x.focoIds.length&&focoIdsOf({focoIds:x.focoIds}).some(i=>fi.indexOf(i)>=0));}
+  return p?rvPlanState(p):null;
+}
+// degraus proporcionais ao tempo que falta: cerca de 5 revisões entre hoje e o prazo (1, 2, 4, 8, 16… na escala do prazo)
+function rvxLadder(L){const u=Math.max(1,L/32);return [0,1,2,3,4,5,6].map(k=>Math.max(1,Math.min(Math.round(u*Math.pow(2,k)),ANKI_IV[k])));} // nunca mais espaçado que o ritmo normal
+function rvxNext(p,e,g,T){
+  const lv=g===0?0:Math.min(ANKI_IV.length-1,Math.max(0,(e.lv<0||e.lv==null?0:e.lv)+(g===1?1:2))),w=g===0?(e.w||0)+1:0;
+  if(p&&p.D&&p.D>T){
+    const lad=rvxLadder(diffDays(p.D,T)),iv=g===0?Math.min(w,3):lad[Math.min(lv,lad.length-1)],cap=addISO(p.D,-1);
+    let due=addISO(T,iv);if(due>cap)due=cap;
+    if(due<=T)due=addISO(p.D,1); // não cabe mais nenhuma antes do prazo: o que vem depois depende do que você escolheu
+    return {lv:lv,iv:iv,w:w,due:due,last:T};
+  }
+  const iv=g===0?1:ANKI_IV[lv];
+  return {lv:lv,iv:iv,w:w,due:addISO(T,iv),last:T};
+}
+function rvxDue(n){ // próxima data efetiva de uma nota: respeita o prazo e o que fazer depois dele
+  const e=S.revx&&S.revx[n.id];if(!e||!e.due)return '';const p=rvPlanOf(n),T=todayISO();let d=e.due;
+  if(p&&p.D){
+    if(p.expired&&p.after==='none')return '';
+    if(!p.expired){const cap=addISO(p.D,-1);if(d>cap&&cap>=T)d=cap;if(p.after==='none'&&d>p.D)return '';}
+  }
+  return d;
+}
+const rvxTxt=due=>{if(!due)return 'sem próxima';const d=diffDays(due,todayISO());return d<=0?'hoje':d===1?'amanhã':'em '+d+' dias';};
+const rvpDaysTxt=p=>p.D?(p.expired?'venceu em '+fmtDM(p.D):p.dd===0?'é hoje':p.dd===1?'é amanhã':'em '+p.dd+' dias ('+fmtDM(p.D)+')'):'sem data';
+function ankiQueue(planId){
   const T=todayISO(),all=S.notes.filter(n=>(n.type==='nota'||n.type==='caso')&&(n.title||noteText(n)));
-  const due=all.filter(n=>{const e=S.revx[n.id];return !e||e.due<=T;});
-  due.sort((a,b)=>{const x=S.revx[a.id],y=S.revx[b.id];return (x?x.due:'0000')<(y?y.due:'0000')?-1:1;});
+  const ok=n=>{const p=rvPlanOf(n);if(planId&&(!p||p.id!==planId))return false;if(p&&p.expired&&p.after==='none')return false;const e=S.revx[n.id];return !e||(rvxDue(n)&&rvxDue(n)<=T);};
+  const due=all.filter(ok),key=n=>{const e=S.revx[n.id];return e?rvxDue(n):'0000';};
+  due.sort((a,b)=>key(a)<key(b)?-1:1);
   return due.slice(0,30).map(n=>n.id);
 }
 function ankiFace(n){
@@ -5200,18 +5250,64 @@ function ankiHTML(){
   const a=UI.anki;if(!a)return '';
   const n=noteById(a.q[a.i]);
   if(!n)return '<div class="form"><div class="fh"><h2>Revisão ativa</h2><button class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><div class="empty">Nada para revisar agora.</div></div>';
-  const fc=ankiFace(n);
+  const fc=ankiFace(n),p=rvPlanOf(n),e=S.revx[n.id]||{lv:-1,w:0},T=todayISO();
+  const pv=g=>rvxTxt(rvxNext(p,e,g,T).due);
+  const chip='<button type="button" class="chip rvpchip '+(p?'on':'')+'" data-a="rvp-pick" data-id="'+n.id+'">'+ic('calendar',13)+(p?' Prazo: '+esc(p.name||'sem nome')+' <small>'+(p.D?esc(rvpDaysTxt(p)):'')+'</small>':' Sem prazo <small>definir</small>')+'</button>';
   return '<div class="form"><div class="fh"><h2>Revisão ativa <span class="muted small">'+(a.i+1)+'/'+a.q.length+'</span></h2><button class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
+    '<div class="frow" style="margin:0 0 8px">'+chip+'<button type="button" class="btn sm ghost" data-a="rvp-list">Prazos</button></div>'+
     '<div class="ankiface"><b>'+esc(n.title||'')+'</b><p>'+esc(fc.f)+'</p></div>'+
-    (a.show?'<div class="ankiface back"><p>'+esc(fc.b)+'</p></div><div class="ankibtns"><button class="btn" data-a="anki-grade" data-g="0">Difícil</button><button class="btn" data-a="anki-grade" data-g="1">Médio</button><button class="btn primary" data-a="anki-grade" data-g="2">Fácil</button></div>':'<div class="ff"><span class="sp"></span><button class="btn primary" data-a="anki-show">Mostrar resposta</button></div>')+'</div>';
+    (a.show?'<div class="ankiface back"><p>'+esc(fc.b)+'</p></div><div class="ankibtns"><button class="btn" data-a="anki-grade" data-g="0">Errei / difícil<small>'+pv(0)+'</small></button><button class="btn" data-a="anki-grade" data-g="1">Médio<small>'+pv(1)+'</small></button><button class="btn primary" data-a="anki-grade" data-g="2">Acertei / fácil<small>'+pv(2)+'</small></button></div>':'<div class="ff"><span class="sp"></span><button class="btn primary" data-a="anki-show">Mostrar resposta</button></div>')+'</div>';
 }
+function rvpListDlg(){
+  const L=(S.rvplans||[]).map(rvPlanState),nn=p=>S.notes.filter(n=>(n.type==='nota'||n.type==='caso')&&(rvPlanOf(n)||{}).id===p.id).length;
+  const after={forever:'depois: continuar para sempre',date:'depois: outra data importante',new:'depois: novo prazo',none:'depois: parar'};
+  openModal('<div class="form"><div class="fh"><h2>Prazos de revisão</h2><button class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
+    '<p class="muted small" style="margin:0 0 10px">Defina até quando você precisa lembrar (uma prova, uma data importante). As revisões ficam proporcionais ao tempo que falta: com 1 mês, 1, 2, 4, 8 dias…; errou, volta para 1 dia. Depois do prazo, escolha continuar para sempre, ligar a outra data ou parar.</p>'+
+    (L.length?L.map(p=>{const lad=p.D&&!p.expired?rvxLadder(p.dd).slice(0,5).join(' · ')+' dias':'';
+      return '<div class="rvpcard"><div class="rvph"><b>'+esc(p.name||'Sem nome')+'</b><span class="muted small">'+(p.dateId&&dateById(p.dateId)?esc(dateById(p.dateId).title)+' | ':'')+esc(rvpDaysTxt(p))+'</span><span class="sp"></span><button class="icon-btn sm" data-a="rvp-edit" data-id="'+p.id+'" aria-label="Editar">'+ic('edit',14)+'</button><button class="icon-btn sm" data-a="rvp-del" data-id="'+p.id+'" aria-label="Excluir">'+ic('trash',14)+'</button></div>'+
+        '<div class="muted small">'+nn(p)+' nota(s) | '+after[p.after]+(lad?' | ritmo: '+lad:'')+'</div><div class="frow" style="margin-top:6px"><button class="btn sm" data-a="anki-start" data-p="'+p.id+'">'+ic('zap',13)+' Revisar agora</button></div></div>';}).join(''):'<div class="empty">Nenhum prazo ainda.<br>Ex.: “Prova de Neuro” em 30 dias, com o módulo de neuro.</div>')+
+    '<div class="ff"><span class="sp"></span><button class="btn primary" data-a="rvp-new">'+ic('plus',15)+' Novo prazo</button></div></div>');
+}
+function rvpForm(id){
+  const p0=id?rvpById(id):null,p=normRvPlan(p0||{}),dates=(S.dates||[]).filter(d=>d.date).slice().sort((a,b)=>a.date<b.date?-1:1);
+  const dOpts=sel=>'<option value="">Escolher…</option>'+dates.map(d=>'<option value="'+d.id+'" '+(d.id===sel?'selected':'')+'>'+esc(d.title)+' ('+fmtDM(d.date)+')</option>').join('');
+  const kind=p.dateId?'imp':'date',aft=p.after;
+  openModal('<form id="fRvp" class="form"><div class="fh"><h2>'+(p0?'Editar prazo':'Novo prazo de revisão')+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
+    '<label class="f">Nome<input name="name" required value="'+esc(p.name)+'" placeholder="Ex.: Prova de Neuro" autocomplete="off"></label>'+
+    '<div class="f"><span>Prazo (até quando preciso lembrar)</span><div class="frow"><label class="chip cb"><input type="radio" name="kind" value="date" '+(kind==='date'?'checked':'')+'><span>Uma data</span></label><label class="chip cb"><input type="radio" name="kind" value="imp" '+(kind==='imp'?'checked':'')+'><span>Data importante</span></label></div>'+
+      '<div class="frow" style="flex-wrap:nowrap;margin-top:6px"><input type="date" name="due" value="'+esc(p.due)+'" style="flex:1"><select name="dateId" style="flex:1" hidden>'+dOpts(p.dateId)+'</select></div>'+(dates.length?'':'<small class="muted">Cadastre datas importantes na aba Datas para ligá-las aqui.</small>')+'</div>'+
+    '<div class="f"><span>Depois do prazo</span>'+
+      [['forever','Continuar para sempre','intervalos longos que crescem se você acerta e encurtam se erra'],['date','Ligar a outra data importante',''],['new','Novo prazo (outra data)',''],['none','Parar de revisar','']].map(x=>'<label class="chip cb" style="display:flex;align-items:flex-start;margin:2px 0"><input type="radio" name="after" value="'+x[0]+'" '+(aft===x[0]?'checked':'')+'><span>'+x[1]+(x[2]?' <small class="muted">'+x[2]+'</small>':'')+'</span></label>').join('')+
+      '<select name="nextDateId" '+(aft==='date'?'':'hidden')+'>'+dOpts(p.nextDateId)+'</select><input type="date" name="nextDue" value="'+esc(p.nextDue)+'" '+(aft==='new'?'':'hidden')+'></div>'+
+    '<div class="f"><span>Focos <small>as notas deles seguem este prazo</small></span>'+focoPickHTML('rvpfoco',p.focoIds)+'</div>'+
+    '<div class="f"><span>Notas <small>escolha notas avulsas</small></span>'+pickerHTML('rvpnote',S.notes.filter(n=>n.type==='nota'||n.type==='caso').map(n=>({id:n.id,label:n.title||'Sem título'})),S.notes.filter(n=>n.rvp===p.id&&p0).map(n=>n.id),'Escolher notas')+'</div>'+
+    '<div class="ff">'+(p0?'<button type="button" class="btn danger" data-a="rvp-del" data-id="'+p0.id+'">Excluir</button>':'')+'<span class="sp"></span><button type="button" class="btn" data-a="rvp-list">Cancelar</button><button class="btn primary">Salvar</button></div></form>');
+  const f=$('#fRvp'),upd=()=>{const k=f.elements.kind.value,a=f.elements.after.value;f.elements.due.hidden=k!=='date';f.elements.dateId.hidden=k!=='imp';f.elements.nextDateId.hidden=a!=='date';f.elements.nextDue.hidden=a!=='new';};
+  upd();f.addEventListener('change',upd);
+  f.addEventListener('submit',ev=>{
+    ev.preventDefault();const E=f.elements,k=E.kind.value;
+    const d={name:E.name.value.trim(),due:k==='date'?E.due.value:'',dateId:k==='imp'?E.dateId.value:'',after:E.after.value,nextDateId:E.after.value==='date'?E.nextDateId.value:'',nextDue:E.after.value==='new'?E.nextDue.value:'',focoIds:pickedValues(f,'rvpfoco')};
+    if(!d.name){E.name.focus();return;}
+    if(!d.due&&!d.dateId){toast('Escolha a data do prazo.');return;}
+    let pl=p0;if(pl)Object.assign(pl,d);else{pl=normRvPlan(d);S.rvplans=S.rvplans||[];S.rvplans.push(pl);}
+    const sel=new Set(pickedValues(f,'rvpnote'));S.notes.forEach(n=>{if(sel.has(n.id))n.rvp=pl.id;else if(n.rvp===pl.id)delete n.rvp;});
+    save();rvpListDlg();toast('Prazo salvo.');
+  });
+}
+function rvpPickDlg(nid){
+  const n=noteById(nid);if(!n)return;const cur=n.rvp==='-'?'-':(n.rvp&&rvpById(n.rvp)?n.rvp:'');
+  openModal('<div class="form"><div class="fh"><h2>Prazo desta nota</h2><button class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><p class="muted small" style="margin:0 0 8px">'+esc(n.title||'Nota')+'</p>'+
+    '<label class="f">Prazo<select id="rvpSel"><option value="" '+(cur===''?'selected':'')+'>Automático (pelo foco da nota)</option><option value="-" '+(cur==='-'?'selected':'')+'>Sem prazo (ritmo normal)</option>'+(S.rvplans||[]).map(p=>'<option value="'+p.id+'" '+(cur===p.id?'selected':'')+'>'+esc(p.name||'Sem nome')+'</option>').join('')+'</select></label>'+
+    '<div class="ff"><button type="button" class="btn" data-a="rvp-list">Gerenciar prazos</button><span class="sp"></span><button class="btn primary" data-a="rvp-pick-go" data-id="'+n.id+'">Salvar</button></div></div>');
+}
+
 function renderRevisoes(){
   const T=todayISO(),c=rvCfg(),tab=UI.rvTab||'hoje';
   const all=reviewList(addISO(T,-45),addISO(T,60)).filter(rvPass);
   const dueNow=all.filter(r=>!r.done&&r.date<=T),next=all.filter(r=>!r.done&&r.date>T),dn=all.filter(r=>r.done).reverse();
   const wkEnd=addISO(T,6),sum=a=>a.reduce((x,r)=>x+Math.max(0,r.min-(r.spent||0)),0),wk=all.filter(r=>!r.done&&r.date<=wkEnd);
   const doneToday=all.filter(r=>r.done&&((r.key.split('|')[0]==='rf')?r.date===T:(S.prefs.rvDone||{})[r.key]===T)).length,totalToday=dueNow.length+doneToday,pct=totalToday?Math.round(doneToday/totalToday*100):0;
-  let h='<div class="rvhead"><div class="rvring" style="--p:'+pct+'"><span>'+(totalToday?pct+'%':'-')+'</span></div><div><h2 class="vt">Revisões para fazer</h2><div class="muted"><b>'+doneToday+'</b> de '+totalToday+' itens hoje | '+sum(dueNow)+' min previstos | '+sum(wk)+' min nos próximos 7 dias</div></div><span class="sp" style="flex:1"></span><button class="btn rvturbo" data-a="anki-start">'+ic('zap',15)+' Revisão ativa</button>'+pgBtn('revisoes','Organizar com o Pingado')+'</div>'+(c.on?'':'<p class="muted small" style="margin:0 0 12px">As revisões estão desligadas.</p>')+
+  let h='<div class="rvhead"><div class="rvring" style="--p:'+pct+'"><span>'+(totalToday?pct+'%':'-')+'</span></div><div><h2 class="vt">Revisões para fazer</h2><div class="muted"><b>'+doneToday+'</b> de '+totalToday+' itens hoje | '+sum(dueNow)+' min previstos | '+sum(wk)+' min nos próximos 7 dias</div></div><span class="sp" style="flex:1"></span><button class="btn" data-a="rvp-list" title="Prazo de revisão (prova, data importante) e depois dele">'+ic('calendar',15)+' Prazos</button><button class="btn rvturbo" data-a="anki-start">'+ic('zap',15)+' Revisão ativa</button>'+pgBtn('revisoes','Organizar com o Pingado')+'</div>'+(c.on?'':'<p class="muted small" style="margin:0 0 12px">As revisões estão desligadas.</p>')+
     '<div class="toolbar"><div class="seg">'+[['hoje','Hoje e atrasadas ('+dueNow.length+')'],['prox','Próximas ('+next.length+')'],['feitas','Concluídas ('+dn.length+')'],['cfg','Ajustes']].map(v=>'<button class="'+(tab===v[0]?'on':'')+'" data-a="rv-tab" data-v="'+v[0]+'">'+v[1]+'</button>').join('')+'</div><span class="sp"></span><div class="seg" aria-label="Modo de exibição"><button class="'+(rvView()==='cards'?'on':'')+'" data-a="rv-view" data-v="cards">Cartões</button><button class="'+(rvView()==='list'?'on':'')+'" data-a="rv-view" data-v="list">Lista</button></div></div>';
   if(tab==='cfg')return h+rvSettingsHTML();
   h+='<div class="nfbar tfbar"><label class="nfsel"><span>Categoria</span><select id="rvcatSel"><option value="">Todas</option>'+catTreeOpts(UI.rvCat)+'</select></label>'+
@@ -13974,14 +14070,18 @@ Object.assign(ACT,{
     f.addEventListener('submit',ev=>{ev.preventDefault();const by=f.elements.by.value,v=by==='place'?f.elements.place.value.trim():f.elements.cat.value,ids=$$('input[name=ri]:checked',f).map(i=>i.value);if(!v||!ids.length){toast('Escolha o local ou a categoria e ao menos um objeto.');return;}S.bagRules.push({id:uid(),by:by,value:v,itemIds:ids});save();closeModal();renderMain();});
   },
   'rule-del'(el){S.bagRules=(S.bagRules||[]).filter(r=>r.id!==el.dataset.id);save();renderMain();},
-  'anki-start'(){const q=ankiQueue();UI.anki={q:q,i:0,show:false};openModal(ankiHTML());},
+  'anki-start'(el){const q=ankiQueue(el&&el.dataset&&el.dataset.p||'');if(!q.length){toast('Nada para revisar agora neste prazo.');return;}UI.anki={q:q,i:0,show:false};openModal(ankiHTML());},
   'anki-show'(){if(!UI.anki)return;UI.anki.show=true;openModal(ankiHTML());},
   'anki-grade'(el){
-    const a=UI.anki;if(!a)return;const id=a.q[a.i],g=Number(el.dataset.g),e=S.revx[id]||{lv:-1};
-    const lv=g===0?0:Math.min(ANKI_IV.length-1,Math.max(0,(e.lv<0?0:e.lv)+(g===1?1:2)));
-    const iv=ANKI_IV[lv];S.revx[id]={lv:lv,iv:iv,last:todayISO(),due:addISO(todayISO(),iv)};save();
+    const a=UI.anki;if(!a)return;const id=a.q[a.i],g=Number(el.dataset.g),n=noteById(id),e=S.revx[id]||{lv:-1,w:0};
+    const r=rvxNext(n?rvPlanOf(n):null,e,g,todayISO());S.revx[id]={lv:r.lv,iv:r.iv,w:r.w,last:r.last,due:r.due};save();
     a.i++;a.show=false;if(a.i>=a.q.length){UI.anki=null;closeModal();toast('Revisão ativa concluída. As próximas estão na aba Revisões.');rerender();}else openModal(ankiHTML());
   },
+  'rvp-list'(){rvpListDlg();},
+  'rvp-new'(){rvpForm('');},'rvp-edit'(el){rvpForm(el.dataset.id);},
+  'rvp-del'(el){const p=rvpById(el.dataset.id);if(!p)return;askConfirm('Excluir o prazo “'+(p.name||'sem nome')+'”?','As notas dele voltam ao ritmo normal de revisão (sem prazo).',()=>{S.rvplans=S.rvplans.filter(x=>x!==p);S.notes.forEach(n=>{if(n.rvp===p.id)delete n.rvp;});save();rvpListDlg();});},
+  'rvp-pick'(el){rvpPickDlg(el.dataset.id);},
+  'rvp-pick-go'(el){const n=noteById(el.dataset.id),v=($('#rvpSel')||{}).value;if(!n)return;if(v==='')delete n.rvp;else n.rvp=v;n.updated=Date.now();save();if(UI.anki)openModal(ankiHTML());else closeModal();},
   'pl-cross'(){
     const week=UI.cwk||curFoodWeek(),items=shopItems(week),total=r2(items.reduce((a,i)=>a+i.est,0)),days=weekDays(week);
     const has=S.meals.some(m=>days.some(d=>d.iso===m.date)&&m.kind==='recipe');
