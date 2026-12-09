@@ -2895,6 +2895,8 @@ html[data-contrast="high"] :focus-visible{outline-width:3px}
 .dsk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line3);background:var(--card);color:#fff;flex:none}.dsk.on{background:var(--accf);border-color:var(--accf)}
 .dskp{position:absolute;top:8px;left:8px}.gtile.sel,.lrow.sel,.dcard.sel{outline:2px solid var(--accf);outline-offset:-2px;background:var(--accs)}
 .dcard .dh .dsk{margin-right:8px}
+.toolbar .btn.on{background:var(--pbg);border-color:var(--pbd);color:var(--pfg)}.crow[role=checkbox]{cursor:pointer}.crow.sel{outline:2px solid var(--accf);outline-offset:-2px;background:var(--accs)}.crow .dsk{margin-right:2px}
+.psdlg .pslist{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px}.psdlg .pslist div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.psdlg .pslist small{color:var(--mut)}
 .qbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--line2);margin:0 0 4px}.qbar i{display:block;height:100%}
 .crsfoc{display:inline-flex;gap:4px;flex-wrap:wrap}.crsfrac{font-size:12px;font-weight:600;color:var(--pfg);background:var(--pbg);border-radius:999px;padding:1px 8px}
 .crsflash{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#9A5B00;background:#FFF0C7;border-radius:999px;padding:1px 8px}
@@ -11960,15 +11962,18 @@ function estoqueHTML(){
   const loc=UI.cloc||'',rows=all.filter(x=>!loc||pantryLoc(x.p)===loc).sort((a,b)=>a.i.name.localeCompare(b.i.name,'pt-BR'));
   const cnt=l=>all.filter(x=>pantryLoc(x.p)===l).length;
   let h='<div class="toolbar"><div class="sbox" style="max-width:300px">'+ic('search',15)+'<input id="cuq" type="search" placeholder="Buscar ingrediente" value="'+esc(UI.cq||'')+'"></div>'+
-    '<div class="frow"><button class="btn primary" data-a="pa-add">'+ic('plus',15)+' Adicionar</button><button class="btn" data-a="ig-manage">'+ic('dollar',15)+' Valores</button></div></div>'+
+    '<div class="frow"><button class="btn primary" data-a="pa-add">'+ic('plus',15)+' Adicionar</button><button class="btn'+(UI.psel?' on':'')+'" data-a="pa-sel" title="Selecionar vários ingredientes">'+ic('check',15)+' Selecionar</button><button class="btn" data-a="ig-manage">'+ic('dollar',15)+' Valores</button></div></div>'+
     '<div class="seg" style="margin-bottom:12px">'+[['','Todos ('+all.length+')',null]].concat(ING_LOCS.map(l=>[l[0],l[0]+' ('+cnt(l[0])+')',l[1]])).map(v=>'<button class="'+(loc===v[0]?'on':'')+'" data-a="set" data-k="cloc" data-v="'+esc(v[0])+'">'+(v[2]?ic(v[2],14):'')+esc(v[1])+'</button>').join('')+'</div>';
+  const sel=UI.psel||null;
+  UI.pselList=rows.map(x=>x.p.id);if(sel)Object.keys(sel).forEach(id=>{if(UI.pselList.indexOf(id)<0)delete sel[id];}); // só vale o que está visível
+  if(sel)h+=pselBar();
   if(!rows.length)return h+'<div class="empty">'+(q?'Nenhum ingrediente encontrado.':'Nada por aqui.')+'<br><button class="btn primary" data-a="pa-add">'+ic('plus',15)+' Adicionar ingrediente</button></div>';
   const groups={};rows.forEach(x=>{const c=ingCatOf(x.i);(groups[c]=groups[c]||[]).push(x);});
-  const row=x=>'<div class="crow"><span class="lki">'+ic((ING_CATS.find(c=>c[0]===ingCatOf(x.i))||[])[1]||'igOutros',16)+'</span><div class="cprev"><b>'+esc(x.i.name)+'</b>'+(loc?'':'<span class="muted small">'+esc(pantryLoc(x.p))+'</span>')+'</div>'+
+  const row=x=>'<div class="crow'+(sel&&sel[x.p.id]?' sel':'')+'"'+(sel?' data-a="pa-pick" data-id="'+x.p.id+'" role="checkbox" aria-checked="'+!!sel[x.p.id]+'" tabindex="0"':'')+'>'+(sel?'<span class="dsk '+(sel[x.p.id]?'on':'')+'" aria-hidden="true">'+(sel[x.p.id]?ic('check',12):'')+'</span>':'')+'<span class="lki">'+ic((ING_CATS.find(c=>c[0]===ingCatOf(x.i))||[])[1]||'igOutros',16)+'</span><div class="cprev"><b>'+esc(x.i.name)+'</b>'+(loc?'':'<span class="muted small">'+esc(pantryLoc(x.p))+'</span>')+'</div>'+
     '<span class="qtychip '+(x.p.gosto?'g':'')+'">'+fmtQty(Number(x.p.qty)||0,x.i.unit,x.p.gosto)+'</span>'+
     (x.p.exp?(()=>{const d=Math.round((parseISO(x.p.exp)-parseISO(todayISO()))/864e5);return '<span class="mst '+(d<0?'s-buy':d<=3?'s-buy':'')+'" title="Validade '+esc(x.p.exp)+'">'+(d<0?'Vencido':d===0?'Vence hoje':d<=7?'Vence em '+d+' d':fmtDM(x.p.exp))+'</span>';})():'')+
     (!x.p.gosto&&ingMin(x.i)>0&&(Number(x.p.qty)||0)<ingMin(x.i)-0.0001?'<span class="mst s-buy" title="Abaixo do mínimo de '+fmtQty(ingMin(x.i),x.i.unit)+': está na lista de mercado">Baixo</span>':'')+
-    '<span class="tact"><button class="icon-btn sm" data-a="pa-use" data-id="'+x.p.id+'" aria-label="Registrar consumo" title="Registrar consumo">'+ic('minus',15)+'</button><button class="icon-btn sm" data-a="pa-edit" data-id="'+x.p.id+'" aria-label="Alterar" title="Alterar">'+ic('edit',15)+'</button><button class="icon-btn sm" data-a="pa-del" data-id="'+x.p.id+'" aria-label="Remover" title="Remover">'+ic('trash',15)+'</button></span></div>';
+    (sel?'':'<span class="tact"><button class="icon-btn sm" data-a="pa-use" data-id="'+x.p.id+'" aria-label="Registrar consumo" title="Registrar consumo">'+ic('minus',15)+'</button><button class="icon-btn sm" data-a="pa-edit" data-id="'+x.p.id+'" aria-label="Alterar" title="Alterar">'+ic('edit',15)+'</button><button class="icon-btn sm" data-a="pa-del" data-id="'+x.p.id+'" aria-label="Remover" title="Remover">'+ic('trash',15)+'</button></span>')+'</div>';
   return h+ING_CATS.filter(c=>groups[c[0]]).map(c=>'<section class="igroup"><h4>'+ic(c[1],16)+esc(c[0])+' <span class="count">'+groups[c[0]].length+'</span></h4><div class="card">'+groups[c[0]].map(row).join('')+'</div></section>').join('');
 }
 
@@ -12096,6 +12101,57 @@ function foodSection(o){
 const ingDatalist=()=>'<datalist id="ingNames">'+S.ingr.map(i=>'<option value="'+esc(i.name)+'">').join('')+'</datalist>';
 const packOf=u=>u==='un'?1:1000;
 const unitName=u=>u==='un'?'unidades':u;
+
+/* ----- estoque: seleção de vários ingredientes (Local, Quantidade, Validade, Mínimo, Excluir) ----- */
+const pselIds=()=>Object.keys(UI.psel||{}).filter(id=>UI.psel[id]&&S.pantry.some(p=>p.id===id));
+const pselItems=()=>pselIds().map(id=>S.pantry.find(p=>p.id===id)).map(p=>({p:p,i:ingById(p.ingId)})).filter(x=>x.i);
+function pselBar(){
+  const n=pselIds().length,off=n?'':' disabled';
+  return '<div class="dselbar" role="toolbar" aria-label="Ações em lote"><b>'+n+' selecionado'+(n===1?'':'s')+'</b><button class="btn sm ghost" data-a="pa-all">Selecionar tudo ('+(UI.pselList||[]).length+')</button>'+(n?'<button class="btn sm ghost" data-a="pa-none">Limpar</button>':'')+'<span class="sp"></span>'+
+    '<button class="btn sm" data-a="pa-qty"'+off+'>'+ic('edit',14)+' Quantidade</button><button class="btn sm" data-a="pa-loc"'+off+'>'+ic('bag',14)+' Local</button><button class="btn sm" data-a="pa-exp"'+off+'>'+ic('calendar',14)+' Validade</button><button class="btn sm" data-a="pa-minq"'+off+'>'+ic('cart',14)+' Mínimo</button><button class="btn sm danger" data-a="pa-delsel"'+off+'>'+ic('trash',14)+' Excluir</button><button class="btn sm primary" data-a="pa-off">Concluir</button></div>';
+}
+const pselHead=(t,n)=>'<div class="fh"><h2>'+t+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><p class="muted small" style="margin:0">'+n+(n===1?' ingrediente selecionado.':' ingredientes selecionados.')+'</p>';
+const pselFoot='<div class="ff"><span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn primary">Aplicar</button></div>';
+function pselQtyDlg(){
+  const it=pselItems();if(!it.length)return;
+  openModal('<form id="fPsQ" class="form psdlg">'+pselHead('Quantidade',it.length)+
+    '<div class="frow"><label class="chip cb"><input type="radio" name="mode" value="add" checked><span>Somar</span></label><label class="chip cb"><input type="radio" name="mode" value="sub"><span>Tirar (consumo)</span></label><label class="chip cb"><input type="radio" name="mode" value="set"><span>Definir</span></label></div>'+
+    '<label class="f">Quantidade <small>na unidade de cada ingrediente (g, mL ou un)</small><input name="qty" inputmode="decimal" required autocomplete="off" placeholder="0"></label>'+
+    '<div class="pslist" id="psPrev"></div><p class="muted small" style="margin:0">Itens marcados como "à gosto" não têm quantidade e ficam como estão. Ao chegar a zero, o item sai do estoque.</p>'+pselFoot+'</form>');
+  const f=$('#fPsQ'),E=f.elements,calc=x=>{const q=numIn(E.qty.value),m=E.mode.value,c=Number(x.p.qty)||0;return m==='add'?c+q:m==='sub'?Math.max(0,c-q):q;};
+  const prev=()=>{$('#psPrev').innerHTML=it.slice(0,40).map(x=>'<div><span>'+esc(x.i.name)+'</span><small>'+(x.p.gosto?'à gosto':fmtQty(Number(x.p.qty)||0,x.i.unit)+' → '+fmtQty(r2(calc(x)),x.i.unit))+'</small></div>').join('')+(it.length>40?'<div><small>e mais '+(it.length-40)+'…</small></div>':'');};
+  f.addEventListener('input',prev);f.addEventListener('change',prev);prev();setTimeout(()=>{try{E.qty.focus();}catch(e){}},40);
+  f.addEventListener('submit',e=>{
+    e.preventDefault();const q=numIn(E.qty.value),m=E.mode.value;if(!(q>0)&&m!=='set'){toast('Informe a quantidade.');return;}
+    let skip=0;const ids=[];
+    it.forEach(x=>{
+      if(x.p.gosto){skip++;return;}
+      const v=r2(calc(x));ids.push(x.i.id);
+      if(v<=0.0005)S.pantry=S.pantry.filter(p=>p!==x.p);else x.p.qty=v;
+    });
+    UI.psel={};foodSave();closeModal();rerender();
+    const lw=lowNames(ids);toast((it.length-skip)+' ingrediente(s) atualizado(s).'+(skip?' '+skip+' "à gosto" ficaram como estavam.':'')+(lw.length?' Abaixo do mínimo, foram para a lista de mercado: '+lw.join(', ')+'.':''));
+  });
+}
+function pselLocDlg(){
+  const it=pselItems();if(!it.length)return;
+  openModal('<form id="fPsL" class="form psdlg">'+pselHead('Mudar de local',it.length)+
+    '<div class="frow">'+ING_LOCS.map((l,k)=>'<label class="chip cb"><input type="radio" name="loc" value="'+esc(l[0])+'" '+(k===0?'checked':'')+'><span>'+ic(l[1],14)+' '+esc(l[0])+'</span></label>').join('')+'</div>'+pselFoot+'</form>');
+  $('#fPsL').addEventListener('submit',e=>{e.preventDefault();const v=e.target.elements.loc.value;it.forEach(x=>{x.p.loc=v;});UI.psel={};foodSave();closeModal();rerender();toast(it.length+' ingrediente(s) movido(s) para '+v+'.');});
+}
+function pselExpDlg(){
+  const it=pselItems();if(!it.length)return;
+  openModal('<form id="fPsE" class="form psdlg">'+pselHead('Validade',it.length)+
+    '<label class="f">Vence em<input type="date" name="exp"></label><label class="chip cb"><input type="checkbox" name="none"><span>Sem validade (apagar a data)</span></label>'+pselFoot+'</form>');
+  $('#fPsE').addEventListener('submit',e=>{e.preventDefault();const E=e.target.elements,v=E.none.checked?'':E.exp.value;if(!E.none.checked&&!v){toast('Escolha a data ou marque "Sem validade".');return;}it.forEach(x=>{x.p.exp=v;});UI.psel={};foodSave();closeModal();rerender();toast('Validade '+(v?'definida':'removida')+' em '+it.length+' ingrediente(s).');});
+}
+function pselMinDlg(){
+  const it=pselItems();if(!it.length)return;
+  openModal('<form id="fPsM" class="form psdlg">'+pselHead('Estoque mínimo',it.length)+
+    '<label class="f">Mínimo, em embalagens <small>0 = sem mínimo</small><input name="m" inputmode="decimal" required autocomplete="off" placeholder="1"></label><p class="muted small" style="margin:0">Quando o estoque ficar abaixo do mínimo, o ingrediente vai sozinho para a lista de mercado.</p>'+pselFoot+'</form>');
+  setTimeout(()=>{try{$('#fPsM').elements.m.focus();}catch(e){}},40);
+  $('#fPsM').addEventListener('submit',e=>{e.preventDefault();const v=Math.max(0,numIn(e.target.elements.m.value));it.forEach(x=>{x.i.minPk=v;});UI.psel={};foodSave();closeModal();rerender();const lw=lowNames(it.map(x=>x.i.id));toast('Mínimo '+(v>0?'de '+fmtN(v)+' embalagem(ns) definido':'removido')+' em '+it.length+' ingrediente(s).'+(lw.length?' Abaixo do mínimo agora: '+lw.slice(0,6).join(', ')+(lw.length>6?'…':'')+'.':''));});
+}
 
 /* ----- estoque: adicionar, alterar ----- */
 function newIngFields(){
@@ -12420,7 +12476,7 @@ Object.assign(ACT,{
     if(a&&a.shop){const k=el.dataset.key;if(a.done[k])return undoShop(a,k);return openShopDone(a,k);}
     return _toggleOcc(el,e);
   },
-  'cu-sub'(el){UI.csub=el.dataset.v;UI.cq='';UI.crec='';renderMain();},
+  'cu-sub'(el){UI.csub=el.dataset.v;UI.cq='';UI.crec='';UI.psel=null;renderMain();},
   'cu-goto'(el){UI.tab='cul';UI.csub=el.dataset.v||'plano';if(el.dataset.week)UI.cwk=el.dataset.week;closeModal();renderTabs();renderMain();window.scrollTo(0,0);},
   /* estoque */
   'pa-add'(){openPantry('');},
@@ -12428,6 +12484,19 @@ Object.assign(ACT,{
   'pa-del'(el){
     const p=S.pantry.find(x=>x.id===el.dataset.id);if(!p)return;
     askConfirm('Excluir "'+ingName(p.ingId)+'" do estoque?','O ingrediente continua cadastrado em "Ingredientes possíveis".',()=>{S.pantry=S.pantry.filter(x=>x!==p);foodSave();closeModal();rerender();},'Excluir');
+  },
+  'pa-sel'(){UI.psel=UI.psel?null:{};renderMain();},
+  'pa-off'(){UI.psel=null;renderMain();},
+  'pa-pick'(el){if(!UI.psel)return;const id=el.dataset.id;if(UI.psel[id])delete UI.psel[id];else UI.psel[id]=1;renderMain();},
+  'pa-all'(){UI.psel=UI.psel||{};(UI.pselList||[]).forEach(id=>{UI.psel[id]=1;});renderMain();},
+  'pa-none'(){UI.psel={};renderMain();},
+  'pa-qty'(){pselQtyDlg();},
+  'pa-loc'(){pselLocDlg();},
+  'pa-exp'(){pselExpDlg();},
+  'pa-minq'(){pselMinDlg();},
+  'pa-delsel'(){
+    const ids=pselIds();if(!ids.length)return;const set=new Set(ids);
+    askConfirm('Excluir '+ids.length+(ids.length===1?' ingrediente':' ingredientes')+' do estoque?','Eles continuam cadastrados em "Ingredientes possíveis".',()=>{S.pantry=S.pantry.filter(p=>!set.has(p.id));UI.psel={};foodSave();closeModal();rerender();toast(ids.length+' ingrediente(s) removido(s) do estoque.');},'Excluir');
   },
   'ig-manage'(){openIngManager();},
   'ig-edit'(el){openIngForm(el.dataset.id);},
