@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="w_bg">#FFFFFFFF</color>
-    <color name="w_tx">#FF16181D</color>
-    <color name="w_mut">#FF5F6776</color>
-    <color name="w_line">#FFE7E9EE</color>
-    <color name="w_acc">#FF2547D0</color>
-    <color name="w_chip">#FFEEF1FC</color>
+    <color name="w_tx">#FF18203A</color>
+    <color name="w_mut">#FF5B6478</color>
+    <color name="w_line">#FFE8ECF2</color>
+    <color name="w_acc">#FF3B57C9</color>
+    <color name="w_chip">#FFE8EDFB</color>
     <color name="w_pgb">#FF946C4A</color>
     <color name="w_pge">#FFFFFFFF</color>
 </resources>
