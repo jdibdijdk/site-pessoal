@@ -3,20 +3,22 @@ package br.rotina.widgets;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
-/** Monta as linhas de cada widget a partir do resumo (uma informação por linha). */
+/** Monta as linhas de cada widget a partir do resumo: a mesma cor, ícone e Foco que o site mostra em cada item. */
 final class Frente {
+    static final int NORMAL = 0, RESUMO = 1, TAREFA = 2, HABITO = 3, NOTA = 4;
+
     static final class Linha {
-        final String texto, meta, link;
-        final boolean feito, titulo;
-        Linha(String texto, String meta, String link, boolean feito, boolean titulo) {
-            this.texto = texto; this.meta = meta; this.link = link; this.feito = feito; this.titulo = titulo;
-        }
+        boolean titulo, feito, longo;
+        int tipo = NORMAL;
+        int alerta; // 0 normal, 1 hoje, 2 atrasada (cor do texto de prazo)
+        String texto = "", meta = "", curto = "", direita = "", link = "";
+        String cor = "", icone = "", tipoIcone = "", foco = "", focoCor = "", focoIcone = "";
+        final List<String> detalhes = new ArrayList<>();
     }
 
     String nome = "", sub = "", abrir = "";
@@ -56,6 +58,54 @@ final class Frente {
     private static String enc(String s) {
         try { return java.net.URLEncoder.encode(s, "UTF-8"); } catch (Exception e) { return s; }
     }
+    private static int min(String hm) {
+        String[] p = hm.split(":");
+        try { return Integer.parseInt(p[0]) * 60 + (p.length > 1 ? Integer.parseInt(p[1]) : 0); } catch (Exception e) { return 0; }
+    }
+    private static String duracao(int m) {
+        return m < 60 ? m + "min" : (m / 60) + "h" + (m % 60 != 0 ? String.format(Locale.US, "%02d", m % 60) : "");
+    }
+
+    /** Foco (nome, cor da área e ícone) e cor do item, como o site mostra. */
+    private static void enfeite(Linha l, JSONObject x) {
+        l.cor = x.optString("c");
+        l.foco = x.optString("fo");
+        l.focoCor = x.optString("fc");
+        l.focoIcone = x.optString("fi");
+    }
+
+    /** Evento: linha com degradê da categoria; com mais de 3 horas leva todas as informações, como o cartão da grade. */
+    private static Linha evento(JSONObject x, String link) {
+        Linha l = new Linha();
+        l.texto = x.optString("t");
+        l.link = link;
+        l.feito = x.optInt("ok") == 1;
+        l.icone = x.optString("i", "calendar");
+        enfeite(l, x);
+        String hora = x.optString("s") + "–" + x.optString("e"), p = x.optString("p"), cn = x.optString("cn");
+        l.curto = hora;
+        l.meta = hora + (!p.isEmpty() ? " · " + p : !cn.isEmpty() ? " · " + cn : "");
+        if (x.optInt("lg") == 1) {
+            l.longo = true;
+            String kd = x.optString("kd");
+            l.detalhes.add(duracao(min(x.optString("e")) - min(x.optString("s"))) + (kd.isEmpty() ? "" : " · " + kd) + (x.optInt("wk") == 1 ? " · toda semana" : ""));
+            String cp = x.optString("cp", cn);
+            if (!cp.isEmpty()) l.detalhes.add(cp);
+            String dc = x.optString("dc");
+            if (!dc.isEmpty() && !cp.contains(dc)) l.detalhes.add(dc);
+            String te = x.optString("te");
+            if (!te.isEmpty()) l.detalhes.add(te);
+            JSONArray ob = x.optJSONArray("ob");
+            for (int i = 0; ob != null && i < ob.length(); i++) l.detalhes.add("• " + ob.optString(i));
+            JSONArray lv = x.optJSONArray("lv");
+            if (lv != null && lv.length() > 0) {
+                StringBuilder b = new StringBuilder("Levar: ");
+                for (int i = 0; i < lv.length(); i++) b.append(i > 0 ? ", " : "").append(lv.optString(i));
+                l.detalhes.add(b.toString());
+            }
+        }
+        return l;
+    }
 
     static Frente montar(String f, JSONObject s) {
         Frente r = new Frente();
@@ -70,14 +120,14 @@ final class Frente {
         switch (f) {
             case "hoje": {
                 r.nome = "Hoje"; r.abrir = "?tab=painel";
-                int total = 0, feitos = 0;
+                int total = 0, feitos = 0, quantos = 0;
                 for (int i = 0; i < ev.length(); i++) {
                     JSONObject x = ev.optJSONObject(i);
                     if (x == null || !T.equals(x.optString("d"))) continue;
                     total++;
                     if (x.optInt("ok") == 1) { feitos++; continue; }
                     if (x.optString("e").compareTo(agora()) < 0) continue;
-                    if (r.linhas.size() < 4) r.linhas.add(new Linha(x.optString("t"), x.optString("s") + "–" + x.optString("e"), "?tab=semana&d=" + T, false, false));
+                    if (quantos < 4) { r.linhas.add(evento(x, "?tab=semana&d=" + T)); quantos++; }
                 }
                 int nt = 0;
                 for (int i = 0; i < tasks.length(); i++) {
@@ -91,8 +141,8 @@ final class Frente {
                     nh++; total++;
                     if (x.optInt("ok") == 1) { hf++; feitos++; }
                 }
-                if (nt > 0) r.linhas.add(new Linha(nt + (nt == 1 ? " tarefa para hoje" : " tarefas para hoje"), "", "?tab=tarefas", false, false));
-                if (nh > 0) r.linhas.add(new Linha("Hábitos: " + hf + " de " + nh, "", "?tab=habitos", false, false));
+                if (nt > 0) r.linhas.add(resumo(nt + (nt == 1 ? " tarefa para hoje" : " tarefas para hoje"), "tasks", "?tab=tarefas"));
+                if (nh > 0) r.linhas.add(resumo("Hábitos: " + hf + " de " + nh, "sprout", "?tab=habitos"));
                 if (total > 0) { r.progresso = feitos * 100 / total; r.sub = feitos + "/" + total; }
                 r.vazio = "Nada pendente hoje.";
                 break;
@@ -101,15 +151,17 @@ final class Frente {
                 r.nome = "Semana"; r.abrir = "?tab=semana";
                 for (int k = 0; k < 2; k++) {
                     String d = mais(T, k);
-                    r.linhas.add(new Linha(dia(d, T).toUpperCase(new Locale("pt", "BR")), "", "?tab=semana&d=" + d, false, true));
+                    Linha h = new Linha();
+                    h.titulo = true; h.texto = dia(d, T).toUpperCase(new Locale("pt", "BR")); h.link = "?tab=semana&d=" + d;
+                    r.linhas.add(h);
                     int n = 0;
                     for (int i = 0; i < ev.length() && n < (k == 0 ? 3 : 2); i++) {
                         JSONObject x = ev.optJSONObject(i);
                         if (x == null || !d.equals(x.optString("d"))) continue;
                         n++;
-                        r.linhas.add(new Linha(x.optString("t"), x.optString("s") + "–" + x.optString("e"), "?tab=semana&d=" + d, x.optInt("ok") == 1, false));
+                        r.linhas.add(evento(x, "?tab=semana&d=" + d));
                     }
-                    if (n == 0) r.linhas.add(new Linha("Sem eventos", "", "?tab=semana&d=" + d, false, false));
+                    if (n == 0) r.linhas.add(resumo("Sem eventos", "calendar", "?tab=semana&d=" + d));
                 }
                 break;
             }
@@ -119,9 +171,19 @@ final class Frente {
                 for (int i = 0; i < tasks.length() && r.linhas.size() < 6; i++) {
                     JSONObject x = tasks.optJSONObject(i);
                     if (x == null) continue;
-                    String d = x.optString("d"), m = d.isEmpty() ? "" : (d.compareTo(T) < 0 ? "Atrasada" : dia(d, T));
+                    Linha l = new Linha();
+                    l.tipo = TAREFA; l.texto = x.optString("t"); l.link = "?tab=tarefas";
+                    enfeite(l, x);
+                    String d = x.optString("d"), cn = x.optString("cn"), m = "";
+                    if (!d.isEmpty()) {
+                        boolean atrasada = d.compareTo(T) < 0;
+                        m = atrasada ? "Atrasada" : dia(d, T);
+                        l.alerta = atrasada ? 2 : d.equals(T) ? 1 : 0;
+                    }
                     if (!x.optString("h").isEmpty()) m += " " + x.optString("h");
-                    r.linhas.add(new Linha(x.optString("t"), m, "?tab=tarefas", false, false));
+                    l.curto = m.trim();
+                    l.meta = (m.trim() + (cn.isEmpty() ? "" : (m.isEmpty() ? "" : " · ") + cn)).trim();
+                    r.linhas.add(l);
                 }
                 r.vazio = "Nenhuma tarefa pendente.";
                 break;
@@ -138,7 +200,9 @@ final class Frente {
                     if (r.linhas.size() < 6) {
                         String m = x.optString("s");
                         if (m.isEmpty() && x.optInt("m") > 0) m = x.optInt("m") + " min";
-                        r.linhas.add(new Linha((feito ? "✓  " : "") + x.optString("t"), m, "?tab=habitos", feito, false));
+                        Linha l = new Linha();
+                        l.tipo = HABITO; l.texto = x.optString("t"); l.meta = m; l.curto = m; l.feito = feito; l.link = "?tab=habitos";
+                        r.linhas.add(l);
                     }
                 }
                 if (n > 0) { r.progresso = ok * 100 / n; r.sub = ok + "/" + n; }
@@ -153,7 +217,11 @@ final class Frente {
                     long u = x.optLong("u");
                     String m = "";
                     if (u > 0) { Calendar c = Calendar.getInstance(); c.setTimeInMillis(u); m = dm(iso(c)); }
-                    r.linhas.add(new Linha(x.optString("t"), m, "?nota=" + enc(x.optString("id")), false, false));
+                    Linha l = new Linha();
+                    l.tipo = NOTA; l.texto = x.optString("t"); l.meta = m; l.curto = m; l.link = "?nota=" + enc(x.optString("id"));
+                    enfeite(l, x);
+                    l.tipoIcone = x.optString("i", "note");
+                    r.linhas.add(l);
                 }
                 r.vazio = "Nenhuma nota ainda.";
                 break;
@@ -163,7 +231,12 @@ final class Frente {
                 for (int i = 0; i < bills.length() && r.linhas.size() < 6; i++) {
                     JSONObject x = bills.optJSONObject(i);
                     if (x == null) continue;
-                    r.linhas.add(new Linha(x.optString("t"), dia(x.optString("d"), T) + " · " + x.optString("v"), "?tab=fin", false, false));
+                    String d = x.optString("d");
+                    Linha l = new Linha();
+                    l.texto = x.optString("t"); l.icone = "wallet"; l.cor = x.optString("c"); l.link = "?tab=fin";
+                    l.meta = dia(d, T); l.curto = l.meta; l.direita = x.optString("v");
+                    l.alerta = d.compareTo(T) < 0 ? 2 : d.equals(T) ? 1 : 0;
+                    r.linhas.add(l);
                 }
                 r.vazio = "Nenhuma conta nos próximos dias.";
             }
@@ -171,6 +244,9 @@ final class Frente {
         return r;
     }
 
-    @SuppressWarnings("unused")
-    static String moeda(double v) { return NumberFormat.getCurrencyInstance(new Locale("pt", "BR")).format(v); }
+    private static Linha resumo(String texto, String icone, String link) {
+        Linha l = new Linha();
+        l.tipo = RESUMO; l.texto = texto; l.icone = icone; l.link = link;
+        return l;
+    }
 }

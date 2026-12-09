@@ -3115,6 +3115,21 @@ html[data-theme="dark"] body.pgtint::before{background:linear-gradient(180deg,co
 .ev.ev2.evc .el-fc{display:flex;justify-content:center}
 .ev.ev2.evc .el-tt{display:-webkit-box;text-align:center}
 .ev.ev2 .ev-cat{position:absolute;top:3px;right:4px;opacity:.7;line-height:0;pointer-events:none}
+/* evento com mais de 3 h: todas as informações, alinhadas à esquerda, com quebra de linha (rola por dentro se for muita coisa) */
+.ev.ev2.evfull{justify-content:flex-start;align-items:stretch;text-align:left;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;gap:2px;padding-right:18px}
+.ev.ev2.evfull>*{flex:none;max-width:100%}
+.ev.ev2.evfull .el{display:flex;align-items:flex-start;gap:4px;white-space:normal;overflow:visible;text-overflow:clip;min-height:0;width:auto;text-align:left;font-size:11px;line-height:1.3;overflow-wrap:break-word;word-break:normal}
+.ev.ev2.evfull .elt{flex:1;min-width:0}
+.ev.ev2.evfull.nar2,.ev.ev2.evfull.nar3{padding:3px 4px 3px 6px}.ev.ev2.evfull.nar2 .ev-cat,.ev.ev2.evfull.nar3 .ev-cat{display:none}
+.ev.ev2.evfull .el .ic{flex:none;width:11px;height:11px;margin:2px 0 0;vertical-align:baseline}
+.ev.ev2.evfull .el-tm{font-weight:600;opacity:.9}
+.ev.ev2.evfull .el-kd{opacity:.8}
+.ev.ev2.evfull .el-tt{font-size:12.5px;font-weight:700;line-height:1.25;display:flex;-webkit-line-clamp:unset}
+.ev.ev2.evfull .el-fc{display:block;margin:1px 0}.ev.ev2.evfull .el-fc .fpill{display:flex;width:fit-content;max-width:100%;margin:0 0 2px;white-space:normal;line-height:1.25}.ev.ev2.evfull .el-fc .fpill span{white-space:normal;overflow:visible;text-overflow:clip}
+.ev.ev2.evfull .el-ct,.ev.ev2.evfull .el-ar{opacity:.9}
+.ev.ev2.evfull .el-dw,.ev.ev2.evfull .el-mt,.ev.ev2.evfull .el-ob{opacity:.95}
+.ev.ev2.evfull.nar2 .el,.ev.ev2.evfull.nar3 .el{font-size:10px}.ev.ev2.evfull.nar2 .el-tt,.ev.ev2.evfull.nar3 .el-tt{font-size:11px}
+@media(min-width:761px){.ev.ev2.evfull{padding:4px 16px 4px 7px}.ev.ev2.evfull .el{font-size:10.5px;min-height:0}.ev.ev2.evfull .el-tt{font-size:12px;line-height:15px}}
 .rvpcard{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}.rvph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .rvpchip small{opacity:.8;margin-left:4px}.ankibtns .btn{display:flex;flex-direction:column;align-items:center;line-height:1.2}.ankibtns .btn small{font-size:11px;font-weight:400;opacity:.8}
 /* ===== Carteira: verde entra, vermelho sai, azul guardado ===== */
@@ -4818,6 +4833,7 @@ function gridEvHTML(ev,lo,hi,span,print,pxh){
 // Bloco da grade na tela: uma informação por linha (horário, título, categoria, local, professor, o que levar, tarefas…),
 // cada uma em uma única linha; entram por ordem de importância até ocupar a altura real do evento.
 function gridEvCard(ev,o,a,pt,pos,act,tip,hpx){
+  if(ev.e-ev.s>180)return gridEvFull(ev,o,a,pt,pos,act,tip); // mais de 3 horas: cartão completo
   const nar=ev.n>1?Math.min(ev.n,3):1,lh=GRID_DESK?(nar===1?14:nar===2?13:12.5):(nar===1?17:nar===2?15.5:14.5),L=Math.max(1,Math.floor((hpx-(GRID_DESK?9:8))/lh));
   const bg=bagOf(a,o.date),ni=bg.itemIds.filter(i=>!bg.stow[i]).length+bg.extras.length,nt=S.tasks.filter(t=>!t.done&&t.activityIds.includes(a.id)).length;
   const kits=bg.itemIds.map(itemById).filter(i=>i&&i.container).map(i=>i.name);
@@ -4840,6 +4856,43 @@ function gridEvCard(ev,o,a,pt,pos,act,tip,hpx){
   const trv=TRV_KEYS.has(a.id+'|'+o.key);
   const cIc=a.catId?catIcon(a.catId):'';
   return '<div class="ev ev2 evc '+(nar>1?'nar'+nar+' ':'')+(o.done?'done':o.miss?'miss':'')+(trv?' trv':'')+'" style="'+pos+'"'+act+' title="'+esc(tip+(trv?' | pouco tempo de deslocamento':''))+'">'+(cIc?'<span class="ev-cat" title="'+esc(area)+'">'+icoHTML(cIc,12)+'</span>':'')+h+(trv?'<span class="ev-trvb" title="Pouco tempo de deslocamento até este evento">!</span>':'')+'<span class="ev-rs" data-aid="'+a.id+'" data-key="'+esc(o.key)+'" title="Arraste para mudar o horário final"></span></div>';
+}
+/* Evento com mais de 3 horas: o cartão da grade mostra TODAS as informações do evento, uma por linha e com quebra de texto
+   (se mesmo assim não couber, o cartão rola por dentro). Ordem: horário, tipo do bloco, título, Foco, categoria, local, professor,
+   objetivos, metodologia, observações, links, material, o que levar, dinheiro, refeição, hábitos, objetivos maiores, tarefas (o Foco vem logo depois do título). */
+function evAllRows(o,a,pt){
+  const rows=[],P=(c,i,t)=>{if(t)rows.push([c,i,String(t)]);};
+  const dur=(tmin(o.end)-tmin(o.start)),weekly=o.slot&&o.slot.mode==='weekly',kd=blockById(a.blockType);
+  P('tm','clock',o.start+' – '+o.end+' | '+Math.floor(dur/60)+'h'+(dur%60?pad(dur%60):'')+(kd&&kd.label?' | '+kd.label:'')+(weekly?' | toda semana':''));
+  P('tt','',[pt.tipo,pt.theme].filter(Boolean).join(' | ')||aT(a));
+  const cp=a.catId?catPath(a.catId).map(c=>c.name).join(' › '):'',area=[pt.disc,pt.eixo].filter(Boolean).join(' | ');
+  P('ct',a.catId?catIcon(a.catId):'tag',cp);
+  if(area&&!area.split(' | ').every(x=>cp.indexOf(x)>=0))P('ar','tag',area);
+  P('pl','pin',a.place);P('pr','user',a.teacher||(a.noTeacher?'Sem professores':''));
+  textLines(a.doWhat).forEach(x=>P('dw','target',x));
+  textLines(a.where).forEach(x=>P('mt','layers',x));
+  textLines(a.obs).forEach(x=>P('ob','note',x));
+  const lks=[];if(a.link)lks.push(a.link);savedLinks(a.linkIds).forEach(l=>lks.push(l.title||l.url));
+  lks.forEach(x=>P('lk','link',String(x).replace(/^https?:\/\/(www\.)?/,'')));
+  S.docs.filter(d=>(a.docIds||[]).includes(d.id)).forEach(d=>P('dc','file',d.title));
+  const rel=a.relId&&actById(a.relId);if(rel)P('dc','external','Para: '+aT(rel));
+  const bg=bagOf(a,o.date),kits=bg.itemIds.map(itemById).filter(i=>i&&i.container).map(i=>i.name),
+    loose=bg.itemIds.map(itemById).filter(i=>i&&!i.container&&!bg.stow[i.id]).map(i=>i.name).concat(bg.extras.map(x=>x.name));
+  if(kits.concat(loose).length)P('bg','bag','Levar: '+kits.concat(loose).join(', '));
+  (a.moneys||[]).forEach(m=>P('mn','dollar',(m.kind==='in'?'+':'−')+money(m.amount)+(m.desc||m.cat?' | '+(m.desc||m.cat):'')));
+  P('fd','utensils',foodLine(o));
+  S.habits.filter(h=>h.anchor&&h.anchor.kind==='event'&&h.anchor.actId===a.id).forEach(h=>P('hb','sprout',hbStep(h)||h.name||'Hábito'));
+  (a.goalIds||[]).map(goalById).filter(Boolean).forEach(g=>P('gl','target',g.title));
+  S.tasks.filter(t=>!t.done&&t.activityIds.includes(a.id)).forEach(t=>P('tk','tasks',t.title+(tDue(t)?' | '+dueInfo(tDue(t)).l:'')));
+  return rows;
+}
+function gridEvFull(ev,o,a,pt,pos,act,tip){
+  const nar=ev.n>1?Math.min(ev.n,3):1,fos=(a.focoIds||[]).map(focoById).filter(Boolean),trv=TRV_KEYS.has(a.id+'|'+o.key),cIc=a.catId?catIcon(a.catId):'';
+  const h=evAllRows(o,a,pt).map(r=>{
+    const ico=r[1]&&nar===1&&r[0]!=='tt'?icoHTML(r[1],11):'';
+    return '<span class="el el-'+r[0]+'">'+ico+'<span class="elt">'+esc(r[2])+'</span></span>'+(r[0]==='tt'&&fos.length?'<span class="el el-fc">'+fos.map(f=>focoPill(f)).join('')+'</span>':'');
+  }).join('');
+  return '<div class="ev ev2 evfull '+(nar>1?'nar'+nar+' ':'')+(o.done?'done':o.miss?'miss':'')+(trv?' trv':'')+'" style="'+pos+'"'+act+' title="'+esc(tip+(trv?' | pouco tempo de deslocamento':''))+'">'+(cIc?'<span class="ev-cat" title="'+esc(a.catId?catPath(a.catId).map(c=>c.name).join(' › '):'')+'">'+icoHTML(cIc,12)+'</span>':'')+h+(trv?'<span class="ev-trvb" title="Pouco tempo de deslocamento até este evento">!</span>':'')+'<span class="ev-rs" data-aid="'+a.id+'" data-key="'+esc(o.key)+'" title="Arraste para mudar o horário final"></span></div>';
 }
 const gpxFit=hrs=>GRID_DESK?Math.max(30,Math.min(64,(window.innerHeight-260)/Math.max(1,hrs))):GPX;
 // depois de desenhar: ajusta a altura da grade ao que sobra na janela, para ver a semana inteira sem rolar
@@ -15177,16 +15230,36 @@ Object.assign(ACT,{
 const WG_FRONTS=[['painel','Hoje','home','Próximos compromissos e progresso do dia'],['semana','Semana','calendar','Eventos de hoje e amanhã'],['tarefas','Tarefas','tasks','Pendentes por prazo, com botão de concluir'],['habitos','Hábitos','sprout','Hábitos do dia para marcar'],['notas','Notas','note','Notas abertas recentemente'],['fin','Finanças','wallet','Contas que vencem em breve']];
 var WG={
   KEY:'rotina_widgets',QKEY:'rotina_wq',t:0,
+  // cor, ícone e Foco iguais aos do site: widgets e relógio desenham o mesmo degradê, o mesmo ícone e a mesma etiqueta
+  meta(o,icons){
+    const ico=n=>{n=String(n||'');if(n&&!/^e:/.test(n)&&ICONS[n])icons[n]=ICONS[n];return n;};
+    const f=(Array.isArray(o&&o.focoIds)?o.focoIds:[]).map(focoById).filter(Boolean)[0],r={ico:ico};
+    if(f){const st=focoStyle(f);r.fo=f.pseudo?f.mod+' (subárea)':f.name;r.fc=st.color||'';r.fi=ico(st.icon);}
+    return r;
+  },
   snap(){
-    const T=todayISO(),to=addISO(T,7),ev=occurrences(T,to).filter(o=>!o.act.shop).sort(cmpOcc).slice(0,60).map(o=>{const pp=actParts(o.act);
-      return {d:o.date,s:o.start,e:o.end,t:pp.theme||aT(o.act),k:pp.tipo||'',p:o.act.place||'',ok:o.done?1:0,c:catColor(o.act.catId)||''};});
-    const tasks=S.tasks.filter(t=>!t.done).map(t=>({id:t.id,t:t.title||'Sem título',d:tDue(t)||'',h:tDueTime(t)||''})).sort((a,b)=>(a.d||'9999')<(b.d||'9999')?-1:(a.d||'9999')>(b.d||'9999')?1:0).slice(0,30);
+    const T=todayISO(),to=addISO(T,7),icons={},ico=n=>{n=String(n||'');if(n&&!/^e:/.test(n)&&ICONS[n])icons[n]=ICONS[n];return n;};
+    ['home','calendar','tasks','sprout','note','wallet','check','clock','pin','user','tag','layers','bag'].forEach(ico);
+    const ev=occurrences(T,to).filter(o=>!o.act.shop).sort(cmpOcc).slice(0,60).map(o=>{const a=o.act,pp=actParts(a),m=this.meta(a,icons);
+      const r={d:o.date,s:o.start,e:o.end,t:pp.theme||aT(a),k:pp.tipo||'',p:a.place||'',ok:o.done?1:0,c:catColor(a.catId)||'',i:ico(evIcon(a)),cn:wCat(a.catId)};
+      if(m.fo){r.fo=m.fo;r.fc=m.fc;r.fi=m.fi;}
+      if(tmin(o.end)-tmin(o.start)>180){ // mais de 3 horas: o widget mostra tudo, como o cartão da grade
+        const bring=[];(a.itemIds||[]).forEach(id=>{const it=itemById(id);if(it&&bring.indexOf(it.name)<0)bring.push(it.name);});textLines(a.bring,true).forEach(x=>{if(bring.indexOf(x)<0)bring.push(x);});
+        const kd=blockById(a.blockType),cp=a.catId?catPath(a.catId).map(c=>c.name).join(' › '):'';
+        r.lg=1;if(kd&&kd.label)r.kd=kd.label;if(cp)r.cp=cp;if(a.teacher)r.te=a.teacher;if(pp.disc)r.dc=pp.disc;
+        if(bring.length)r.lv=bring.slice(0,6);const ob=textLines(a.doWhat).slice(0,3);if(ob.length)r.ob=ob;if(o.slot&&o.slot.mode==='weekly')r.wk=1;
+      }
+      return r;});
+    const tasks=S.tasks.filter(t=>!t.done).map(t=>{const m=this.meta(t,icons),r={id:t.id,t:t.title||'Sem título',d:tDue(t)||'',h:tDueTime(t)||'',c:taskTint(t)||'',cn:wCat(t.catId),i:t.catId?ico(catIcon(t.catId)):''};
+      if(m.fo){r.fo=m.fo;r.fc=m.fc;r.fi=m.fi;}return r;}).sort((a,b)=>(a.d||'9999')<(b.d||'9999')?-1:(a.d||'9999')>(b.d||'9999')?1:0).slice(0,30);
     const habits=[];for(let i=0;i<=7;i++){const d=addISO(T,i);hbToday(d).forEach(x=>habits.push({id:x.h.id,d:d,s:x.time,t:hbStep(x.h),m:x.h.min,ok:x.h.log.indexOf(d)>=0?1:0}));}
-    const notes=S.notes.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,8).map(n=>({id:n.id,t:n.title||'Sem título',u:n.updated||0}));
-    const bills=[];S.fin.bills.forEach(b=>billCard(b)?0:recDates(b,T,addISO(T,20)).forEach(d=>{if(!S.fin.paid['bill|'+b.id+'|'+d])bills.push({d:d,t:b.name,v:money(b.amount)});}));
+    const nTy=n=>n.type==='questao'?['help','Questão']:n.type==='simulado'?['list','Simulado']:n.type==='caso'?['pulse','Caso clínico']:n.type==='bula'?['pill','Bulário']:n.type==='fluxo'?['grid','Fluxograma']:['note','Nota'];
+    const notes=S.notes.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,8).map(n=>{const m=this.meta(n,icons),ty=nTy(n),r={id:n.id,t:n.title||'Sem título',u:n.updated||0,c:noteTint(n)||'',i:ico(ty[0]),k:ty[1]};
+      if(m.fo){r.fo=m.fo;r.fc=m.fc;r.fi=m.fi;}return r;});
+    const bills=[];S.fin.bills.forEach(b=>billCard(b)?0:recDates(b,T,addISO(T,20)).forEach(d=>{if(!S.fin.paid['bill|'+b.id+'|'+d]){const sv=svcFor(b.name);bills.push({d:d,t:b.name,v:money(b.amount),c:sv&&SVC[sv]?SVC[sv].c:''});}}));
     bills.sort((a,b)=>a.d<b.d?-1:1);
     let url='';try{url=location.protocol.indexOf('http')===0?location.origin+location.pathname.replace(/[^/]*$/,''):'';}catch(e){}
-    return {at:Date.now(),url:url,ev:ev,tasks:tasks,habits:habits,notes:notes,bills:bills.slice(0,10)};
+    return {at:Date.now(),v:2,th:(S.prefs&&S.prefs.theme)||'auto',url:url,ev:ev,tasks:tasks,habits:habits,notes:notes,bills:bills.slice(0,10),ic:icons};
   },
   write(){try{const j=JSON.stringify(this.snap());LS.set(this.KEY,j);this.post(j);this.cloud(j);}catch(e){}},
   // o app Android de widgets lê este resumo no Firestore (documento rotina/<chave>_widgets)
@@ -15815,8 +15888,10 @@ function wEvent(o){
   if(a.teacher)f.push(['user','Professor(a)',a.teacher]);
   const cp=a.catId?catPath(a.catId).map(c=>c.name).join(' › '):'';if(cp)f.push(['tag','Categoria',cp]);
   let h='';try{h=wClean(occDetail(o,{noPlace:true}));}catch(e){}
-  return {d:o.date,s:o.start,e:o.end,t:aT(a),tp:pt.tipo||'',th:pt.theme||'',dc:pt.disc||'',pl:a.place||'',te:a.teacher||'',c:col,ct:inkG(col),
-    cat:cp,cn:wCat(a.catId),ci:a.catId?catIcon(a.catId):'',ck:ink(col),lv:bring.slice(0,8),ob:textLines(a.doWhat).slice(0,3),x:o.done?1:0,a:a.id,k:o.key,sh:a.shop?1:0,f:f,h:h};
+  const m=WG.meta(a,wIcons),r={d:o.date,s:o.start,e:o.end,t:aT(a),tp:pt.tipo||'',th:pt.theme||'',dc:pt.disc||'',pl:a.place||'',te:a.teacher||'',c:col,ct:inkG(col),
+    cat:cp,cn:wCat(a.catId),ci:a.catId?catIcon(a.catId):'',ck:ink(col),lv:bring.slice(0,8),ob:textLines(a.doWhat).slice(0,3),x:o.done?1:0,a:a.id,k:o.key,sh:a.shop?1:0,f:f,h:h,i:m.ico(evIcon(a))};
+  if(m.fo){r.fo=m.fo;r.fc=m.fc;r.fi=m.fi;}
+  return r;
 }
 function wTask(t){
   const due=tDue(t),dh=tDueTime(t),doc=t.docId&&docById(t.docId),acts=S.acts.filter(a=>t.activityIds.includes(a.id)),gs=S.goals.filter(g=>t.goalIds.includes(g.id)),dts=(t.dateIds||[]).map(dateById).filter(Boolean);
@@ -15834,23 +15909,28 @@ function wTask(t){
       secHTML('O que levar',its.length?'<p>'+esc(its.map(i=>i.name).join(', '))+'</p>':'');
     h=wClean(h);
   }catch(e){}
-  const tc=catColor(t.catId)||'#5B6BDF';
-  return {id:t.id,t:t.title,d:due||'',tm:dh||'',c:tc,cn:wCat(t.catId),ci:t.catId?catIcon(t.catId):'',ck:ink(tc),f:f,h:h};
+  const tc=catColor(t.catId)||'#5B6BDF',m=WG.meta(t,wIcons),r={id:t.id,t:t.title,d:due||'',tm:dh||'',c:tc,cn:wCat(t.catId),ci:t.catId?catIcon(t.catId):'',ck:ink(tc),f:f,h:h,i:t.catId?m.ico(catIcon(t.catId)):''};
+  if(m.fo){r.fo=m.fo;r.fc=m.fc;r.fi=m.fi;}
+  return r;
 }
+var wIcons={};
 function watchSnapshot(){
-  const T=todayISO(),to=addISO(T,13);
+  const T=todayISO(),to=addISO(T,13);wIcons={};
+  ['home','calendar','tasks','sprout','note','wallet','check','clock','pin','user','tag','layers','bag'].forEach(n=>{if(ICONS[n])wIcons[n]=ICONS[n];});
   const ev=occurrences(T,to).sort(cmpOcc).slice(0,70).map(wEvent);
   const tk=S.tasks.filter(t=>!t.done).sort((a,b)=>((tDue(a)||'9999')+(tDueTime(a)||''))<((tDue(b)||'9999')+(tDueTime(b)||''))?-1:1).slice(0,40).map(wTask);
   const dt=S.dates.filter(d=>d.date&&d.date>=T).sort((a,b)=>a.date<b.date?-1:1).slice(0,25).map(d=>{const pc=paceFor(d);return {t:d.title,d:d.date,tm:d.time||'',k:d.cat||'',pc:pc?pc.text:''};});
   const hb=hbToday(T).map(x=>({t:hbStep(x.h)||x.h.name||'Hábito',tm:x.time||'',m:x.h.min||0,ok:x.h.log.indexOf(T)>=0?1:0}));
   const nk=n=>n.type==='caso'?'Caso Clínico':n.type==='questao'?'Questão':n.type==='bula'?'Bulário':n.type==='fluxo'?'Fluxograma':'Nota';
-  const nt=S.notes.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,25).map(n=>({id:n.id,u:n.updated||0,t:n.title||'Sem título',k:nk(n),
-    s:(n.type==='bula'?bulaSnippet(n):n.type==='fluxo'?'':noteText(n)).slice(0,160)}));
+  const nIc=n=>n.type==='questao'?'help':n.type==='simulado'?'list':n.type==='caso'?'pulse':n.type==='bula'?'pill':n.type==='fluxo'?'grid':'note';
+  const nt=S.notes.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,25).map(n=>{const m=WG.meta(n,wIcons),r={id:n.id,u:n.updated||0,t:n.title||'Sem título',k:nk(n),
+    s:(n.type==='bula'?bulaSnippet(n):n.type==='fluxo'?'':noteText(n)).slice(0,160),c:noteTint(n)||'',i:m.ico(nIc(n))};
+    if(m.fo){r.fo=m.fo;r.fc=m.fc;r.fi=m.fi;}return r;});
   const hl=[];
   Object.keys(HSCHEMA).forEach(type=>{const e=hList(type)[0];if(!e)return;const sc=HSCHEMA[type];
     const txt=(sc.fields||[]).filter(f=>e[f.k]!==undefined&&e[f.k]!==''&&f.t!=='text'||f.k==='act').slice(0,3).map(f=>f.l+': '+e[f.k]+(f.u?' '+f.u:'')).join(' | ');
     hl.push({t:sc.label,d:e.date||'',s:txt});});
-  return {v:2,at:Date.now(),today:T,ev:ev,tk:tk,dt:dt,hb:hb,nt:nt,hl:hl};
+  return {v:2,at:Date.now(),today:T,th:(S.prefs&&S.prefs.theme)||'auto',ev:ev,tk:tk,dt:dt,hb:hb,nt:nt,hl:hl,ic:wIcons};
 }
 function wImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const M=420,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*k));cv.height=Math.max(1,Math.round(im.naturalHeight*k));const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.6));};im.onerror=rej;im.src=src;});}
 async function wNoteHTML(n){
