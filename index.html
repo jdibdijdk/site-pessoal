@@ -1388,6 +1388,7 @@ button.fx:hover{background:var(--soft);color:var(--ink)}
 .sbar .bar{margin:0}
 #fSpend [hidden]{display:none!important}
 #fSpend .frow{gap:6px}
+.ffp{display:grid;gap:6px;margin:8px 0 0}.ffr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.ffr>b{flex:1 1 auto;font-weight:600}.ffr>span{color:var(--mut);font-size:13px;text-align:right}.ffr>span b{color:var(--tx);font-weight:600}
 .painel{max-width:1040px}
 .painel .trow{border-bottom:1px solid var(--line2)}
 .painel .trow:last-child{border-bottom:0}
@@ -3242,6 +3243,7 @@ body.dens-c .trow .tact{display:none}
 <input type="file" id="fxFile" accept="image/*" hidden>
 <input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden>
 <input type="file" id="fileImport" accept=".json,application/json" hidden>
+<input type="file" id="fileFin" accept=".json,.txt,application/json,text/plain" hidden>
 <input type="file" id="inkPdfFile" accept="application/pdf,.pdf" hidden>
 <input type="file" id="pptxFile" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>
 
@@ -6153,7 +6155,7 @@ function renderAjustes(){
     '<div class="kinds">'+S.kinds.map((k,i)=>'<span class="chip">'+esc(k)+'<button data-a="kind-del" data-i="'+i+'" aria-label="Remover '+esc(k)+'">'+ic('x',13)+'</button></span>').join('')+'</div></div>';
   SEC.titulo+='<div class="card sec"><h3>Categorias de links</h3><div class="addrow"><input type="text" id="newLinkCat" placeholder="Nova categoria de link" autocomplete="off"><button class="btn primary sm" data-a="linkcat-add">Adicionar</button></div>'+
     '<div class="kinds">'+S.linkCats.map((k,i)=>'<span class="chip">'+esc(k)+'<button data-a="linkcat-del" data-i="'+i+'" aria-label="Remover '+esc(k)+'">'+ic('x',13)+'</button></span>').join('')+'</div></div>';
-  SEC.dados='<div class="card sec"><h3>Título de links</h3><label class="f">Endereço do Worker<input id="titleApi" value="'+esc(S.prefs.titleApi||'')+'" placeholder="https://…workers.dev" autocomplete="off"></label></div><div class="card sec"><h3>Dados</h3><div id="syncInfo">'+syncInfoHTML()+'</div><div id="fbBox"></div>'+(Store.fail?'<div class="warn">O navegador bloqueou o armazenamento local. Use Exportar para guardar seus dados.</div>':'')+
+  SEC.dados='<div class="card sec"><h3>Título de links</h3><label class="f">Endereço do Worker<input id="titleApi" value="'+esc(S.prefs.titleApi||'')+'" placeholder="https://…workers.dev" autocomplete="off"></label></div><div class="card sec"><h3>Finanças por arquivo</h3><p class="muted small" style="margin:0 0 10px">Envie um arquivo (.json) com contas, cartões, compras, dívidas, assinaturas, entradas, saídas e metas. Cada envio atualiza o que já existe e acrescenta o que é novo, sem duplicar nem apagar. Para ajustar ou acrescentar, baixe o arquivo atual, edite e envie de volta.</p><div class="addrow"><button class="btn primary" data-a="ff-send">'+ic('upload',15)+' Enviar finanças (arquivo)</button><button class="btn" data-a="ff-model">'+ic('download',15)+' Baixar arquivo atual</button></div></div><div class="card sec"><h3>Dados</h3><div id="syncInfo">'+syncInfoHTML()+'</div><div id="fbBox"></div>'+(Store.fail?'<div class="warn">O navegador bloqueou o armazenamento local. Use Exportar para guardar seus dados.</div>':'')+
     '<div class="addrow"><button class="btn" data-a="notif">'+ic('bell',15)+' Receber notificações</button><button class="btn" data-a="export">'+ic('download',15)+' Exportar backup</button><button class="btn" data-a="import">'+ic('upload',15)+' Importar backup</button><button class="btn danger" data-a="reset">'+ic('trash',15)+' Apagar tudo</button></div>'+
     (orphanCards().length?'<div class="addrow" style="margin-top:10px"><button class="btn" data-a="cards-orph">'+ic('trash',15)+' Limpar cards sem baralho ('+orphanCards().length+')</button><span class="muted small">Cards de baralhos que já foram excluídos.</span></div>':'')+'</div>';
   SEC.nk='<div class="card sec"><h3>Tipos de nota</h3>'+
@@ -9906,7 +9908,7 @@ function cardInvoices(c){
   const map={};
   S.fin.buys.concat(S.fin.spends.filter(s=>s.pay==='credit').map(s=>({id:s.id,card:s.card,date:s.date,desc:(s.desc||s.cat||'Saída')+(s.cat&&s.desc?' | '+s.cat:''),amount:s.amount,n:s.n}))).filter(b=>b.card===c.id).forEach(b=>{
     const n=Math.max(1,b.n||1),part=b.amount/n;
-    for(let i=0;i<n;i++){
+    for(let i=Math.max(0,Math.min(n-1,Math.round(Number(b.s)||0)));i<n;i++){ // b.s = parcelas já cobradas em faturas antigas (não voltam para o cartão)
       const iv=invoiceFor(c,addMonthsISO(b.date,i)),e=map[iv.key]||(map[iv.key]={key:iv.key,close:iv.close,due:iv.due,total:0,items:[]});
       e.total+=part;e.items.push({desc:b.desc,date:b.date,k:i+1,n:n,amount:part,id:b.id});
     }
@@ -12137,6 +12139,8 @@ document.addEventListener('change',e=>{
     const i=$('#fGoal [name=deadline]');if(i&&i.dataset.auto==='1')i.value=addISO(todayISO(),GOAL_DAYS[t.value]);
   }else if(t.matches('input.cp')){
     const c=catById(t.dataset.id);if(c){c.color=t.value;save();renderMain();}
+  }else if(t.id==='fileFin'&&t.files&&t.files[0]){
+    ffRead(t.files[0]);t.value='';
   }else if(t.id==='fileImport'&&t.files&&t.files[0]){
     const rd=new FileReader();
     rd.onload=()=>{
@@ -18540,6 +18544,356 @@ function balAdjDlg(){
     '<p class="muted small" style="margin:0 0 6px">O valor informado vira o saldo de hoje: o site ajusta o saldo inicial da conta e o histórico continua igual.</p><div class="ff"><span class="sp"></span><button type="button" class="btn" data-a="cancel">Cancelar</button><button class="btn primary">Salvar</button></div></form>');
   $('#fBalAdj').addEventListener('submit',e=>{e.preventDefault();const E=e.target.elements;S.fin.accounts.forEach(a=>{const want=brNum(E['b_'+a.id].value),d=want-accBalance(a);if(Math.abs(d)>0.004)a.start=Math.round(((Number(a.start)||0)+d)*100)/100;});save();closeModal();renderMain();toast('Saldo atualizado.');});
 }
+/* ==========================================================================
+   29c. ARQUIVO DE FINANÇAS: enviar e editar tudo de uma vez pelo Ajustes (formato "rotina-financas")
+   O arquivo é um texto JSON que dá para editar à mão. Cada envio ATUALIZA o que já existe (por id ou por nome) e
+   ADICIONA o que é novo; nada é apagado, a não ser o que tiver "remover": true. Reenviar o mesmo arquivo não duplica.
+   ========================================================================== */
+const FF_FORMAT='rotina-financas',FF_VER=1;
+const FF_GUIDE=[
+  'Arquivo de finanças da Rotina. Em Ajustes > Dados, toque em "Enviar finanças" e escolha este arquivo.',
+  'Cada envio ATUALIZA o que já existe (pelo "id" ou, se não houver id, pelo nome) e ADICIONA o que for novo. Nada some sozinho: para apagar um item, coloque "remover": true nele.',
+  'Pode reenviar o mesmo arquivo à vontade: não duplica. Para mudar algo, edite o valor e envie de novo; para acrescentar, copie uma linha de exemplo e preencha.',
+  'Valores: 24.45 ou "24,45" ou "R$ 1.606,67". Datas: "2026-12-31" ou "31/12/2026". Meses de fatura: "2027-02" (mês do vencimento).',
+  'Linhas e chaves que começam com _ são comentários e são ignoradas. Também aceito // comentários e vírgula sobrando no fim.'
+];
+const FF_EXAMPLES={
+  contas:[{id:'nubank',nome:'Nubank',saldo:24.45}],
+  cartoes:[{id:'nubank-cartao',nome:'Nubank',conta:'Nubank',limite:5000,disponivel:177.38,fatura_atual:1606.67,fecha:31,vence:7,_dica:'disponivel = limite livre agora; fatura_atual = total da fatura aberta (o site cria uma linha "Demais lançamentos" para fechar a conta)'}],
+  compras:[{id:'tv-sala',cartao:'Nubank',descricao:'TV da sala',data:'2026-11-20',valor_parcela:250,parcelas:10},{descricao:'Parcela em andamento',cartao:'Nubank',fatura:'2027-02',parcela_atual:3,parcelas:6,valor_parcela:99.8,_dica:'fatura = mês do vencimento onde está a parcela_atual'}],
+  dividas:[{id:'emprestimo',nome:'Empréstimo pessoal',credor:'Banco',parcelas:24,valor_parcela:643.91,primeiro_vencimento:'2026-11-05',pagas:2,conta:'Nubank',_dica:'em vez de primeiro_vencimento pode usar proximo_vencimento + pagas'}],
+  contas_a_pagar:[{id:'aluguel',nome:'Aluguel',valor:1200,data:'2027-01-05',recorrencia:'mensal',conta:'Nubank',categoria:'Moradia'}],
+  assinaturas:[{id:'netflix',nome:'Netflix',valor:55.9,dia:12,cartao:'Nubank'}],
+  entradas:[{id:'bolsa',nome:'Bolsa',valor:2000,data:'2027-01-10',recorrencia:'mensal',conta:'Nubank'}],
+  saidas:[{data:'2026-12-08',descricao:'Farmácia',valor:82.07,categoria:'Saúde',pagamento:'debito',conta:'Nubank'}],
+  metas:[{id:'viagem',nome:'Viagem',alvo:3000,guardado:500,prazo:'2027-07-01',icone:'plane',cor:'azul'}]
+};
+const FF_SEC=[['contas','Contas'],['cartoes','Cartões'],['compras','Compras no cartão'],['dividas','Dívidas'],['contas_a_pagar','Contas a pagar'],['assinaturas','Assinaturas'],['entradas','Entradas'],['saidas','Saídas'],['metas','Metas']];
+const ffk=s=>norm(s).replace(/[^a-z0-9]+/g,' ').trim();
+const ffG=(x,...ks)=>{for(const k of ks){if(x[k]!==undefined&&x[k]!==null&&x[k]!=='')return x[k];}return undefined;};
+const ffNum=v=>{if(v===undefined||v===null||v==='')return null;if(typeof v==='number')return Number.isFinite(v)?v:null;const n=parseNum(v);return n==null||!Number.isFinite(n)?null:n;};
+function ffDate(v){
+  if(v===undefined||v===null||v==='')return '';v=String(v).trim();let y,m,d,a=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(a){y=+a[1];m=+a[2];d=+a[3];}else if((a=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))){d=+a[1];m=+a[2];y=a[3].length===2?2000+(+a[3]):+a[3];}else return null;
+  const t=new Date(y,m-1,d);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d?y+'-'+pad(m)+'-'+pad(d):null;
+}
+function ffYM(v){if(v===undefined||v===null||v==='')return '';v=String(v).trim();let a=v.match(/^(\d{4})-(\d{1,2})/);if(!a){a=v.match(/^(\d{1,2})\/(\d{4})$/);if(a)a=[0,a[2],a[1]];}return a&&+a[2]>=1&&+a[2]<=12?a[1]+'-'+pad(+a[2]):null;}
+const ffRec=v=>{const k=ffk(v);if(!k||/^(none|unica|uma vez|nao repete|avulsa|avulso)$/.test(k))return 'none';if(/^(month|mensal|todo mes|mes)$/.test(k))return 'month';if(/^(week|semanal|toda semana)$/.test(k))return 'week';if(/^(year|anual|todo ano|ano)$/.test(k))return 'year';return null;};
+const ffPay=v=>{const k=ffk(v);return /^(credit|credito|cartao)$/.test(k)?'credit':/^(debit|debito|conta|pix|dinheiro)$/.test(k)?'debit':null;};
+function ffNextDay(day){const t=todayISO(),p=parseISO(t),dim=(y,m)=>new Date(y,m+1,0).getDate();let d=toISO(new Date(p.getFullYear(),p.getMonth(),Math.min(day,dim(p.getFullYear(),p.getMonth()))));if(d<t){const q=new Date(p.getFullYear(),p.getMonth()+1,1);d=toISO(new Date(q.getFullYear(),q.getMonth(),Math.min(day,dim(q.getFullYear(),q.getMonth()))));}return d;}
+/* texto -> objeto; tolera comentários, vírgula sobrando e aspas curvas (editar no celular) */
+function ffParse(txt){
+  txt=String(txt||'').replace(/^﻿/,'');
+  try{return JSON.parse(txt);}catch(e0){
+    const noCom=s=>{let o='',i=0,n=s.length,q=false;
+      while(i<n){const c=s[i];
+        if(q){o+=c;if(c==='\\'){o+=s[i+1]||'';i+=2;continue;}if(c==='"')q=false;i++;continue;}
+        if(c==='"'){q=true;o+=c;i++;continue;}
+        if(c==='/'&&s[i+1]==='/'){while(i<n&&s[i]!=='\n')i++;continue;}
+        if(c==='/'&&s[i+1]==='*'){const j=s.indexOf('*/',i+2);i=j<0?n:j+2;continue;}
+        o+=c;i++;}
+      return o;},
+    noComma=s=>{let o='',i=0,n=s.length,q=false;
+      while(i<n){const c=s[i];
+        if(q){o+=c;if(c==='\\'){o+=s[i+1]||'';i+=2;continue;}if(c==='"')q=false;i++;continue;}
+        if(c==='"'){q=true;o+=c;i++;continue;}
+        if(c===','){let j=i+1;while(j<n&&/\s/.test(s[j]))j++;if(s[j]==='}'||s[j]===']'){i++;continue;}}
+        o+=c;i++;}
+      return o;},
+    clean=s=>noComma(noCom(s));
+    try{return JSON.parse(clean(txt));}catch(e1){}
+    try{return JSON.parse(clean(txt.replace(/[“”]/g,'"')));}catch(e2){}
+    throw e0;
+  }
+}
+function ffSnap(){
+  const F=S.fin,o={bal:totalBalance(),cards:{},debts:{}};
+  F.cards.forEach(c=>{const k=cardCredit(c),iv=invoiceFor(c,todayISO()),cur=cardInvoices(c).find(v=>v.key===iv.key);o.cards[c.id]={name:c.name,avail:r2(k.avail),cur:cur?r2(cur.total-(cur.fut||0)):0,due:iv.due};});
+  F.debts.forEach(d=>{const i=debtInfo(d);o.debts[d.id]={name:d.name,rest:i.rest,left:i.left};});
+  return o;
+}
+/* aplica o arquivo em S.fin (chamar sobre uma cópia) e devolve o que mudou */
+function ffApply(o){
+  const F=S.fin,R={},warn=[],setf=(obj,p)=>{let ch=false;Object.keys(p).forEach(k=>{if(JSON.stringify(obj[k])!==JSON.stringify(p[k])){obj[k]=p[k];ch=true;}});return ch;};
+  const B=(s,k)=>{(R[s]=R[s]||{novo:0,att:0,igual:0,rem:0})[k]++;},seenW={},W=(s,i,m,gen)=>{const k=s+'|'+i;if(gen&&seenW[k])return;seenW[k]=1;warn.push((FF_SEC.find(x=>x[0]===s)||[0,s])[1]+', item '+(i+1)+': '+m);};
+  const arr=k=>Array.isArray(o[k])?o[k].filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):[];
+  const drop=(kind,id)=>{
+    const map={account:'accounts',income:'incomes',bill:'bills',debt:'debts',card:'cards',buy:'buys',goal:'goals',spend:'spends'};
+    F[map[kind]]=F[map[kind]].filter(x=>x.id!==id);
+    if(kind==='card'){F.buys=F.buys.filter(b=>b.card!==id);F.spends=F.spends.filter(s=>!(s.pay==='credit'&&s.card===id));}
+    if(kind==='account')F.spends=F.spends.filter(s=>!(s.pay==='debit'&&s.acc===id));
+    if(kind!=='buy'&&kind!=='spend')Object.keys(F.paid).forEach(k=>{if(k.split('|')[1]===id||(kind==='account'&&F.paid[k].acc===id))delete F.paid[k];});
+  };
+  const byRef=(list,ref)=>{const r=String(ref===undefined||ref===null?'':ref).trim();if(!r)return null;return list.find(z=>z.id===r)||list.find(z=>ffk(z.name)===ffk(r))||null;};
+  const accRef=(ref,s,i)=>{if(ref===undefined||ref===null||ref==='')return (F.accounts[0]||{}).id||'';const a=byRef(F.accounts,ref);if(!a){W(s,i,'conta "'+ref+'" não existe; usei a primeira conta');return (F.accounts[0]||{}).id||'';}return a.id;};
+  const cardRef=(ref)=>byRef(F.cards,ref);
+  let adopted=false;const accAdj=[];
+  /* contas */
+  arr('contas').forEach((x,i)=>{
+    const nm=String(ffG(x,'nome','name')||'').trim(),id=String(ffG(x,'id')||'').trim();if(!nm&&!id){W('contas',i,'sem nome');return;}
+    let a=(id&&F.accounts.find(z=>z.id===id))||(nm&&F.accounts.find(z=>ffk(z.name)===ffk(nm)))||null;
+    if(x.remover){if(!a)return;if(F.accounts.length<=1){W('contas',i,'mantenha ao menos uma conta');return;}drop('account',a.id);B('contas','rem');return;}
+    let isNew=false;
+    if(!a){
+      const d0=F.accounts[0],pristine=!adopted&&F.accounts.length===1&&d0.name==='Conta principal'&&!Number(d0.start)&&!F.bills.length&&!F.incomes.length&&!F.debts.length&&!F.cards.length&&!F.spends.length&&!Object.keys(F.paid).length;
+      if(pristine){a=d0;adopted=true;a.name=nm||a.name;isNew=true;if(id)a.id=id;}
+      else{a={id:id||uid(),name:nm||id,start:0};F.accounts.push(a);isNew=true;}
+    }
+    let ch=isNew;const p={};if(nm)p.name=nm;ch=setf(a,p)||ch;
+    accAdj.push({a:a,x:x,i:i,isNew:isNew,ch:ch});
+  });
+  /* cartões */
+  const cardAdj=[];
+  arr('cartoes').forEach((x,i)=>{
+    const nm=String(ffG(x,'nome','name')||'').trim(),id=String(ffG(x,'id')||'').trim();if(!nm&&!id){W('cartoes',i,'sem nome');return;}
+    let c=(id&&F.cards.find(z=>z.id===id))||(nm&&F.cards.find(z=>ffk(z.name)===ffk(nm)))||null;
+    if(x.remover){if(c){drop('card',c.id);B('cartoes','rem');}return;}
+    const p={};if(nm)p.name=nm;
+    const lim=ffNum(ffG(x,'limite','limit'));if(ffG(x,'limite','limit')!==undefined){if(lim==null)W('cartoes',i,'limite inválido');else p.limit=lim;}
+    const fe=ffNum(ffG(x,'fecha','fechamento')),ve=ffNum(ffG(x,'vence','vencimento'));
+    if(fe!=null){if(fe>=1&&fe<=31)p.close=Math.round(fe);else W('cartoes',i,'dia de fechamento deve ser de 1 a 31');}
+    if(ve!=null){if(ve>=1&&ve<=31)p.due=Math.round(ve);else W('cartoes',i,'dia de vencimento deve ser de 1 a 31');}
+    if(ffG(x,'conta','conta_pagamento')!==undefined)p.acc=accRef(ffG(x,'conta','conta_pagamento'),'cartoes',i);
+    let isNew=false;
+    if(!c){
+      if(!(p.close>=1)||!(p.due>=1)){W('cartoes',i,'cartão novo precisa de "fecha" e "vence" (dias do mês)',1);return;}
+      c={id:id||uid(),name:nm||id,limit:0,close:p.close,due:p.due,acc:p.acc||(F.accounts[0]||{}).id||'',adjUsed:0,limits:[]};F.cards.push(c);isNew=true;
+    }
+    const ch=setf(c,p)||isNew;c._ch=ch;
+    cardAdj.push({c:c,x:x,i:i,isNew:isNew});
+  });
+  /* compras no cartão */
+  arr('compras').forEach((x,i)=>{
+    const desc=String(ffG(x,'descricao','desc','nome')||'').trim(),id=String(ffG(x,'id')||'').trim();
+    const c=cardRef(ffG(x,'cartao','card'));
+    if(!desc&&!id){W('compras',i,'sem descrição');return;}
+    const n=Math.max(1,Math.round(ffNum(ffG(x,'parcelas','n'))||1));
+    let tot=null;const vp=ffNum(ffG(x,'valor_parcela','parcela')),vt=ffNum(ffG(x,'valor','valor_total','total'));
+    if(vp!=null)tot=r2(vp*n);else if(vt!=null)tot=r2(vt);
+    let b=id?F.buys.find(z=>z.id===id):null;
+    if(x.remover){if(!b&&c&&desc)b=F.buys.find(z=>z.card===c.id&&ffk(z.desc)===ffk(desc)&&(tot==null||Math.abs(z.amount-tot)<0.006));if(b){drop('buy',b.id);B('compras','rem');}return;}
+    if(!c&&!(b&&ffG(x,'cartao','card')===undefined)){W('compras',i,'"'+(desc||id)+'": cartão "'+(ffG(x,'cartao','card')||'')+'" não existe');return;}
+    const cc=c||(b&&F.cards.find(z=>z.id===b.card));
+    if(!cc){W('compras',i,'"'+(desc||id)+'": cartão não encontrado');return;}
+    let date=null,sk=null;const dd=ffG(x,'data','date');
+    if(dd!==undefined){date=ffDate(dd);if(!date){W('compras',i,'"'+(desc||id)+'": data inválida');return;}}
+    else if(ffG(x,'fatura')!==undefined){
+      const ym=ffYM(ffG(x,'fatura'));if(!ym){W('compras',i,'"'+(desc||id)+'": fatura deve ser AAAA-MM');return;}
+      const k=Math.max(1,Math.round(ffNum(ffG(x,'parcela_atual','parcela_na_fatura'))||1)),y=+ym.slice(0,4),m=+ym.slice(5)-1-(cc.due<=cc.close?1:0);
+      date=addMonthsISO(toISO(new Date(y,m,Math.min(cc.close,15))),-(k-1));sk=k-1;
+    }
+    if(sk===null&&ffG(x,'ja_cobradas')!==undefined){const js=ffNum(ffG(x,'ja_cobradas'));if(js!=null)sk=Math.max(0,Math.min(n-1,Math.round(js)));}
+    if(!b)b=F.buys.find(z=>z.card===cc.id&&ffk(z.desc)===ffk(desc)&&(z.n||1)===n&&tot!=null&&Math.abs(z.amount-tot)<0.006&&(n>1||!date||z.date===date))||null;
+    let isNew=false;
+    if(!b){
+      if(tot==null){W('compras',i,'"'+desc+'": informe "valor" ou "valor_parcela"',1);return;}
+      if(!date){W('compras',i,'"'+desc+'": informe "data" ou "fatura"',1);return;}
+      b={id:id||uid(),card:cc.id,date:date,desc:desc,amount:tot,n:n};F.buys.push(b);isNew=true;
+    }
+    const p={card:cc.id,n:n};if(desc)p.desc=desc;if(tot!=null)p.amount=tot;if(date)p.date=date;if(sk!==null)p.s=sk;
+    const chb=setf(b,p);B('compras',isNew?'novo':chb?'att':'igual');
+  });
+  /* dívidas */
+  arr('dividas').forEach((x,i)=>{
+    const nm=String(ffG(x,'nome','name')||'').trim(),id=String(ffG(x,'id')||'').trim();if(!nm&&!id){W('dividas',i,'sem nome');return;}
+    let d=(id&&F.debts.find(z=>z.id===id))||(nm&&F.debts.find(z=>ffk(z.name)===ffk(nm)))||null;
+    if(x.remover){if(d){drop('debt',d.id);B('dividas','rem');}return;}
+    const p={};if(nm)p.name=nm;const cr=ffG(x,'credor','creditor');if(cr!==undefined)p.creditor=String(cr);
+    const n=ffNum(ffG(x,'parcelas','n')),pg=ffNum(ffG(x,'pagas','parcelas_pagas')),vt=ffNum(ffG(x,'valor_total','total'));
+    if(n!=null){if(n>=1)p.n=Math.round(n);else W('dividas',i,'parcelas deve ser 1 ou mais');}
+    let inst=ffNum(ffG(x,'valor_parcela','parcela','inst'));if(inst==null&&vt!=null&&(p.n||(d&&d.n)))inst=r2(vt/(p.n||d.n));
+    if(inst!=null)p.inst=inst;
+    let first=null;const pv=ffG(x,'primeiro_vencimento','first'),nx=ffG(x,'proximo_vencimento');
+    if(pv!==undefined){first=ffDate(pv);if(!first)W('dividas',i,'primeiro_vencimento inválido');}
+    else if(nx!==undefined){const nd=ffDate(nx);if(!nd)W('dividas',i,'proximo_vencimento inválido');else first=addMonthsISO(nd,-Math.max(0,Math.round(pg||0)));}
+    if(first)p.first=first;
+    if(ffG(x,'conta')!==undefined)p.acc=accRef(ffG(x,'conta'),'dividas',i);
+    let isNew=false;
+    if(!d){
+      if(!(p.n>=1)||p.inst==null||!p.first){W('dividas',i,'"'+(nm||id)+'": dívida nova precisa de parcelas, valor_parcela e primeiro_vencimento (ou proximo_vencimento + pagas)',1);return;}
+      d={id:id||uid(),name:nm||id,creditor:'',n:p.n,inst:p.inst,first:p.first,acc:p.acc||(F.accounts[0]||{}).id||'',extra:[]};F.debts.push(d);isNew=true;
+    }
+    let ch=setf(d,p)||isNew;
+    if(pg!=null){
+      const want=Math.min(d.n,Math.max(0,Math.round(pg)));
+      for(let k=1;k<=d.n;k++){const key='debt|'+d.id+'|'+k,cur=F.paid[key];
+        if(k<=want&&!cur){F.paid[key]={on:addMonthsISO(d.first,k-1),amt:d.inst,acc:'',k:'out',pre:1};ch=true;}
+        else if(k>want&&cur&&cur.pre){delete F.paid[key];ch=true;}}
+    }
+    arr2(x.avulsos).forEach(v=>{const dt=ffDate(ffG(v,'data','date')),am=ffNum(ffG(v,'valor','amount'));if(!dt||!(am>0))return;if(!(d.extra||[]).some(e=>e.date===dt&&Math.abs(e.amt-am)<0.006)){d.extra=(d.extra||[]).concat([{id:uid(),date:dt,amt:am,acc:''}]);ch=true;}});
+    B('dividas',isNew?'novo':ch?'att':'igual');
+  });
+  function arr2(v){return Array.isArray(v)?v.filter(z=>z&&typeof z==='object'):[];}
+  /* contas a pagar e assinaturas */
+  const doBills=(sec,sub)=>arr(sec).forEach((x,i)=>{
+    const nm=String(ffG(x,'nome','name')||'').trim(),id=String(ffG(x,'id')||'').trim();if(!nm&&!id){W(sec,i,'sem nome');return;}
+    let b=(id&&F.bills.find(z=>z.id===id))||(nm&&F.bills.find(z=>ffk(z.name)===ffk(nm)))||null;
+    if(x.remover){if(b){drop('bill',b.id);B(sec,'rem');}return;}
+    const p={};if(nm)p.name=nm;const am=ffNum(ffG(x,'valor','amount'));if(ffG(x,'valor','amount')!==undefined){if(am==null)W(sec,i,'"'+(nm||id)+'": valor inválido');else p.amount=am;}
+    let dt=null;const dv=ffG(x,'data','vence','proximo_vencimento','date');
+    if(dv!==undefined){dt=ffDate(dv);if(!dt)W(sec,i,'"'+(nm||id)+'": data inválida');}
+    else if(ffG(x,'dia')!==undefined){const dy=Math.round(ffNum(ffG(x,'dia'))||0);if(dy>=1&&dy<=31)dt=ffNextDay(dy);else W(sec,i,'"'+(nm||id)+'": dia deve ser de 1 a 31');}
+    if(dt)p.date=dt;
+    const rv=ffG(x,'recorrencia','repete','rec');if(rv!==undefined){const r=ffRec(rv);if(r==null)W(sec,i,'"'+(nm||id)+'": recorrencia deve ser unica, mensal, semanal ou anual');else p.rec=r;}else if(!b)p.rec=sub?'month':'none';
+    const ate=ffG(x,'ate','until');if(ate!==undefined){const u=ffDate(ate);if(u)p.until=u;else W(sec,i,'"'+(nm||id)+'": "ate" inválido');}
+    const cr=ffG(x,'cartao','card');if(cr!==undefined){const c=cardRef(cr);if(c)p.card=c.id;else W(sec,i,'"'+(nm||id)+'": cartão "'+cr+'" não existe');}else if(('cartao' in x)&&(x.cartao===''||x.cartao===null))p.card='';
+    if(ffG(x,'conta')!==undefined)p.acc=accRef(ffG(x,'conta'),sec,i);
+    if(sub)p.cat='Assinatura';else if(ffG(x,'categoria','cat')!==undefined)p.cat=String(ffG(x,'categoria','cat'));
+    let isNew=false;
+    if(!b){
+      if(p.amount==null||!p.date){W(sec,i,'"'+(nm||id)+'": '+(sub?'informe "valor" e "dia" (ou "data")':'informe "valor" e "data"'),1);return;}
+      b={id:id||uid(),name:nm||id,amount:p.amount,date:p.date,rec:p.rec||'none',until:'',acc:p.acc||((p.card&&(F.cards.find(c=>c.id===p.card)||{}).acc)||(F.accounts[0]||{}).id||''),cat:'',card:'',img:''};F.bills.push(b);isNew=true;
+    }
+    if(p.card&&p.acc===undefined&&!b.acc)p.acc=(F.cards.find(c=>c.id===p.card)||{}).acc||'';
+    const chb=setf(b,p);B(sec,isNew?'novo':chb?'att':'igual');
+  });
+  doBills('contas_a_pagar',false);doBills('assinaturas',true);
+  /* entradas */
+  arr('entradas').forEach((x,i)=>{
+    const nm=String(ffG(x,'nome','name')||'').trim(),id=String(ffG(x,'id')||'').trim();if(!nm&&!id){W('entradas',i,'sem nome');return;}
+    let e=(id&&F.incomes.find(z=>z.id===id))||(nm&&F.incomes.find(z=>ffk(z.name)===ffk(nm)))||null;
+    if(x.remover){if(e){drop('income',e.id);B('entradas','rem');}return;}
+    const p={};if(nm)p.name=nm;const am=ffNum(ffG(x,'valor','amount'));if(ffG(x,'valor','amount')!==undefined){if(am==null)W('entradas',i,'valor inválido');else p.amount=am;}
+    const dv=ffG(x,'data','date','cai_em');if(dv!==undefined){const dt=ffDate(dv);if(dt)p.date=dt;else W('entradas',i,'data inválida');}
+    const rv=ffG(x,'recorrencia','repete','rec');if(rv!==undefined){const r=ffRec(rv);if(r==null)W('entradas',i,'recorrencia deve ser unica, mensal, semanal ou anual');else p.rec=r;}else if(!e)p.rec='none';
+    const ate=ffG(x,'ate','until');if(ate!==undefined){const u=ffDate(ate);if(u)p.until=u;}
+    if(ffG(x,'conta')!==undefined)p.acc=accRef(ffG(x,'conta'),'entradas',i);
+    let isNew=false;
+    if(!e){if(p.amount==null||!p.date){W('entradas',i,'"'+(nm||id)+'": informe "valor" e "data"',1);return;}e={id:id||uid(),name:nm||id,amount:p.amount,date:p.date,rec:p.rec||'none',until:'',acc:p.acc||(F.accounts[0]||{}).id||''};F.incomes.push(e);isNew=true;}
+    const che=setf(e,p);B('entradas',isNew?'novo':che?'att':'igual');
+  });
+  /* saídas */
+  arr('saidas').forEach((x,i)=>{
+    const ds=String(ffG(x,'descricao','desc','nome')||'').trim(),id=String(ffG(x,'id')||'').trim();
+    const am=ffNum(ffG(x,'valor','amount')),dt=ffDate(ffG(x,'data','date'));
+    const pgRaw=ffG(x,'pagamento','pay'),crRaw=ffG(x,'cartao','card');
+    let s=id?F.spends.find(z=>z.id===id):null;
+    let pay=pgRaw!==undefined?ffPay(pgRaw):(crRaw!==undefined?'credit':(s?s.pay:'debit'));
+    if(x.remover){const r=s||(pay&&am!=null&&dt?F.spends.find(z=>ffk(z.desc)===ffk(ds)&&z.date===dt&&Math.abs(z.amount-am)<0.006):null);if(r){drop('spend',r.id);B('saidas','rem');}return;}
+    if(!ds&&!id){W('saidas',i,'sem descrição');return;}
+    if(pay==null){W('saidas',i,'"'+ds+'": pagamento deve ser credito ou debito');return;}
+    const c=pay==='credit'?(crRaw!==undefined?cardRef(crRaw):(s&&F.cards.find(z=>z.id===s.card))||null):null;
+    if(pay==='credit'&&!c){W('saidas',i,'"'+(ds||id)+'": cartão não encontrado');return;}
+    if(!s&&am!=null&&dt)s=F.spends.find(z=>ffk(z.desc)===ffk(ds)&&z.date===dt&&Math.abs(z.amount-am)<0.006&&z.pay===pay)||null;
+    const cat=String(ffG(x,'categoria','cat')||(s&&s.cat)||'Outros');
+    const p={cat:cat,pay:pay,card:c?c.id:'',acc:pay==='debit'?(ffG(x,'conta')!==undefined?accRef(ffG(x,'conta'),'saidas',i):((s&&s.acc)||(F.accounts[0]||{}).id||'')):'',n:pay==='credit'?Math.max(1,Math.round(ffNum(ffG(x,'parcelas','n'))||(s&&s.n)||1)):1};
+    if(ds)p.desc=ds;if(am!=null)p.amount=am;if(dt)p.date=dt;
+    let isNew=false;
+    if(!s){if(am==null||!dt){W('saidas',i,'"'+(ds||id)+'": informe "valor" e "data"',1);return;}s={id:id||uid(),date:dt,desc:ds,amount:am,cat:cat,pay:pay,card:p.card,acc:p.acc,n:p.n};F.spends.push(s);isNew=true;}
+    if(cat&&F.spendCats.indexOf(cat)<0&&SPEND_DEF.indexOf(cat)<0)F.spendCats.push(cat);
+    const chs=setf(s,p);B('saidas',isNew?'novo':chs?'att':'igual');
+  });
+  /* metas */
+  const COL={azul:'cs',verde:'ci',amarelo:'cy',ambar:'cy',cinza:'cg',cs:'cs',ci:'ci',cy:'cy',cg:'cg'};
+  arr('metas').forEach((x,i)=>{
+    const nm=String(ffG(x,'nome','name')||'').trim(),id=String(ffG(x,'id')||'').trim();if(!nm&&!id){W('metas',i,'sem nome');return;}
+    let g=(id&&F.goals.find(z=>z.id===id))||(nm&&F.goals.find(z=>ffk(z.name)===ffk(nm)))||null;
+    if(x.remover){if(g){drop('goal',g.id);B('metas','rem');}return;}
+    const p={};if(nm)p.name=nm;const al=ffNum(ffG(x,'alvo','target'));if(ffG(x,'alvo','target')!==undefined){if(al==null||!(al>0))W('metas',i,'alvo deve ser maior que zero');else p.target=al;}
+    const pz=ffG(x,'prazo','due');if(pz!==undefined){const dt=ffDate(pz);if(dt)p.due=dt;else W('metas',i,'prazo inválido');}
+    const ic0=ffG(x,'icone','ico');if(ic0!==undefined&&GOAL_ICO.indexOf(ic0)>=0)p.ico=ic0;
+    const co=ffG(x,'cor','col');if(co!==undefined&&COL[ffk(co)])p.col=COL[ffk(co)];
+    const gv=ffG(x,'guardado','saved');
+    let isNew=false;
+    if(!g){if(!(p.target>0)||!p.due){W('metas',i,'"'+(nm||id)+'": meta nova precisa de alvo e prazo',1);return;}g={id:id||uid(),name:nm||id,ico:'target',col:'cs',target:p.target,start:0,due:p.due,created:todayISO(),dep:[]};F.goals.push(g);isNew=true;}
+    let ch=setf(g,p);
+    if(gv!==undefined){const v=ffNum(gv);if(v==null)W('metas',i,'guardado inválido');else{const st=r2(v-sumK(g.dep||[],'amt'));if(Math.abs(st-(Number(g.start)||0))>0.004){g.start=st;ch=true;}}}
+    B('metas',isNew?'novo':ch?'att':'igual');
+  });
+  /* fechamento dos cartões: fatura aberta e limite disponível (depois de todas as compras) */
+  cardAdj.forEach(ob=>{
+    const c=ob.c,x=ob.x,t=todayISO();let ch=!!c._ch;delete c._ch;
+    const fa=ffNum(ffG(x,'fatura_atual')),av=ffNum(ffG(x,'disponivel','limite_disponivel')),aid=c.id+'-ajuste-atual';
+    if(ffG(x,'fatura_atual')!==undefined&&fa==null)W('cartoes',ob.i,'fatura_atual inválida');
+    if(ffG(x,'disponivel','limite_disponivel')!==undefined&&av==null)W('cartoes',ob.i,'disponivel inválido');
+    if(fa!=null){
+      const old=F.buys.find(b=>b.id===aid),before=old?JSON.stringify(old):'';
+      F.buys=F.buys.filter(b=>b.id!==aid);
+      const iv=invoiceFor(c,t),cur=cardInvoices(c).find(v=>v.key===iv.key),base=cur?r2(cur.total-(cur.fut||0)):0,diff=r2(fa-base);
+      if(Math.abs(diff)>=0.005)F.buys.push({id:aid,card:c.id,date:old&&invoiceFor(c,old.date).key===iv.key?old.date:t,desc:'Demais lançamentos da fatura atual',amount:diff,n:1});
+      const nw=F.buys.find(b=>b.id===aid);if(JSON.stringify(nw||'')!==before&&(nw||old))ch=true;
+    }
+    if(av!=null){const k=cardCredit(c),adj=r2(k.lim-av-k.base);if(Math.abs(adj-(Number(c.adjUsed)||0))>0.004){c.adjUsed=adj;ch=true;}}
+    B('cartoes',ob.isNew?'novo':ch?'att':'igual');
+  });
+  /* saldo: é o saldo FINAL da conta, depois de tudo o que o arquivo lançou (saídas no débito, etc.) */
+  accAdj.forEach(ob=>{
+    const a=ob.a;let ch=ob.ch;const sd=ffG(ob.x,'saldo','saldo_atual','balance');
+    if(sd!==undefined){const w=ffNum(sd);if(w==null)W('contas',ob.i,'saldo inválido');else{const d=w-accBalance(a);if(Math.abs(d)>0.004){a.start=r2((Number(a.start)||0)+d);ch=true;}}}
+    B('contas',ob.isNew?'novo':ch?'att':'igual');
+  });
+  return {counts:R,warn:warn};
+}
+/* simula em uma cópia e mostra o resumo antes de aplicar */
+function ffRun(doc,fname){
+  if(!doc||typeof doc!=='object'||Array.isArray(doc))throw new Error('O arquivo precisa ser um objeto { ... }.');
+  if(doc.formato!==FF_FORMAT)throw new Error('Este arquivo não é de finanças da Rotina: falta "formato": "'+FF_FORMAT+'" no começo.');
+  const orig=S.fin,before=ffSnap(),clone=JSON.parse(JSON.stringify(orig));let r,after;
+  S.fin=clone;try{r=ffApply(doc);after=ffSnap();}finally{S.fin=orig;}
+  return {fin:clone,counts:r.counts,warn:r.warn,before:before,after:after,date:ffDate(doc.atualizado_em)||'',name:fname||''};
+}
+function ffPreview(res){
+  const rows=FF_SEC.filter(s=>res.counts[s[0]]).map(s=>{
+    const c=res.counts[s[0]],t=[];if(c.novo)t.push(c.novo+(c.novo===1?' nova':' novas'));if(c.att)t.push(c.att+(c.att===1?' atualizada':' atualizadas'));if(c.rem)t.push(c.rem+(c.rem===1?' removida':' removidas'));if(c.igual)t.push(c.igual+' sem mudança');
+    return '<div class="ffr"><b>'+s[1]+'</b><span>'+t.join(' · ')+'</span></div>';
+  }).join('');
+  const b=res.before,a=res.after,diff=[];
+  if(Math.abs(a.bal-b.bal)>0.004)diff.push('<div class="ffr"><b>Saldo total</b><span>'+money(b.bal)+' → <b>'+money(a.bal)+'</b></span></div>');
+  Object.keys(a.cards).forEach(id=>{const x=a.cards[id],y=b.cards[id];
+    if(!y)diff.push('<div class="ffr"><b>'+esc(x.name)+'</b><span>fatura atual <b>'+money(x.cur)+'</b> · disponível <b>'+money(x.avail)+'</b></span></div>');
+    else{const t=[];if(Math.abs(x.cur-y.cur)>0.004)t.push('fatura atual '+money(y.cur)+' → <b>'+money(x.cur)+'</b>');if(Math.abs(x.avail-y.avail)>0.004)t.push('disponível '+money(y.avail)+' → <b>'+money(x.avail)+'</b>');if(t.length)diff.push('<div class="ffr"><b>'+esc(x.name)+'</b><span>'+t.join(' · ')+'</span></div>');}});
+  Object.keys(a.debts).forEach(id=>{const x=a.debts[id],y=b.debts[id];
+    if(!y)diff.push('<div class="ffr"><b>'+esc(x.name)+'</b><span>faltam <b>'+money(x.rest)+'</b> em '+x.left+(x.left===1?' parcela':' parcelas')+'</span></div>');
+    else if(Math.abs(x.rest-y.rest)>0.004||x.left!==y.left)diff.push('<div class="ffr"><b>'+esc(x.name)+'</b><span>faltam '+money(y.rest)+' → <b>'+money(x.rest)+'</b> ('+x.left+(x.left===1?' parcela':' parcelas')+')</span></div>');});
+  const changed=Object.keys(res.counts).some(k=>{const c=res.counts[k];return c.novo||c.att||c.rem;}),rem=Object.keys(res.counts).some(k=>res.counts[k].rem);
+  return '<div class="form"><div class="fh"><h2>Enviar finanças</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
+    '<p class="muted small" style="margin:0">'+esc(res.name||'Arquivo')+(res.date?' · de '+fmtDM(res.date)+'/'+res.date.slice(0,4):'')+'. '+(changed?(rem?'Itens marcados com "remover" serão apagados; o resto só é atualizado ou acrescentado.':'Confira o que vai mudar. Nada é apagado, só atualizado e acrescentado.'):'Tudo o que está no arquivo já está no site.')+'</p>'+
+    (rows?'<div class="ffp">'+rows+'</div>':'')+
+    (diff.length?'<div class="sechead" style="margin:10px 0 4px">Como fica</div><div class="ffp">'+diff.join('')+'</div>':'')+
+    (res.warn.length?'<div class="warn" style="margin:10px 0 0"><b>Não consegui usar '+res.warn.length+(res.warn.length===1?' item':' itens')+':</b><ul style="margin:6px 0 0;padding-left:18px">'+res.warn.slice(0,12).map(w=>'<li>'+esc(w)+'</li>').join('')+(res.warn.length>12?'<li>… e mais '+(res.warn.length-12)+'</li>':'')+'</ul></div>':'')+
+    '<div class="ff"><span class="sp"></span><button type="button" class="btn" data-a="close">'+(changed?'Cancelar':'Fechar')+'</button>'+(changed?'<button type="button" class="btn primary" data-a="ff-ok">Aplicar</button>':'')+'</div></div>';
+}
+function ffRead(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    let res;
+    try{res=ffRun(ffParse(rd.result),file.name);}
+    catch(err){openModal('<div class="form"><div class="fh"><h2>Não consegui ler o arquivo</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div><p class="muted" style="margin:0 0 6px">'+esc(err&&err.message||'Arquivo inválido.')+'</p><p class="muted small" style="margin:0">Se você editou o arquivo, confira as vírgulas entre os itens, as aspas ao redor dos textos e se cada { tem o seu }. Nada foi alterado no site.</p><div class="ff"><span class="sp"></span><button type="button" class="btn primary" data-a="close">Entendi</button></div></div>');return;}
+    UI.ffPending=res;openModal(ffPreview(res));
+  };
+  rd.readAsText(file);
+}
+function ffBuild(){
+  const F=S.fin,an=id=>(F.accounts.find(a=>a.id===id)||{}).name||'',cn=id=>(F.cards.find(c=>c.id===id)||{}).name||'';
+  const sub=b=>b.cat==='Assinatura',rec=r=>r==='month'?'mensal':r==='week'?'semanal':r==='year'?'anual':'unica';
+  const bill=b=>{const o={id:b.id,nome:b.name,valor:b.amount,data:b.date,recorrencia:rec(b.rec)};if(b.until)o.ate=b.until;if(b.card)o.cartao=cn(b.card);else if(b.acc)o.conta=an(b.acc);if(!sub(b)&&b.cat)o.categoria=b.cat;return o;};
+  return {formato:FF_FORMAT,versao:FF_VER,atualizado_em:todayISO(),
+    _leia_me:FF_GUIDE,
+    contas:F.accounts.map(a=>({id:a.id,nome:a.name,saldo:r2(accBalance(a))})),
+    cartoes:F.cards.map(c=>({id:c.id,nome:c.name,conta:an(c.acc),limite:Number(c.limit)||0,disponivel:r2(cardCredit(c).avail),fecha:c.close,vence:c.due})),
+    compras:F.buys.map(b=>{const o={id:b.id,cartao:cn(b.card),data:b.date,descricao:b.desc,valor:b.amount,parcelas:b.n||1};if(Number(b.s)>0)o.ja_cobradas=Math.round(Number(b.s));return o;}),
+    dividas:F.debts.map(d=>{const pg=Object.keys(F.paid).filter(k=>k.indexOf('debt|'+d.id+'|')===0).length,o={id:d.id,nome:d.name,credor:d.creditor||'',parcelas:d.n,valor_parcela:d.inst,primeiro_vencimento:d.first,pagas:pg};if(d.acc)o.conta=an(d.acc);if((d.extra||[]).length)o.avulsos=d.extra.map(e=>({data:e.date,valor:e.amt}));return o;}),
+    contas_a_pagar:F.bills.filter(b=>!sub(b)&&!b.auto).map(bill),
+    assinaturas:F.bills.filter(sub).map(bill),
+    entradas:F.incomes.map(e=>{const o={id:e.id,nome:e.name,valor:e.amount,data:e.date,recorrencia:rec(e.rec)};if(e.until)o.ate=e.until;if(e.acc)o.conta=an(e.acc);return o;}),
+    saidas:F.spends.map(s=>{const o={id:s.id,data:s.date,descricao:s.desc,valor:s.amount,categoria:s.cat,pagamento:s.pay==='credit'?'credito':'debito'};if(s.pay==='credit'){o.cartao=cn(s.card);if(s.n>1)o.parcelas=s.n;}else if(s.acc)o.conta=an(s.acc);return o;}),
+    metas:F.goals.map(g=>({id:g.id,nome:g.name,alvo:g.target,guardado:r2(goalSaved(g)),prazo:g.due,icone:g.ico,cor:{cs:'azul',ci:'verde',cy:'amarelo',cg:'cinza'}[g.col]||'azul'})),
+    _exemplos:FF_EXAMPLES};
+}
+Object.assign(ACT,{
+  'ff-send'(){const i=$('#fileFin');if(i)i.click();},
+  'ff-model'(){
+    const blob=new Blob([JSON.stringify(ffBuild(),null,2)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='rotina-financas-'+todayISO()+'.json';document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},600);toast('Arquivo baixado. Edite e envie de volta.');
+  },
+  'ff-ok'(){
+    const r=UI.ffPending;UI.ffPending=null;if(!r)return;closeModal();
+    S.fin=r.fin;save();rerender();
+    const n=Object.keys(r.counts).reduce((s,k)=>s+r.counts[k].novo+r.counts[k].att+r.counts[k].rem,0);toast('Finanças atualizadas ('+n+(n===1?' mudança':' mudanças')+').');
+  }
+});
+
 Object.assign(ACT,{
   'card-adj'(el){cardAdjDlg(el.dataset.id);},
   'card-lim-add'(){const b=$('#limRows');if(!b)return;const d=document.createElement('div');d.className='addrow';d.setAttribute('data-limrow','');d.innerHTML='<input type="date" name="lf_d" aria-label="A partir de"><input name="lf_v" inputmode="decimal" placeholder="Novo limite" aria-label="Novo limite"><button type="button" class="icon-btn sm" data-a="card-lim-del" aria-label="Remover">'+ic('x',13)+'</button>';b.appendChild(d);},
