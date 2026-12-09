@@ -2692,6 +2692,16 @@ button.lzico.lk:hover{transform:scale(1.06);box-shadow:0 0 0 3px color-mix(in sr
 .wsm{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;color:var(--mut);font-size:13px;margin-top:3px}.wsm span{display:inline-flex;align-items:center;gap:4px}
 .wsp{display:flex;flex-direction:column;align-items:flex-end}.wsp b{font-size:17px}
 .wsa{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.wsg{grid-column:1/-1;border-top:1px dashed var(--line3);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.wsg-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}.wsg-h svg{flex:none;color:var(--acc)}.wsg-h .btn{margin-left:auto}
+.wsg-st{font-size:11.5px;font-weight:700}
+.wsg .cw-gbar{margin:1px 0}
+.wsg-t{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.wsg-t b{color:var(--tx)}.wsg-t b.pos{color:var(--okd)}
+.wsg-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.cw-gw{display:block;font-size:12.5px;line-height:1.9;color:var(--mut);margin-top:6px}.cw-gw svg{display:inline;vertical-align:-2px;margin-right:5px;color:var(--acc)}.cw-gw b{color:var(--tx)}.cw-gw b.pos{color:var(--okd)}.cw-gw em{font-style:normal;font-weight:700}.cw-gw .btn{display:inline-flex;margin-left:4px;vertical-align:middle;min-height:0;height:auto;padding:1px 6px;color:var(--acc);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.wsl-list{display:flex;flex-direction:column;gap:8px}.wsl{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--card)}.wsl:has(input:checked){border-color:var(--acc);background:var(--accs)}.wsl input{margin-top:3px}.wsl span{display:flex;flex-direction:column;gap:2px;min-width:0}
+#fGoal input[readonly]{background:var(--soft);color:var(--mut)}
+.lkflash{animation:lkflash 1.8s ease-out}@keyframes lkflash{0%,65%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
 @media(max-width:760px){.wscard{grid-template-columns:minmax(0,1fr) auto}.wsa{grid-column:1/-1;justify-content:flex-start}}
 #pgMic.rec{color:#fff;background:#E5484D;border-radius:50%;animation:pgrec 1.1s ease-in-out infinite}
 @keyframes pgrec{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.5)}50%{box-shadow:0 0 0 8px rgba(229,72,77,0)}}
@@ -3567,7 +3577,7 @@ function normFin(f){
   f=f||{};const a=k=>Array.isArray(f[k])?f[k]:[];
   const fin={accounts:a('accounts'),incomes:a('incomes'),bills:a('bills'),debts:a('debts'),cards:a('cards'),buys:a('buys'),spends:a('spends'),spendCats:a('spendCats'),goals:a('goals'),paid:f.paid||{}};
   fin.spends.forEach(s=>{s.amount=Number(s.amount)||0;s.n=Math.max(1,Number(s.n)||1);});
-  fin.goals=fin.goals.filter(g=>g&&g.id).map(g=>({id:g.id,name:String(g.name||''),ico:String(g.ico||'target'),col:['cs','ci','cy','cg'].indexOf(g.col)>=0?g.col:'cs',target:Number(g.target)||0,start:Number(g.start)||0,due:String(g.due||''),created:String(g.created||''),dep:(Array.isArray(g.dep)?g.dep:[]).filter(x=>x&&x.id).map(x=>({id:x.id,date:String(x.date||''),amt:Number(x.amt)||0}))}));
+  fin.goals=fin.goals.filter(g=>g&&g.id).map(g=>({id:g.id,name:String(g.name||''),wish:String(g.wish||''),ico:String(g.ico||'target'),col:['cs','ci','cy','cg'].indexOf(g.col)>=0?g.col:'cs',target:Number(g.target)||0,start:Number(g.start)||0,due:String(g.due||''),created:String(g.created||''),dep:(Array.isArray(g.dep)?g.dep:[]).filter(x=>x&&x.id).map(x=>({id:x.id,date:String(x.date||''),amt:Number(x.amt)||0}))}));
   fin.bills.forEach(b=>{b.cat=String(b.cat||'');b.card=String(b.card||'');b.img=(typeof b.img==='string'&&/^data:image\//.test(b.img))?b.img:'';});
   fin.debts.forEach(d=>{d.extra=(Array.isArray(d.extra)?d.extra:[]).filter(x=>x&&x.id).map(x=>({id:x.id,date:String(x.date||''),amt:Number(x.amt)||0,acc:String(x.acc||'')}));});
   if(!fin.accounts.length)fin.accounts.push({id:uid(),name:'Conta principal',start:0});
@@ -10221,12 +10231,19 @@ function debtInfo(db){
 const GOAL_ICO=['target','plane','shield','home','car','gift','book','heart','star','wallet'];
 const GOAL_COL=[['cs','Azul'],['ci','Verde'],['cy','Âmbar'],['cg','Cinza']];
 const goalSaved=g=>(Number(g.start)||0)+sumK(g.dep||[],'amt');
+/* Meta <-> Lista de desejos: a meta guarda o id do desejo (g.wish); com preço no desejo, o alvo da meta é esse preço */
+const goalWish=g=>g&&g.wish?(S.wishes||[]).find(w=>w.id===g.wish)||null:null;
+const wishGoal=w=>w?(S.fin.goals.find(g=>g.wish===w.id)||null):null;
+const goalTarget=g=>{const w=goalWish(g),t=w?wsTotal(w):0;return t>0?t:(Number(g.target)||0);};
+const goalBought=g=>{const w=goalWish(g);return !!(w&&w.status==='comprado');};
 function goalNeed(g){
-  const left=Math.max(0,(Number(g.target)||0)-goalSaved(g));if(left<=0.004)return 0;
+  if(goalBought(g))return 0;
+  const left=Math.max(0,goalTarget(g)-goalSaved(g));if(left<=0.004)return 0;
   const m=g.due?Math.max(1,ymDiff(ymOf(todayISO()),ymOf(g.due))+1):1;return r2(left/m);
 }
 function goalState(g){
-  const sv=goalSaved(g),t=Number(g.target)||0,today=todayISO();
+  const sv=goalSaved(g),t=goalTarget(g),today=todayISO();
+  if(goalBought(g))return {k:'done',t:'Comprado'};
   if(t>0&&sv>=t)return {k:'done',t:'Meta batida'};
   if(g.due&&g.due<today)return {k:'late',t:'Atrasada'};
   const c=g.created||today,tot=Math.max(1,daysBetween(c,g.due||today)),el=Math.max(0,daysBetween(c,today)),st=Number(g.start)||0,exp=st+(t-st)*Math.min(1,el/tot);
@@ -10495,8 +10512,9 @@ function subDlg(id,pre){
 
 /* ----- Metas ----- */
 function cwGoal(g,mini){
-  const sv=goalSaved(g),t=Number(g.target)||0,p=t>0?Math.min(100,Math.round(sv/t*100)):0,need=goalNeed(g),st=goalState(g),col='var(--'+(g.col||'cs')+')',tcol={ci:'var(--cit)',cy:'var(--cyt)',cg:'var(--mut)'}[g.col]||col;
-  return '<div class="cw-p cw-goal"><div class="cw-gri">'+cwRing(p,col)+'</div><div class="cw-gb"><div class="cw-gh"><b><span class="cw-gi" style="background:'+col+'">'+ic(GOAL_ICO.indexOf(g.ico)>=0?g.ico:'target',14)+'</span> '+esc(g.name)+'</b></div><div class="cw-gbar" aria-hidden="true"><i style="width:'+p+'%;background:'+col+'"></i></div><small class="muted">'+money(sv).replace(',00','')+' de '+money(t).replace(',00','')+'</small>'+
+  const sv=goalSaved(g),t=goalTarget(g),w=goalWish(g),p=t>0?Math.min(100,Math.round(sv/t*100)):0,need=goalNeed(g),st=goalState(g),col='var(--'+(g.col||'cs')+')',tcol={ci:'var(--cit)',cy:'var(--cyt)',cg:'var(--mut)'}[g.col]||col;
+  return '<div class="cw-p cw-goal" data-gid="'+g.id+'"><div class="cw-gri">'+cwRing(p,col)+'</div><div class="cw-gb"><div class="cw-gh"><b><span class="cw-gi" style="background:'+col+'">'+ic(GOAL_ICO.indexOf(g.ico)>=0?g.ico:'target',14)+'</span> '+esc(g.name)+'</b></div><div class="cw-gbar" aria-hidden="true"><i style="width:'+p+'%;background:'+col+'"></i></div><small class="muted">'+money(sv).replace(',00','')+' de '+money(t).replace(',00','')+'</small>'+
+    (w&&!mini?'<div class="cw-gw">'+ic('gift',13)+'<span>Para comprar: <b>'+esc(w.title)+'</b>'+(w.status==='comprado'?' <em class="pos">(comprado)</em>':sv<t-0.004?' | faltam&nbsp;<b>'+money(t-sv).replace(',00','')+'</b>':' | <b class="pos">dinheiro juntado</b>')+'</span><button class="btn sm ghost" data-a="goal-wish" data-id="'+w.id+'">Ver desejo</button></div>':'')+
     '<div class="cw-gm2">'+(g.due?'<span>até '+ymShort(ymOf(g.due))+'</span>':'')+(need>0?'<span style="color:'+tcol+'">guarde '+money(need).replace(',00','')+'/mês</span>':'')+'<span class="'+(st.k==='late'?'neg':st.k==='low'?'cw-low':'pos')+'">'+(st.k==='ok'||st.k==='done'?'✔ ':'')+st.t+'</span></div>'+
     (mini?'':'<div class="cw-da"><button class="btn sm primary" data-a="goal-dep" data-id="'+g.id+'">'+ic('plus',13)+' Guardar valor</button><span class="sp"></span><button class="icon-btn sm" data-a="goal-edit" data-id="'+g.id+'" aria-label="Editar meta">'+ic('edit',15)+'</button><button class="icon-btn sm" data-a="fin-del" data-t="goal" data-id="'+g.id+'" aria-label="Excluir meta">'+ic('trash',15)+'</button></div>'+
     ((g.dep||[]).length?'<details class="inv"><summary class="muted small">Histórico</summary><div class="invl">'+g.dep.slice().reverse().map(x=>'<div class="invi"><span class="muted small">'+fmtDM(x.date)+'</span><span></span><span class="'+(x.amt<0?'neg':'pos')+'">'+(x.amt<0?'−':'+')+money(Math.abs(x.amt))+' <button class="icon-btn sm" data-a="goal-dep-del" data-id="'+g.id+'" data-x="'+x.id+'" aria-label="Remover">'+ic('x',12)+'</button></span></div>').join('')+'</div></details>':''))+'</div></div>';
@@ -10508,9 +10526,13 @@ function finGoals(){
   else h+='<div class="cw-glist">'+gs.map(g=>cwGoal(g)).join('')+'</div><div class="opts" style="margin-top:12px"><button class="btn primary" data-a="goal-new">'+ic('plus',15)+' Nova meta</button></div>';
   return h+'</div>';
 }
-function goalDlg(id){
-  const F=S.fin,g0=id?F.goals.find(x=>x.id===id):null,d=Object.assign({name:'',ico:'target',col:'cs',target:'',start:'',due:addMonthsISO(todayISO(),6)},g0||{});
+function goalDlg(id,pre){
+  const F=S.fin,g0=id?F.goals.find(x=>x.id===id):null,d=Object.assign({name:'',ico:'target',col:'cs',target:'',start:'',due:addMonthsISO(todayISO(),6),wish:''},pre||{},g0||{}),
+    wl=(S.wishes||[]).filter(w=>(w.status==='quero'||w.id===d.wish)&&!F.goals.some(g=>g!==g0&&g.wish===w.id));
+  if(d.wish&&!wl.some(w=>w.id===d.wish))d.wish='';
+  const dw=d.wish?wsById(d.wish):null;if(dw&&wsTotal(dw)>0)d.target=wsTotal(dw);
   openModal('<form id="fGoal" class="form cw"><div class="fh"><h2>'+(g0?'Editar meta':'Nova meta')+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
+    (wl.length?'<label class="f">Vou comprar algo da Lista de desejos <small class="muted">(opcional)</small><select name="wish"><option value="">Não: é uma meta livre</option>'+wl.map(w=>'<option value="'+w.id+'"'+(d.wish===w.id?' selected':'')+'>'+esc(w.title)+(wsTotal(w)>0?' | '+money(wsTotal(w)):'')+'</option>').join('')+'</select></label><div id="gWHint" class="muted small" style="margin:-6px 0 4px"></div>':'<p class="muted small" style="margin:0">Vai comprar algo? Cadastre na Lista de desejos e ligue aqui para ver quanto falta.</p>')+
     '<label class="f">Nome da meta<input name="name" required autocomplete="off" placeholder="Viagem, reserva de emergência, notebook…" value="'+esc(d.name)+'"></label>'+
     '<div class="f"><span>Ícone</span><div class="frow">'+GOAL_ICO.map(k=>'<label class="chip cb"><input type="radio" name="ico" value="'+k+'" '+(d.ico===k?'checked':'')+'><span class="cw-ichip" aria-label="'+k+'">'+ic(k,16)+'</span></label>').join('')+'</div></div>'+
     '<div class="f"><span>Cor</span><div class="frow">'+GOAL_COL.map(c=>'<label class="chip cb"><input type="radio" name="col" value="'+c[0]+'" '+(d.col===c[0]?'checked':'')+'><span class="cw-cchip"><i style="background:var(--'+c[0]+')"></i>'+c[1]+'</span></label>').join('')+'</div></div>'+
@@ -10523,11 +10545,24 @@ function goalDlg(id){
     $('#gPrev').innerHTML=t>0?'<div class="cw-srow"><span>Guarde por mês</span><b style="color:var(--cs)">'+money(need)+'</b></div><div class="cw-srow sm"><span>Em '+m+(m===1?' mês':' meses')+'</span><b>faltam '+money(left)+'</b></div>'+(pl.inc>0?'<div class="cw-ok'+(room<0?' cw-red':'')+'">'+(room<0?'Passa da sua sobra do mês em '+money(-room):'Cabe na sua sobra do mês')+'</div>':''):'';
   };
   f.addEventListener('input',show);f.addEventListener('change',show);show();
+  let lastAuto=dw?dw.title:'';
+  const applyW=init=>{
+    const E=f.elements,w=E.wish&&E.wish.value?wsById(E.wish.value):null,h=$('#gWHint');
+    if(!w){E.target.readOnly=false;if(h)h.textContent='';return;}
+    const p=wsTotal(w);
+    if(!init&&(!E.name.value.trim()||E.name.value.trim()===lastAuto))E.name.value=w.title;
+    lastAuto=w.title;
+    if(p>0){E.target.value=String(p).replace('.',',');E.target.readOnly=true;if(h)h.textContent='O alvo é o preço do desejo ('+money(p)+') e acompanha o preço se ele mudar.';}
+    else{E.target.readOnly=false;if(h)h.textContent='Esse desejo ainda não tem preço: informe quanto quer juntar.';}
+    show();
+  };
+  if(f.elements.wish){f.elements.wish.addEventListener('change',()=>applyW(false));applyW(true);}
   f.addEventListener('submit',e=>{
     e.preventDefault();const E=f.elements,t=parseNum(E.target.value);if(!(t>0)){toast('Informe quanto quer juntar.');return;}
-    const o={name:E.name.value.trim(),ico:E.ico.value||'target',col:E.col.value||'cs',target:t,start:parseNum(E.start.value)||0,due:E.due.value};
+    const o={name:E.name.value.trim(),ico:E.ico.value||'target',col:E.col.value||'cs',target:t,start:parseNum(E.start.value)||0,due:E.due.value,wish:E.wish?E.wish.value:''};
     if(!o.name||!o.due){toast('Informe o nome e a data.');return;}
-    if(g0)Object.assign(g0,o);else F.goals.push(Object.assign({id:uid(),created:todayISO(),dep:[]},o));
+    let gg=g0;if(g0)Object.assign(g0,o);else{gg=Object.assign({id:uid(),created:todayISO(),dep:[]},o);F.goals.push(gg);}
+    if(o.wish)F.goals.forEach(z=>{if(z!==gg&&z.wish===o.wish)z.wish='';});
     closeModal();save();rerender();toast('Meta salva.');
   });
   setTimeout(()=>{try{f.elements.name.focus();}catch(e){}},50);
@@ -14928,7 +14963,7 @@ function iaFin(ws,we){
   if(F.incomes.length)L.push('Entradas fixas: '+F.incomes.map(i=>i.name+' '+money(i.amount)+' ('+recTxt(i.rec)+(i.date?', a partir de '+fmtDM(i.date):'')+')').join('; '));
   if(F.debts.length)L.push('Dívidas: '+F.debts.map(d=>{const i=debtInfo(d);return d.name+' | parcela '+money(d.inst)+' | falta '+money(i.rest)+' em '+i.left+' parcela(s)'+(i.end?' | termina em '+fmtDM(i.end):' | quitada')+(d.first?' | primeira em '+fmtDM(d.first):'');}).join('; '));
   if(F.cards.length)L.push('Cartões: '+F.cards.map(c=>{const iv=cardInvoices(c).filter(v=>!v.paid)[0];return c.name+' (fecha dia '+c.close+', vence dia '+c.due+(iv?'; próxima fatura '+money(iv.total)+' vence '+fmtDM(iv.due):'')+')';}).join('; '));
-  if(F.goals.length)L.push('Metas de guardar dinheiro: '+F.goals.map(g=>g.name+' | juntei '+money(goalSaved(g))+' de '+money(g.target)+(g.due?' | até '+fmtDM(g.due):'')+' | guardar '+money(goalNeed(g))+' por mês').join('; '));
+  if(F.goals.length)L.push('Metas de guardar dinheiro: '+F.goals.map(g=>g.name+(goalWish(g)?' (para comprar "'+goalWish(g).title+'"'+(goalBought(g)?', já comprado':'')+')':'')+' | juntei '+money(goalSaved(g))+' de '+money(goalTarget(g))+(g.due?' | até '+fmtDM(g.due):'')+' | guardar '+money(goalNeed(g))+' por mês').join('; '));
   const sb=F.bills.filter(b=>b.cat==='Assinatura');if(sb.length)L.push('Assinaturas: '+sb.map(b=>b.name+' '+money(b.amount)+' ('+recTxt(b.rec)+(billCard(b)?', no cartão '+billCard(b).name:'')+')').join('; ')+' | total por mês '+money(sumF(sb,monthlyOf)));
   return L.join('\n');
 }
@@ -18582,7 +18617,8 @@ const FF_GUIDE=[
   'Cada envio ATUALIZA o que já existe (pelo "id" ou, se não houver id, pelo nome) e ADICIONA o que for novo. Nada some sozinho: para apagar um item, coloque "remover": true nele.',
   'Pode reenviar o mesmo arquivo à vontade: não duplica. Para mudar algo, edite o valor e envie de novo; para acrescentar, copie uma linha de exemplo e preencha.',
   'Valores: 24.45 ou "24,45" ou "R$ 1.606,67". Datas: "2026-12-31" ou "31/12/2026". Meses de fatura: "2027-02" (mês do vencimento).',
-  'Linhas e chaves que começam com _ são comentários e são ignoradas. Também aceito // comentários e vírgula sobrando no fim.'
+  'Linhas e chaves que começam com _ são comentários e são ignoradas. Também aceito // comentários e vírgula sobrando no fim.',
+  'Em "metas", o campo "desejo" liga a meta a um item da Lista de desejos (pelo título ou id): o alvo passa a ser o preço dele e o desejo mostra quanto falta.'
 ];
 const FF_EXAMPLES={
   contas:[{id:'nubank',nome:'Nubank',saldo:24.45}],
@@ -18593,7 +18629,7 @@ const FF_EXAMPLES={
   assinaturas:[{id:'netflix',nome:'Netflix',valor:55.9,dia:12,cartao:'Nubank'}],
   entradas:[{id:'bolsa',nome:'Bolsa',valor:2000,data:'2027-01-10',recorrencia:'mensal',conta:'Nubank'}],
   saidas:[{data:'2026-12-08',descricao:'Farmácia',valor:82.07,categoria:'Saúde',pagamento:'debito',conta:'Nubank'}],
-  metas:[{id:'viagem',nome:'Viagem',alvo:3000,guardado:500,prazo:'2027-07-01',icone:'plane',cor:'azul'}]
+  metas:[{id:'viagem',nome:'Viagem',alvo:3000,guardado:500,prazo:'2027-07-01',icone:'plane',cor:'azul'},{id:'notebook',nome:'Notebook novo',guardado:800,prazo:'2027-06-01',icone:'wallet',desejo:'Notebook',_dica:'desejo = título (ou id) de um item da Lista de desejos: o alvo passa a ser o preço dele. Use "desejo": "nenhum" para desligar'}]
 };
 const FF_SEC=[['contas','Contas'],['cartoes','Cartões'],['compras','Compras no cartão'],['dividas','Dívidas'],['contas_a_pagar','Contas a pagar'],['assinaturas','Assinaturas'],['entradas','Entradas'],['saidas','Saídas'],['metas','Metas']];
 const ffk=s=>norm(s).replace(/[^a-z0-9]+/g,' ').trim();
@@ -18820,10 +18856,17 @@ function ffApply(o){
     const pz=ffG(x,'prazo','due');if(pz!==undefined){const dt=ffDate(pz);if(dt)p.due=dt;else W('metas',i,'prazo inválido');}
     const ic0=ffG(x,'icone','ico');if(ic0!==undefined&&GOAL_ICO.indexOf(ic0)>=0)p.ico=ic0;
     const co=ffG(x,'cor','col');if(co!==undefined&&COL[ffk(co)])p.col=COL[ffk(co)];
-    const gv=ffG(x,'guardado','saved');
+    const gv=ffG(x,'guardado','saved'),dw=ffG(x,'desejo','wish');let wo=null;
+    if(dw!==undefined){
+      if(dw===false||/^nenhum/.test(ffk(dw)))p.wish='';
+      else{const k=ffk(dw),ws=S.wishes||[];wo=ws.find(w=>w.id===String(dw))||ws.find(w=>ffk(w.title)===k)||null;if(wo)p.wish=wo.id;else W('metas',i,'desejo "'+dw+'" não está na lista de desejos');}
+    }
+    if(!g&&wo&&!(p.target>0)&&wsTotal(wo)>0)p.target=wsTotal(wo);
     let isNew=false;
-    if(!g){if(!(p.target>0)||!p.due){W('metas',i,'"'+(nm||id)+'": meta nova precisa de alvo e prazo',1);return;}g={id:id||uid(),name:nm||id,ico:'target',col:'cs',target:p.target,start:0,due:p.due,created:todayISO(),dep:[]};F.goals.push(g);isNew=true;}
+    if(!g){if(!(p.target>0)||!p.due){W('metas',i,'"'+(nm||id)+'": meta nova precisa de alvo e prazo',1);return;}g={id:id||uid(),name:nm||id,ico:'target',col:'cs',wish:'',target:p.target,start:0,due:p.due,created:todayISO(),dep:[]};F.goals.push(g);isNew=true;}
+    {const ew=p.wish!==undefined?p.wish:g.wish,ewo=ew?(S.wishes||[]).find(w=>w.id===ew):null;if(ewo&&wsTotal(ewo)>0)delete p.target;}
     let ch=setf(g,p);
+    if(p.wish)F.goals.forEach(z=>{if(z!==g&&z.wish===p.wish){z.wish='';ch=true;}});
     if(gv!==undefined){const v=ffNum(gv);if(v==null)W('metas',i,'guardado inválido');else{const st=r2(v-sumK(g.dep||[],'amt'));if(Math.abs(st-(Number(g.start)||0))>0.004){g.start=st;ch=true;}}}
     B('metas',isNew?'novo':ch?'att':'igual');
   });
@@ -18904,7 +18947,7 @@ function ffBuild(){
     assinaturas:F.bills.filter(sub).map(bill),
     entradas:F.incomes.map(e=>{const o={id:e.id,nome:e.name,valor:e.amount,data:e.date,recorrencia:rec(e.rec)};if(e.until)o.ate=e.until;if(e.acc)o.conta=an(e.acc);return o;}),
     saidas:F.spends.map(s=>{const o={id:s.id,data:s.date,descricao:s.desc,valor:s.amount,categoria:s.cat,pagamento:s.pay==='credit'?'credito':'debito'};if(s.pay==='credit'){o.cartao=cn(s.card);if(s.n>1)o.parcelas=s.n;}else if(s.acc)o.conta=an(s.acc);return o;}),
-    metas:F.goals.map(g=>({id:g.id,nome:g.name,alvo:g.target,guardado:r2(goalSaved(g)),prazo:g.due,icone:g.ico,cor:{cs:'azul',ci:'verde',cy:'amarelo',cg:'cinza'}[g.col]||'azul'})),
+    metas:F.goals.map(g=>{const o={id:g.id,nome:g.name,alvo:goalTarget(g),guardado:r2(goalSaved(g)),prazo:g.due,icone:g.ico,cor:{cs:'azul',ci:'verde',cy:'amarelo',cg:'cinza'}[g.col]||'azul'},w=goalWish(g);if(w)o.desejo=w.title;return o;}),
     _exemplos:FF_EXAMPLES};
 }
 Object.assign(ACT,{
@@ -19890,15 +19933,44 @@ function wsPass(x){
   return true;
 }
 function wsCard(x){
-  const pr=wsPri(x.priority),bought=x.status==='comprado',tot=wsTotal(x),host=x.store||wsHost(x.url);
-  return '<article class="wscard '+(bought?'done':'')+'" style="--c:'+pr[2]+'"><div class="wsb">'+(x.img?'<img class="wsimg" alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(x.img)+'">':'')+'<div class="wst"><b>'+esc(x.title)+'</b><span class="wspri" title="Prioridade '+pr[1]+'"><i></i>'+pr[1]+'</span></div>'+
+  const pr=wsPri(x.priority),bought=x.status==='comprado',tot=wsTotal(x),host=x.store||wsHost(x.url),g=wishGoal(x);
+  return '<article class="wscard '+(bought?'done':'')+'" data-wid="'+x.id+'" style="--c:'+pr[2]+'"><div class="wsb">'+(x.img?'<img class="wsimg" alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(x.img)+'">':'')+'<div class="wst"><b>'+esc(x.title)+'</b><span class="wspri" title="Prioridade '+pr[1]+'"><i></i>'+pr[1]+'</span></div>'+
     '<div class="wsm">'+(host?'<span>'+ic('cart',13)+esc(host)+'</span>':'')+(x.qty>1?'<span>'+x.qty+' un.</span>':'')+(x.catId?tagHTML(x.catId):'')+(bought&&x.boughtAt?'<span>comprado em '+fmtDM(new Date(x.boughtAt).toISOString().slice(0,10))+'</span>':'')+'</div>'+
     (x.note?'<div class="muted small wsn">'+esc(x.note)+'</div>':'')+'</div>'+
     '<div class="wsp"><b>'+(tot?money(tot):'—')+'</b>'+(x.qty>1&&x.price?'<small class="muted">'+money(x.price)+' cada</small>':'')+(bought&&x.paid&&x.paid!==tot?'<small class="muted">pago '+money(x.paid)+'</small>':'')+'</div>'+
     '<div class="wsa">'+(x.url?'<button class="btn sm" data-a="ws-open" data-id="'+x.id+'">'+ic('external',14)+' Abrir link</button>':'')+
+    (!bought&&!g?'<button class="btn sm" data-a="ws-goal" data-id="'+x.id+'" title="Ligar a uma meta da Carteira para ver quanto falta">'+ic('target',14)+' Juntar dinheiro</button>':'')+
     (bought?'<button class="btn sm ghost" data-a="ws-reopen" data-id="'+x.id+'">Voltar à lista</button>':'<button class="btn sm primary" data-a="ws-buy" data-id="'+x.id+'">'+ic('check',14)+' Comprei</button>')+
-    '<button class="icon-btn" data-a="ws-edit" data-id="'+x.id+'" aria-label="Editar">'+ic('edit',17)+'</button><button class="icon-btn" data-a="ws-del" data-id="'+x.id+'" aria-label="Excluir">'+ic('trash',17)+'</button></div></article>';
+    '<button class="icon-btn" data-a="ws-edit" data-id="'+x.id+'" aria-label="Editar">'+ic('edit',17)+'</button><button class="icon-btn" data-a="ws-del" data-id="'+x.id+'" aria-label="Excluir">'+ic('trash',17)+'</button></div>'+wsGoalHTML(x,g)+'</article>';
 }
+/* parte do cartão do desejo ligada a uma meta: quanto já guardou e quanto falta */
+function wsGoalHTML(x,g){
+  if(!g)return '';
+  if(x.status==='comprado')return '<div class="wsg"><div class="wsg-h">'+ic('target',14)+'<span>Meta <b>'+esc(g.name)+'</b> concluída com a compra</span><button class="btn sm ghost" data-a="ws-goal-open" data-id="'+g.id+'">Ver meta</button></div></div>';
+  const sv=goalSaved(g),t=goalTarget(g),p=t>0?Math.min(100,Math.round(sv/t*100)):0,col='var(--'+(g.col||'cs')+')',st=goalState(g),need=goalNeed(g),left=Math.max(0,t-sv);
+  return '<div class="wsg"><div class="wsg-h">'+ic('target',14)+'<b>'+esc(g.name)+'</b><span class="wsg-st '+(st.k==='late'?'neg':st.k==='low'?'cw-low':'pos')+'">'+(st.k==='ok'||st.k==='done'?'✔ ':'')+st.t+'</span></div>'+
+    '<div class="cw-gbar" aria-hidden="true"><i style="width:'+p+'%;background:'+col+'"></i></div>'+
+    '<div class="wsg-t"><span>Guardado <b>'+money(sv)+'</b> de <b>'+money(t)+'</b></span><span>'+(left>0.004?'faltam <b>'+money(left)+'</b>':'<b class="pos">✔ dinheiro juntado: já dá para comprar</b>')+'</span></div>'+
+    (need>0&&g.due?'<div class="muted small">Guarde '+money(need)+' por mês até '+ymShort(ymOf(g.due))+'</div>':'')+
+    '<div class="wsg-a"><button class="btn sm primary" data-a="goal-dep" data-id="'+g.id+'">'+ic('plus',13)+' Guardar valor</button><button class="btn sm" data-a="ws-goal-open" data-id="'+g.id+'">Ver meta</button><button class="btn sm ghost" data-a="ws-goal" data-id="'+x.id+'">Trocar ou desligar</button></div></div>';
+}
+function wsLinkDlg(id){
+  const w=wsById(id);if(!w)return;const F=S.fin,cur=wishGoal(w),tot=wsTotal(w),gs=F.goals.filter(g=>!g.wish||g.wish===w.id);
+  const opt=(v,t,sub,chk)=>'<label class="wsl"><input type="radio" name="g" value="'+v+'" '+(chk?'checked':'')+'><span><b>'+t+'</b>'+(sub?'<small class="muted">'+sub+'</small>':'')+'</span></label>';
+  openModal('<form id="fWsG" class="form"><div class="fh"><h2>Juntar dinheiro</h2><button type="button" class="icon-btn" data-a="cancel" aria-label="Fechar">'+ic('x')+'</button></div>'+
+    '<p class="muted small" style="margin:0">Ligue “'+esc(w.title)+'”'+(tot>0?' ('+money(tot)+')':'')+' a uma meta da Carteira para ver quanto já guardou e quanto falta.</p>'+
+    '<div class="wsl-list">'+opt('','Sem meta','Só na lista de desejos.',!cur)+gs.map(g=>opt(g.id,esc(g.name),money(goalSaved(g)).replace(',00','')+' guardados | alvo '+money(goalTarget(g)).replace(',00',''),!!cur&&cur.id===g.id)).join('')+opt('__new','Criar uma meta nova','O alvo é o preço do desejo; você escolhe o prazo.',false)+'</div>'+
+    '<div class="ff"><span class="sp"></span><button type="button" class="btn" data-a="cancel">Cancelar</button><button class="btn primary">Salvar</button></div></form>');
+  $('#fWsG').addEventListener('submit',e=>{
+    e.preventDefault();const v=($('input[name=g]:checked',e.target)||{value:''}).value;
+    if(v==='__new'){closeModal();goalDlg('',{name:w.title,wish:w.id});return;}
+    F.goals.forEach(g=>{if(g.wish===w.id&&g.id!==v)g.wish='';});
+    const g=v?F.goals.find(z=>z.id===v):null;if(g){g.wish=w.id;if(tot>0)g.target=tot;}
+    save();closeModal();rerender();toast(g?'Desejo ligado à meta “'+g.name+'”.':'Meta desligada do desejo.');
+  });
+}
+/* vai até o item e dá um destaque rápido */
+function lkGo(sel){setTimeout(()=>{const e=document.querySelector(sel);if(!e)return;try{e.scrollIntoView({block:'center',behavior:'smooth'});}catch(x){e.scrollIntoView();}e.classList.add('lkflash');setTimeout(()=>e.classList.remove('lkflash'),2000);},80);}
 function wsListHTML(){
   const st=UI.wsSt==='comprado'?'comprado':'quero',sort=UI.wsSort||'pri';
   const list=(S.wishes||[]).filter(x=>x.status===st&&wsPass(x));
@@ -19910,6 +19982,8 @@ function renderDesejos(){
   const want=vis.filter(x=>x.status==='quero'),got=vis.filter(x=>x.status==='comprado'),sum=a=>a.reduce((n,x)=>n+wsTotal(x),0);
   let h='<div class="toolbar"><h2 class="vt" style="margin:0">Lista de desejos</h2><span class="sp"></span><button class="btn primary" data-a="ws-new">'+ic('plus',15)+' Novo desejo</button></div>';
   h+='<div class="rvsum"><div><b>'+money(sum(want))+'</b><span>falta comprar ('+want.length+(want.length===1?' item':' itens')+')</span></div><div><b>'+money(sum(want.filter(x=>x.priority===1)))+'</b><span>só prioridade alta</span></div><div><b>'+money(got.reduce((n,x)=>n+(Number(x.paid)||wsTotal(x)),0))+'</b><span>já comprado ('+got.length+')</span></div></div>';
+  const lk=want.map(wishGoal).filter(Boolean);
+  if(lk.length){const sv=sumF(lk,goalSaved),tt=sumF(lk,goalTarget);h+='<p class="muted small" style="margin:-4px 0 12px">'+ic('target',13)+' '+lk.length+(lk.length===1?' desejo ligado a uma meta: ':' desejos ligados a metas: ')+money(sv)+' guardados de '+money(tt)+' | faltam '+money(Math.max(0,tt-sv))+'.</p>';}
   h+='<div class="nfbar tfbar"><div class="frow"><span class="fl" style="min-width:auto">Prioridade</span><button class="chip '+(!UI.wsPri?'on':'')+'" data-a="ws-pri" data-v="">Todas</button>'+WS_PRI.map(x=>'<button class="chip '+(String(UI.wsPri)===String(x[0])?'on':'')+'" data-a="ws-pri" data-v="'+x[0]+'"><i class="lzd" style="background:'+x[2]+'"></i>'+x[1]+'</button>').join('')+'</div>'+
     '<label class="nfsel"><span>Categoria</span><select id="wscat"><option value="">Todas</option>'+catTreeOpts(UI.wsCat)+'</select></label>'+
     '<div class="sbox" style="max-width:240px">'+ic('search',15)+'<input id="wsq" type="search" placeholder="Buscar" value="'+esc(UI.wsQ||'')+'" autocomplete="off"></div>'+
@@ -19933,16 +20007,20 @@ function wsForm(id){
     e.preventDefault();const E=f.elements,now=Date.now();
     const d={title:E.title.value.trim(),url:E.url.value.trim(),price:Math.max(0,parseFloat(String(E.price.value).replace(/\./g,'').replace(',','.'))||0),qty:Math.max(1,Math.round(Number(E.qty.value)||1)),store:E.store.value.trim(),priority:Number($('input[name=priority]:checked',f).value)||2,catId:($('[data-catpick="wscat"]',f)||{dataset:{}}).dataset.value||'',note:E.note.value.trim(),img:E.img.value||'',updated:now};
     if(!d.title)return;
-    if(x)Object.assign(x,d);else{S.wishes=S.wishes||[];S.wishes.push(Object.assign({id:uid(),status:'quero',paid:0,created:now,boughtAt:0},d));}
+    let o=x;if(x)Object.assign(x,d);else{o=Object.assign({id:uid(),status:'quero',paid:0,created:now,boughtAt:0},d);S.wishes=S.wishes||[];S.wishes.push(o);}
+    const gl=wishGoal(o);if(gl&&wsTotal(o)>0)gl.target=wsTotal(o);
     save();closeModal();renderMain();toast('Desejo salvo.');
   });
 }
 Object.assign(ACT,{
   'ws-new'(){wsForm('');},'ws-edit'(el){wsForm(el.dataset.id);},
-  'ws-del'(el){const x=wsById(el.dataset.id);if(!x)return;askConfirm('Excluir desejo?','“'+x.title+'” será removido da lista.',()=>{const i=S.wishes.indexOf(x);S.wishes=S.wishes.filter(y=>y!==x);save();closeModal();renderMain();toastUndo('Desejo excluído.',()=>{S.wishes.splice(Math.min(i,S.wishes.length),0,x);save();renderMain();});},'Excluir');},
+  'ws-del'(el){const x=wsById(el.dataset.id);if(!x)return;const g0=wishGoal(x);askConfirm('Excluir desejo?','“'+x.title+'” será removido da lista.'+(g0?' A meta “'+g0.name+'” continua, só deixa de estar ligada a ele.':''),()=>{const i=S.wishes.indexOf(x),gl=S.fin.goals.filter(g=>g.wish===x.id);gl.forEach(g=>{g.wish='';});S.wishes=S.wishes.filter(y=>y!==x);save();closeModal();renderMain();toastUndo('Desejo excluído.',()=>{S.wishes.splice(Math.min(i,S.wishes.length),0,x);gl.forEach(g=>{g.wish=x.id;});save();renderMain();});},'Excluir');},
+  'ws-goal'(el){wsLinkDlg(el.dataset.id);},
+  'ws-goal-open'(el){closeModal();UI.tab='fin';UI.fTab='metas';renderTabs();renderMain();window.scrollTo(0,0);lkGo('[data-gid="'+el.dataset.id+'"]');},
+  'goal-wish'(el){const w=wsById(el.dataset.id);if(!w)return;closeModal();UI.tab='desejos';UI.wsSt=w.status==='comprado'?'comprado':'quero';UI.wsPri='';UI.wsCat='';UI.wsQ='';renderTabs();renderMain();window.scrollTo(0,0);lkGo('[data-wid="'+w.id+'"]');},
   'ws-open'(el){const x=wsById(el.dataset.id);if(x&&x.url)window.open(normUrl(x.url),'_blank','noopener');},
   'ws-pri'(el){UI.wsPri=el.dataset.v;renderMain();},'ws-st'(el){UI.wsSt=el.dataset.v;renderMain();},
-  'ws-buy'(el){const x=wsById(el.dataset.id);if(!x)return;x.status='comprado';x.boughtAt=Date.now();x.paid=wsTotal(x);x.updated=Date.now();save();renderMain();toastUndo('Marcado como comprado.',()=>{x.status='quero';x.boughtAt=0;save();renderMain();});},
+  'ws-buy'(el){const x=wsById(el.dataset.id);if(!x)return;const g=wishGoal(x);x.status='comprado';x.boughtAt=Date.now();x.paid=wsTotal(x);x.updated=Date.now();save();renderMain();toastUndo(g?'Comprado! A meta “'+g.name+'” foi concluída.':'Marcado como comprado.',()=>{x.status='quero';x.boughtAt=0;save();renderMain();});},
   'ws-reopen'(el){const x=wsById(el.dataset.id);if(!x)return;x.status='quero';x.boughtAt=0;x.updated=Date.now();save();renderMain();}
 });
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='wsq'){UI.wsQ=e.target.value;const l=$('#wsList');if(l)l.innerHTML=wsListHTML();}});
