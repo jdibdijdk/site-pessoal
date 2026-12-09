@@ -1979,16 +1979,16 @@ html[data-theme="dark"] .qbadge.bad{color:#FF8A8F;background:rgba(229,72,77,.14)
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* pastas: tom pastel (matiz e saturação vêm da pasta) e ícone fino, no estilo MedWay */
-.ftile.pst{background:hsl(var(--fh) var(--fs) 95%);border:1px solid hsl(var(--fh) var(--fs) 86%);box-shadow:none}
-.ftile.pst:hover{background:hsl(var(--fh) var(--fs) 92%);transform:translateY(-1px)}
-.ftile.pst .fti{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:hsl(var(--fh) var(--fs) 88%);color:hsl(var(--fh) calc(var(--fs) + 10%) 32%);margin-bottom:8px}
+.ftile.pst{background:linear-gradient(145deg,hsl(var(--fh) var(--fs) 85%) 0%,hsl(var(--fh) var(--fs) 96%) 74%);border:1px solid hsl(var(--fh) var(--fs) 82%);box-shadow:none}
+.ftile.pst:hover{background:linear-gradient(145deg,hsl(var(--fh) var(--fs) 80%) 0%,hsl(var(--fh) var(--fs) 94%) 74%);transform:translateY(-1px)}
+.ftile.pst .fti{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:hsl(var(--fh) var(--fs) 94%);color:hsl(var(--fh) calc(var(--fs) + 10%) 32%);margin-bottom:8px}
 .ftile.pst:hover .fti{color:hsl(var(--fh) calc(var(--fs) + 10%) 26%)}
 .ftile.pst .ftn{color:hsl(var(--fh) calc(var(--fs) + 6%) 22%)}
 .ftile.pst .ftc{color:hsl(var(--fh) calc(var(--fs) * .5) 42%)}
 .fico{display:inline-grid;place-items:center;color:hsl(var(--fh,215) calc(var(--fs,10%) + 10%) 38%)}
-html[data-theme="dark"] .ftile.pst{background:hsl(var(--fh) calc(var(--fs) * .55) 17%);border-color:hsl(var(--fh) calc(var(--fs) * .55) 26%)}
-html[data-theme="dark"] .ftile.pst:hover{background:hsl(var(--fh) calc(var(--fs) * .55) 21%)}
-html[data-theme="dark"] .ftile.pst .fti{background:hsl(var(--fh) calc(var(--fs) * .55) 26%);color:hsl(var(--fh) var(--fs) 78%)}
+html[data-theme="dark"] .ftile.pst{background:linear-gradient(145deg,hsl(var(--fh) calc(var(--fs) * .75) 28%) 0%,hsl(var(--fh) calc(var(--fs) * .55) 14%) 74%);border-color:hsl(var(--fh) calc(var(--fs) * .55) 30%)}
+html[data-theme="dark"] .ftile.pst:hover{background:linear-gradient(145deg,hsl(var(--fh) calc(var(--fs) * .75) 33%) 0%,hsl(var(--fh) calc(var(--fs) * .55) 18%) 74%)}
+html[data-theme="dark"] .ftile.pst .fti{background:hsl(var(--fh) calc(var(--fs) * .55) 22%);color:hsl(var(--fh) var(--fs) 78%)}
 html[data-theme="dark"] .ftile.pst .ftn{color:hsl(var(--fh) var(--fs) 88%)}
 html[data-theme="dark"] .ftile.pst .ftc{color:hsl(var(--fh) calc(var(--fs) * .5) 68%)}
 html[data-theme="dark"] .fico{color:hsl(var(--fh,215) var(--fs,10%) 72%)}
@@ -3180,8 +3180,29 @@ html[data-theme="dark"] .tn{--tna:26%}
 .trow.tn:not(.hot){border-color:color-mix(in srgb,var(--tn) 24%,var(--line))}
 .rcard.tn{background:linear-gradient(176deg,var(--card) 38%,color-mix(in srgb,var(--tn) 17%,var(--card)) 100%);border-color:color-mix(in srgb,var(--tn) 28%,var(--line))}
 html[data-theme="dark"] .rcard.tn{background:linear-gradient(176deg,var(--card) 38%,color-mix(in srgb,var(--tn) 28%,var(--card)) 100%)}
-.ncard,.dcard{background:linear-gradient(155deg,color-mix(in srgb,var(--c,var(--line3)) var(--tna,30%),var(--card)) 0%,var(--card) 64%)}
-html[data-theme="dark"] .ncard,html[data-theme="dark"] .dcard{--tna:24%}
+.ncard,.dcard{--tna:var(--tnl,30%);background:linear-gradient(155deg,color-mix(in srgb,var(--c,var(--line3)) var(--tna,30%),var(--card)) 0%,var(--card) 64%)}
+html[data-theme="dark"] .ncard,html[data-theme="dark"] .dcard{--tna:calc(var(--tnl,30%) * .8)}
+.llist .nrow{background:linear-gradient(90deg,color-mix(in srgb,var(--c,transparent) calc(var(--tnl,30%) * .45),transparent) 0%,transparent 60%)}
+.llist .nrow:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--c,transparent) calc(var(--tnl,30%) * .45),var(--soft)) 0%,var(--soft) 60%)}
+/* tipo da nota: só o ícone, no canto superior direito do cartão */
+.ncard{position:relative}
+.ncard .nty{position:absolute;top:13px;right:14px;display:grid;place-items:center;color:var(--mut);pointer-events:none}
+.ncard .nty .ic,.ncard .nty svg{display:block}
+.ncard>h3{padding-right:28px}
+body.appmode .ncard .nty{top:10px;right:12px}
+/* questões do banco: degradê pela cor da grande área */
+.mfrow.tn{border-radius:0}
+.mfrow.tn:hover{background:linear-gradient(var(--tn),var(--tn)) left center/4px 100% no-repeat,linear-gradient(100deg,color-mix(in srgb,var(--tn) calc(var(--tna) + 9%),var(--card)) 0%,var(--card) 74%)}
+/* datas e prazos: degradê pela cor do tipo da data */
+.dtc.tn{border-color:color-mix(in srgb,var(--cb) 55%,var(--line))}
+/* lazer: degradê da esquerda para a direita pela cor do tipo de mídia */
+.lzcard{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 17%,var(--card)) 0%,var(--card) 74%)}
+.lzcard.done{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,var(--card)) 0%,var(--card) 74%)}
+html[data-theme="dark"] .lzcard{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 27%,var(--card)) 0%,var(--card) 74%)}
+html[data-theme="dark"] .lzcard.done{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,var(--card)) 0%,var(--card) 74%)}
+/* ícone do ingrediente na cor do tipo de alimento */
+.crow.tn .lki{background:color-mix(in srgb,var(--tn) 20%,var(--card));color:color-mix(in srgb,var(--tn) 80%,#1d1d1d)}
+html[data-theme="dark"] .crow.tn .lki{background:color-mix(in srgb,var(--tn) 26%,var(--card));color:color-mix(in srgb,var(--tn) 80%,#fff)}
 .igroup h4 .ic,.igroup h4 svg{color:var(--tn)}
 /* local do ingrediente separado do nome */
 .crow .cloc{display:inline-flex;align-items:center;gap:4px;margin-left:10px;padding:1px 8px;border-radius:999px;background:var(--soft);font-size:11.5px;font-weight:500;color:var(--mut);vertical-align:1px;white-space:nowrap}
@@ -5466,11 +5487,7 @@ function tSubsBox(t){
     '<div class="addrow"><input type="text" id="tsn_'+t.id+'" class="tsnew" data-tid="'+t.id+'" placeholder="Nova subtarefa" autocomplete="off"><button class="btn sm primary" data-a="tsub-add" data-id="'+t.id+'">'+ic('plus',14)+'</button></div></div>';
 }
 const tnVars=hex=>{const n=parseInt(String(hex).slice(1),16),l=Number.isFinite(n)?(0.299*((n>>16)&255)+0.587*((n>>8)&255)+0.114*(n&255))/255:0;return '--tn:'+hex+(l>.82?';--tnl:42%':l>.68?';--tnl:30%':'');}; // cores claras (pastel) pedem mais cor no degradê
-function taskTint(t){
-  const ids=focoIdsOf(t);
-  for(let i=0;i<ids.length;i++){const f=focoById(ids[i]),a=f&&areaById(f.area);if(a&&a.color)return a.color;}
-  return catPath(t.catId).some(x=>x.color)?catColor(t.catId):'';
-}
+function taskTint(t){return catPath(t.catId).some(x=>x.color)?catColor(t.catId):'';} // degradê pela categoria da tarefa (nunca pelo foco), na lista e ao abrir
 function taskRow(t){
   const tn=taskTint(t),doc=t.docId&&docById(t.docId),acts=S.acts.filter(a=>t.activityIds.includes(a.id)),gs=S.goals.filter(g=>t.goalIds.includes(g.id)),dts=(t.dateIds||[]).map(dateById).filter(Boolean);
   return '<div class="trow'+(tn?' tn':'')+(t.done?' done':'')+(ATTMAP[t.id]&&!t.done?' hot':'')+'"'+(tn?' style="'+esc(tnVars(tn))+'"':'')+'><button class="chk '+(t.done?'on':'')+'" data-a="toggle-task" data-id="'+t.id+'" aria-label="Concluir tarefa">'+ic('check',16)+'</button>'+
@@ -5979,7 +5996,7 @@ function overloadFor(d){
 function dateCard(d){
   const cont=cdInfo(d.date),dt=parseISO(d.date),cor=DATE_CATS[d.cat]||DATE_CATS.Outra;
   const tasks=S.tasks.filter(t=>(t.dateIds||[]).includes(d.id)).sort((a,b)=>(a.done-b.done)),done=tasks.filter(t=>t.done).length;
-  return '<div class="dtc '+(cont.cls==='past'?'past':'')+(cont.cls==='today'?' hoje':'')+'" style="--cb:'+cor+';--cc:'+shade(cor,.45)+'" data-did="'+d.id+'">'+
+  return '<div class="dtc tn '+(cont.cls==='past'?'past':'')+(cont.cls==='today'?' hoje':'')+'" style="--cb:'+cor+';--cc:'+shade(cor,.45)+';'+tnVars(cor)+'" data-did="'+d.id+'">'+
     '<div class="dday"><b>'+pad(dt.getDate())+'</b><span>'+MON[dt.getMonth()]+'</span></div>'+
     '<div class="dinfo"><div class="dh"><span class="tag" style="--c:'+cor+';--ct:'+shade(cor,.45)+'">'+esc(d.cat)+'</span>'+dcatTagHTML(d.catId)+'<span class="dcnt '+cont.cls+'">'+cont.t+(d.time?' | '+d.time:'')+'</span><span class="sp"></span>'+
       '<button class="icon-btn sm" data-a="edit-date" data-id="'+d.id+'" title="Editar" aria-label="Editar">'+ic('edit',15)+'</button><button class="icon-btn sm" data-a="del-date" data-id="'+d.id+'" title="Excluir" aria-label="Excluir">'+ic('trash',15)+'</button></div>'+
@@ -7244,7 +7261,7 @@ function openTaskView(id){
   if(doc)pills.push('<button class="pillx" data-a="view-doc" data-id="'+doc.id+'">'+ic('file',13)+esc(doc.title)+'</button>');
   const links=[];if(t.link)links.push(blueLink(t.link));savedLinks(t.linkIds).forEach(l=>links.push(blueLink(l.url,l.title)));
   const its=(t.itemIds||[]).map(itemById).filter(Boolean);
-  openModal('<div class="mh" data-tint="'+catColor(t.catId)+'">'+tagHTML(t.catId)+'<span class="kd">Tarefa</span>'+(t.done?'<span class="due">Concluída</span>':'')+'<span class="sp"></span>'+
+  openModal('<div class="mh" data-tint="'+(taskTint(t)||catColor(t.catId))+'">'+tagHTML(t.catId)+'<span class="kd">Tarefa</span>'+(t.done?'<span class="due">Concluída</span>':'')+'<span class="sp"></span>'+
     '<button class="icon-btn" data-a="edit-task" data-id="'+id+'" title="Editar" aria-label="Editar">'+ic('edit',19)+'</button>'+
     '<button class="icon-btn" data-a="doc-from" data-w="task" data-id="'+id+'" title="'+(t.docId&&docById(t.docId)?'Abrir o documento':'Criar documento desta tarefa')+'" aria-label="Documento">'+ic(t.docId&&docById(t.docId)?'file':'filePlus',18)+'</button>'+
     '<button class="icon-btn" data-a="sched-task" data-id="'+id+'" title="Agendar em um horário" aria-label="Agendar">'+ic('calendar',18)+'</button>'+
@@ -7431,19 +7448,29 @@ function noteImgs(o,max){
   return out;
 }
 const ncImgsHTML=o=>{const l=noteImgs(o,3);return l.length?'<div class="ncimgs n'+l.length+'">'+l.map(s=>'<img src="'+esc(s)+'" alt="" loading="lazy">').join('')+'</div>':'';};
+/* cor da nota: a da categoria, se tiver; senão a da grande área do foco; senão cinza */
+function noteTint(o){
+  if(o&&o.catId&&catPath(o.catId).some(x=>x.color))return catColor(o.catId);
+  const ids=focoIdsOf(o);
+  for(let i=0;i<ids.length;i++){const f=focoById(ids[i]),a=f&&areaById(f.area);if(a&&a.color)return a.color;}
+  return '';
+}
+const ncStyle=o=>{const t=noteTint(o);return '--c:'+(t||catColor(o&&o.catId))+(t?';'+tnVars(t):'');};
+const ntyHTML=(icoH,label)=>'<span class="nty" role="img" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+icoH+'</span>';
 function nCardHTML(it){
-  const o=it.o,col=catColor(o.catId),fp=folderPath(o.folderId).join(' › ');
-  if(it.k==='ink'){const fpi=folderPath(o.folderId).join(' › ');return '<div class="ncard slcard" data-a="n-open" data-k="ink" data-id="'+o.id+'" style="--c:'+col+'" role="button" tabindex="0"><h3>'+ic('pen',16)+nkBadge(o,13)+esc(o.title||'Caderno')+'<span class="tag outline" style="margin-left:auto">Caderno</span></h3><div class="slcv inkcv">'+inkThumbSVG(o)+'</div><p>'+o.pages.length+(o.pages.length===1?' página':' páginas')+(o.pdf?' | PDF':'')+'</p>'+(fpi?'<div class="tags"><span class="meta mi" style="font-size:12px;color:var(--mut)">'+ic('folder',12)+esc(fpi)+'</span></div>':'')+'</div>';}
-  if(it.k==='slides'){const na=slAnnotCount(o);return '<div class="ncard slcard" data-a="n-open" data-k="slides" data-id="'+o.id+'" style="--c:'+col+'" role="button" tabindex="0"><h3>'+ic('monitor',16)+esc(o.title||'Apresentação')+'<span class="tag outline" style="margin-left:auto">Apresentação</span></h3>'+
+  const o=it.o,col=catColor(o.catId),cst=ncStyle(o),fp=folderPath(o.folderId).join(' › ');
+  if(it.k==='ink'){const fpi=folderPath(o.folderId).join(' › ');return '<div class="ncard slcard" data-a="n-open" data-k="ink" data-id="'+o.id+'" style="'+cst+'" role="button" tabindex="0">'+ntyHTML(ic('pen',17),'Caderno')+'<h3>'+nkBadge(o,13)+esc(o.title||'Caderno')+'</h3><div class="slcv inkcv">'+inkThumbSVG(o)+'</div><p>'+o.pages.length+(o.pages.length===1?' página':' páginas')+(o.pdf?' | PDF':'')+'</p>'+(fpi?'<div class="tags"><span class="meta mi" style="font-size:12px;color:var(--mut)">'+ic('folder',12)+esc(fpi)+'</span></div>':'')+'</div>';}
+  if(it.k==='slides'){const na=slAnnotCount(o);return '<div class="ncard slcard" data-a="n-open" data-k="slides" data-id="'+o.id+'" style="'+cst+'" role="button" tabindex="0">'+ntyHTML(ic('monitor',17),'Apresentação')+'<h3>'+esc(o.title||'Apresentação')+'</h3>'+
     '<div class="slcv" style="aspect-ratio:'+(o.ratio||16/9)+'">'+(o.thumb?'<img src="'+esc(o.thumb)+'" alt="">':ic('monitor',30))+'</div><p>'+o.n+(o.n===1?' slide':' slides')+(na?' | '+na+(na===1?' anotação':' anotações'):'')+'</p>'+(fp?'<div class="tags"><span class="meta mi" style="font-size:12px;color:var(--mut)">'+ic('folder',12)+esc(fp)+'</span></div>':'')+'</div>';}
   const foot='<div class="tags" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">'+focoChips(o)+(it.k==='questao'?qMetaChips(o):'')+(o.catId?tagHTML(o.catId):'')+(isNoteK(it.k)?cdChipHTML(o.cd):'')+(fp?'<span class="meta mi" style="font-size:12px;color:var(--mut)">'+ic('folder',12)+esc(fp)+'</span>':'')+'</div>';
   if(it.k==='deck'){
     const st=deckStats(o.id,Date.now());
-    return '<div class="ncard deck" data-a="n-open" data-k="deck" data-id="'+o.id+'" style="--c:'+col+'" role="button" tabindex="0"><h3>'+deckIco(o,17)+esc(o.name||'Baralho')+'<span class="tag outline" style="margin-left:auto">Baralho</span></h3>'+
+    return '<div class="ncard deck" data-a="n-open" data-k="deck" data-id="'+o.id+'" style="'+cst+'" role="button" tabindex="0">'+ntyHTML(deckIco(o,17),'Baralho')+'<h3>'+esc(o.name||'Baralho')+'</h3>'+
       '<p>'+(deckKids(o.id).length?deckKids(o.id).length+(deckKids(o.id).length===1?' subbaralho | ':' subbaralhos | '):'')+st.total+(st.total===1?' item de estudo':' itens de estudo')+' | '+(st.due?'<b style="color:var(--acc)">'+st.due+' para revisar agora</b>':'em dia')+'</p>'+foot+'</div>';
   }
   const body=it.k==='fluxo'?'<div class="fxcard">'+fxThumb(o)+'</div><p>'+o.fx.nodes.length+(o.fx.nodes.length===1?' caixa':' caixas')+' | '+o.fx.edges.length+(o.fx.edges.length===1?' ligação':' ligações')+'</p>':it.k==='pdf'?'<p>PDF | '+((o.annots||[]).length)+' anotação(ões)'+(o.src==='drive'?' | no Drive':' | neste aparelho')+'</p>':objCardHTML(o)+(isNoteK(it.k)&&it.k!=='fluxo'?ncImgsHTML(o):'')+'<p>'+esc((it.k==='bula'?bulaSnippet(o):noteText(o)).slice(0,220)||'Nota vazia')+'</p>';
-  return '<div class="ncard" data-a="n-open" data-k="'+it.k+'" data-id="'+o.id+'" style="--c:'+col+'" role="button" tabindex="0"><h3>'+ic(it.k==='pdf'?'file':it.k==='questao'?'help':it.k==='simulado'?'list':it.k==='caso'?'pulse':it.k==='bula'?'pill':it.k==='fluxo'?'grid':'note',16)+nkBadge(o,13)+esc(o.title||'Sem título')+(it.k==='bula'?'<span class="tag outline" style="margin-left:auto">'+(o.kind==='classe'?'Classe':'Medicamento')+'</span>':'')+(it.k==='questao'?'<span class="tag outline" style="margin-left:auto">Questão</span>':it.k==='caso'?'<span class="tag outline" style="margin-left:auto">Caso clínico</span>':it.k==='fluxo'?'<span class="tag outline" style="margin-left:auto">Fluxograma</span>':'')+'</h3>'+body+foot+'</div>';
+  const tyL={pdf:'PDF',questao:'Questão',simulado:'Simulado',caso:'Caso clínico',bula:o.kind==='classe'?'Classe':'Medicamento',fluxo:'Fluxograma'}[it.k]||'Nota',tyI=it.k==='pdf'?'file':it.k==='questao'?'help':it.k==='simulado'?'list':it.k==='caso'?'pulse':it.k==='bula'?'pill':it.k==='fluxo'?'grid':'note';
+  return '<div class="ncard" data-a="n-open" data-k="'+it.k+'" data-id="'+o.id+'" style="'+cst+'" role="button" tabindex="0">'+ntyHTML(ic(tyI,17),tyL)+'<h3>'+nkBadge(o,13)+esc(o.title||'Sem título')+'</h3>'+body+foot+'</div>';
 }
 function nFolderTile(f){return nFolderTile0(f).replace('class="ftile pst"','class="ftile pst" data-sk="folder"');}
 function nFolderTile0(f){
@@ -7468,7 +7495,7 @@ function nRowHTML(it){
   const upd=o.updated?fmtDM(toISO(new Date(o.updated))):'';
   const img=isNoteK(it.k)&&it.k!=='fluxo'?noteImgs(o,1)[0]:'';
   // três blocos fixos (miniatura/ícone, texto, meta): ter ou não imagem não muda o resto da linha
-  return '<div class="nrow" style="--c:'+col+'" data-a="n-open" data-k="'+it.k+'" data-id="'+o.id+'" role="button" tabindex="0" title="'+esc(ttl)+'">'+
+  return '<div class="nrow" style="'+ncStyle(o)+'" data-a="n-open" data-k="'+it.k+'" data-id="'+o.id+'" role="button" tabindex="0" title="'+esc(ttl)+'">'+
     '<span class="nrl">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':ic(ico,17))+'</span>'+
     '<span class="nrt"><b>'+nkBadge(o,13)+esc(ttl)+'</b>'+(snip?'<small>'+esc(snip)+'</small>':'')+'</span>'+
     '<span class="nrm"><span class="tag outline">'+kind+'</span>'+(it.k==='questao'?qMetaChips(o):'')+(o.catId?tagHTML(o.catId):'')+(isNoteK(it.k)?cdChipHTML(o.cd):'')+(fp?'<span class="lpath">'+ic('folder',12)+esc(fp)+'</span>':'')+'<time>'+esc(upd)+'</time></span></div>';
@@ -15297,7 +15324,7 @@ function renderQuestoes(){
     '<div class="mfareas">'+areas.map(a=>'<button class="mfarea '+(f.areas.indexOf(a)>=0?'on':'')+'" data-a="mf-area" data-v="'+esc(a)+'">'+mfAreaPill(a)+'</button>').join('')+'</div>'+
     '<div class="nfbar">'+mfMultiHTML('provas','Provas','Todas')+mfMultiHTML('anos','Anos','Todos')+mfMultiHTML('subs','Subáreas','Todas')+mfMultiHTML('focos','Focos','Todos')+sel('mfCause','Causa do erro',MF_CAUSAS,f.cause||'')+'</div>'+
     '<div class="frow" style="margin:6px 0 10px">'+cb('nao','Não respondidas')+cb('err','Erradas')+cb('cer','Certas')+cb('fav','Favoritas')+cb('rev','Revisar depois')+cb('anul','Incluir anuladas')+'<button class="btn sm ghost" data-a="mf-limpar">Limpar filtros</button></div>'+
-    (shown.length?'<div class="llist mfl">'+shown.map(q=>{const st=mfStatus(q.id);return '<button class="mfrow" data-a="mf-open" data-id="'+esc(q.id)+'"><span class="mfst '+st+'">'+ic(st==='certa'?'check':st==='errada'?'x':'minus',13)+'</span><span class="mft"><b>'+esc(q.inst)+' '+q.ano+'</b> | Questão '+q.num+'</span>'+mfFocoPill(q)+(MFD.est.f[q.id]?'<span class="mfmk">'+ic('star',13)+'</span>':'')+(MFD.est.v[q.id]?'<span class="mfmk">'+ic('bell',13)+'</span>':'')+'</button>';}).join('')+'</div>'+(list.length>shown.length?'<div style="text-align:center;margin:10px"><button class="btn" data-a="mf-mais">Mostrar mais ('+(list.length-shown.length)+')</button></div>':''):'<div class="empty">Nenhuma questão com estes filtros.</div>')+
+    (shown.length?'<div class="llist mfl">'+shown.map(q=>{const st=mfStatus(q.id);return '<button class="mfrow tn" style="'+esc(tnVars(mfAreaStyle(q.area||'').color))+'" data-a="mf-open" data-id="'+esc(q.id)+'"><span class="mfst '+st+'">'+ic(st==='certa'?'check':st==='errada'?'x':'minus',13)+'</span><span class="mft"><b>'+esc(q.inst)+' '+q.ano+'</b> | Questão '+q.num+'</span>'+mfFocoPill(q)+(MFD.est.f[q.id]?'<span class="mfmk">'+ic('star',13)+'</span>':'')+(MFD.est.v[q.id]?'<span class="mfmk">'+ic('bell',13)+'</span>':'')+'</button>';}).join('')+'</div>'+(list.length>shown.length?'<div style="text-align:center;margin:10px"><button class="btn" data-a="mf-mais">Mostrar mais ('+(list.length-shown.length)+')</button></div>':''):'<div class="empty">Nenhuma questão com estes filtros.</div>')+
     '<p class="muted small" style="margin-top:12px">Simulados, trilhas salvas, flashcards e importação continuam no MedFisher.</p>';
 }
 function mfTxtB(t){return String(t||'').split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>'<p>'+esc(l)+'</p>').join('');}
