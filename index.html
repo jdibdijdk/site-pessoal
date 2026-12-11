@@ -3250,6 +3250,81 @@ body.dens-c .trow .tact{display:none}
 .cw-incard{display:inline-flex;align-items:center;gap:3px;color:var(--cs);font-weight:600}.cw-incard svg{flex:none}
 .cw-ok[hidden]{display:none}
 .invi>span:first-child{display:flex;align-items:center;min-width:0}.invi>span>.cw-rico{flex:none;margin-right:8px}
+/* ----- Coisas a ver: lista compacta (sem espaço entre os itens) ----- */
+.vhint{margin:0 0 8px}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.vquick{display:flex;gap:6px;align-items:center;margin:0 0 8px}
+.vquick input,.vquick select,.vsearch{border:1px solid var(--line3,var(--line));border-radius:9px;padding:8px 11px;background:var(--card);color:var(--tx);font-size:14px;min-width:0}
+.vquick input{flex:1}
+.vquick select{flex:0 0 auto;max-width:140px}
+.vsearch{width:100%;margin:0 0 8px}
+.vquick input:focus,.vsearch:focus,.vquick select:focus{border-color:var(--acc);outline:0;box-shadow:0 0 0 3px rgba(59,87,201,.14)}
+.vrlist{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.vsec{display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);background:var(--bg);border-bottom:1px solid var(--line)}
+.vitem{border-bottom:1px solid var(--line)}
+.vitem:last-child{border-bottom:0}
+.vrow{display:flex;align-items:center;gap:8px;padding:3px 10px;min-height:32px;margin:0;cursor:pointer}
+.vrow:hover{background:var(--bg)}
+.vrow .chk{flex:0 0 auto}
+.vtl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;line-height:1.25;color:var(--tx)}
+.vrow.done .vtl{text-decoration:line-through;color:var(--mut)}
+.vtag{flex:0 0 auto;font-size:10.5px;font-weight:700;line-height:1;padding:3px 6px;border-radius:99px;background:var(--accs);color:var(--acc)}
+.vtag.ext{background:color-mix(in srgb,var(--okd) 16%,transparent);color:var(--okd)}
+.vmeta{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-size:11.5px;color:var(--mut);white-space:nowrap}
+.vmeta.vnext{color:var(--acc);font-weight:600}
+.vchev{flex:0 0 auto;display:inline-flex;color:var(--mut)}
+.vdet{display:flex;flex-direction:column;gap:6px;padding:6px 10px 9px 38px;background:var(--bg)}
+.vnote{font-size:13px;color:var(--tx);white-space:pre-wrap}
+.vgrp{display:flex;flex-direction:column;gap:3px}
+.vgl{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.vchips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.vchip{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--line);border-radius:99px;background:var(--card);overflow:hidden}
+.vchip .vc{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;padding:3px 8px;border:0;background:none;color:var(--tx);font:inherit;font-size:12px;cursor:pointer}
+.vchip .vc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.vchip .vc small{color:var(--mut);font-size:10.5px;white-space:nowrap}
+.vchip .vc svg{flex:0 0 auto;color:var(--acc)}
+.vchip .vx{display:inline-flex;align-items:center;padding:3px 6px 3px 2px;border:0;background:none;color:var(--mut);cursor:pointer}
+.vchip .vx:hover{color:var(--tx)}
+.vchip.k-ev .vc svg{color:var(--okd)}
+.vact{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
+.vai{display:inline-flex;gap:2px;margin-left:auto}
+.vocc{display:flex;flex-direction:column}
+.vorow{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--line)}
+.vorow:last-child{border-bottom:0}
+.vorow.done .vot b{text-decoration:line-through;color:var(--mut)}
+.vob{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.vot{display:flex;gap:6px;align-items:center}
+.vot b{font-weight:600;font-size:14px;min-width:0}
+/* seletor de vínculos */
+.vpick .vptt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.vptabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;margin:0 0 2px;-webkit-overflow-scrolling:touch}
+.vptabs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--mut);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.vptabs button.on{background:var(--accs);border-color:var(--acc);color:var(--acc)}
+.vplist{display:flex;flex-direction:column;max-height:min(54vh,460px);overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.vph{display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
+.vph .muted{text-transform:none;letter-spacing:0;font-weight:400;margin-left:auto}
+.vplist .pgrp{padding:4px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.vpr{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;min-height:36px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.vpr:last-child{border-bottom:0}
+.vpr:hover{background:var(--bg)}
+.vpr.on{background:var(--accs)}
+.vpck{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1.5px solid var(--line3,var(--line));border-radius:6px;background:var(--card);color:#fff;padding:0;cursor:pointer}
+.vpr.on .vpck{background:var(--acc);border-color:var(--acc)}
+.vpl{flex:1;min-width:0;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.vpr small{flex:0 0 auto;color:var(--mut);font-size:11.5px;white-space:nowrap}
+.vpi{display:inline-flex;color:var(--acc)}
+.vpdot{flex:0 0 auto;width:9px;height:9px;border-radius:50%}
+.vpbk{padding:0}
+.vpbk .vpck{margin-left:10px}
+.vpbd{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:36px}
+.vpbd:hover{background:var(--bg)}
+.vpcr{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+.vpcr b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vpe{padding:8px 10px}
+.vpseg{margin:6px 0 0}
+@media (max-width:520px){.vquick{flex-wrap:wrap}.vquick input{flex:1 1 100%}.vquick select{flex:1 1 0;max-width:none}.vquick .btn{flex:0 0 auto}.vdet{padding-left:12px}.vbar .seg{flex:1 1 100%}.vhint{font-size:12px}}
+.shd{display:flex;align-items:center;gap:6px;margin:6px 0 8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.shd .muted{text-transform:none;letter-spacing:0;font-weight:400;margin-left:auto}
 </style>
 </head>
 <body>
@@ -3670,7 +3745,7 @@ function normalize(o){
     items:(Array.isArray(o.items)?o.items:seedItems()).map(i=>{const x=Object.assign({apps:[],inside:[]},i);if(!Array.isArray(x.inside))x.inside=[];if(x.container===undefined)x.container=/^bolsa/i.test(x.name)||norm(x.group||'')==='bolsas';if(ver<5&&x.group==='Eletrônicos'&&(x.name==='Mouse Logitech'||x.name==='Extensão'))x.group='Acessórios';return x;}),
     links:arr('links'),
     linkCats:(Array.isArray(o.linkCats)&&o.linkCats.length)?o.linkCats:LINKCATS.slice(),
-    packed:o.packed||{},kits:Array.isArray(o.kits)?o.kits.filter(k=>k&&k.id):[],mfCause:(o.mfCause&&typeof o.mfCause==='object'&&!Array.isArray(o.mfCause))?o.mfCause:{},mfSims:Array.isArray(o.mfSims)?o.mfSims.slice(-100):[],wishes:arr('wishes').map(x=>Object.assign({img:'',title:'',url:'',price:0,qty:1,store:'',priority:2,catId:'',note:'',status:'quero',paid:0,created:Date.now(),updated:Date.now(),boughtAt:0},x)),courses:arr('courses').map(normCrs),aulas:arr('aulas').map(normLesson),sessions:arr('sessions').map(normSess),cad:arr('cad'),sins:arr('sins').map(normSin),rvplans:arr('rvplans').map(normRvPlan),skills:arr('skills').map(normSk),skimg:arr('skimg').filter(x=>x&&x.id),arts:arr('arts').map(normArt),artimg:arr('artimg').filter(x=>x&&x.id),artproj:arr('artproj').filter(x=>x&&x.id),lazer:arr('lazer').map(x=>Object.assign({thumb:'',type:'outro',title:'',scope:'pessoal',status:'todo',catId:'',link:'',total:0,progress:0,unit:'',plannedMin:0,stars:0,review:'',noteId:'',note:'',created:Date.now(),updated:Date.now(),doneAt:0},x)),templates:Array.isArray(o.templates)?o.templates.filter(t=>t&&t.id):[],taskHist:Array.isArray(o.taskHist)?o.taskHist.slice(-500):[],revx:(o.revx&&typeof o.revx==='object'&&!Array.isArray(o.revx))?o.revx:{},bagRules:(Array.isArray(o.bagRules)?o.bagRules:[]).filter(r=>r&&r.value&&Array.isArray(r.itemIds)),health:arr('health'),hprefs:Object.assign({weeklyMin:150,sleepH:7,heightCm:''},o.hprefs||{}),fin:normFin(o.fin),
+    packed:o.packed||{},kits:Array.isArray(o.kits)?o.kits.filter(k=>k&&k.id):[],mfCause:(o.mfCause&&typeof o.mfCause==='object'&&!Array.isArray(o.mfCause))?o.mfCause:{},mfSims:Array.isArray(o.mfSims)?o.mfSims.slice(-100):[],ver:arr('ver').filter(v=>v&&v.id).map(v=>Object.assign({title:'',notes:'',origin:'fac',done:false,doneAt:'',created:Date.now()},v,{refs:Array.isArray(v.refs)?v.refs.filter(r=>r&&r.k&&r.id!=null):[]})),wishes:arr('wishes').map(x=>Object.assign({img:'',title:'',url:'',price:0,qty:1,store:'',priority:2,catId:'',note:'',status:'quero',paid:0,created:Date.now(),updated:Date.now(),boughtAt:0},x)),courses:arr('courses').map(normCrs),aulas:arr('aulas').map(normLesson),sessions:arr('sessions').map(normSess),cad:arr('cad'),sins:arr('sins').map(normSin),rvplans:arr('rvplans').map(normRvPlan),skills:arr('skills').map(normSk),skimg:arr('skimg').filter(x=>x&&x.id),arts:arr('arts').map(normArt),artimg:arr('artimg').filter(x=>x&&x.id),artproj:arr('artproj').filter(x=>x&&x.id),lazer:arr('lazer').map(x=>Object.assign({thumb:'',type:'outro',title:'',scope:'pessoal',status:'todo',catId:'',link:'',total:0,progress:0,unit:'',plannedMin:0,stars:0,review:'',noteId:'',note:'',created:Date.now(),updated:Date.now(),doneAt:0},x)),templates:Array.isArray(o.templates)?o.templates.filter(t=>t&&t.id):[],taskHist:Array.isArray(o.taskHist)?o.taskHist.slice(-500):[],revx:(o.revx&&typeof o.revx==='object'&&!Array.isArray(o.revx))?o.revx:{},bagRules:(Array.isArray(o.bagRules)?o.bagRules:[]).filter(r=>r&&r.value&&Array.isArray(r.itemIds)),health:arr('health'),hprefs:Object.assign({weeklyMin:150,sleepH:7,heightCm:''},o.hprefs||{}),fin:normFin(o.fin),
     acts:arr('acts').map(a=>{const x=Object.assign({actualMin:0,kitIds:[],overrides:{},deckIds:[],title:'',kind:'Atividade',tipoAtv:'',blockType:'estudo',catId:'',teacher:'',noTeacher:false,obs:'',place:'',link:'',doWhat:'',where:'',plan:{},bring:'',slots:[],done:{},miss:{},goalIds:[],docIds:[],relId:'',itemIds:[],linkIds:[],stow:{},extras:[],moneys:[],noArea:false,themeNA:false},a);if(x.theme==null)x.theme=x.title;return x;}),
     tasks:arr('tasks').map(t=>Object.assign({actualMin:0,repeat:null,blockedBy:'',deckIds:[],title:'',notes:'',obs:'',deadline:'',catId:'',docId:'',link:'',done:false,activityIds:[],goalIds:[],linkIds:[],itemIds:[],where:'',plan:{},deadlineTime:'',dateIds:[],moneys:[],group:'',subs:[]},t)),
     docs:arr('docs').map(d=>Object.assign({title:'',catId:'',link:'',notes:'',todo:[],goalIds:[],linkIds:[],noteIds:[],folderId:'',ext:'',status:'',source:'',srcLink:'',starnote:false,driveId:'',driveMod:0,anns:[]},d)),
@@ -3796,7 +3871,7 @@ function save(){try{Watch.touch();}catch(e){}HBMEMO={};DAYMEMO={};S.savedAt=Math
 
 const UNSENT_KEY='rotina_unsent';
 // Listas que nunca devem encolher de repente sem você saber (a nuvem e o site checam as duas).
-const PROT=[['inks','Cadernos'],['acts','Eventos'],['tasks','Tarefas'],['docs','Documentos'],['courses','Cursos'],['aulas','Aulas avulsas'],['sessions','Sessões de estudo'],['cad','Caderno de erros'],['sins','Síndromes'],['rvplans','Prazos de revisão'],['skills','Habilidades'],['arts','Artigos'],['lazer','Lazer'],['wishes','Desejos'],['goals','Objetivos'],['notes','Notas'],['pdfs','PDFs'],['decks','Baralhos'],['cards','Questões e cards'],['recipes','Receitas'],['pantry','Estoque'],['meals','Refeições'],['health','Saúde'],['links','Links'],['dates','Datas'],['habits','Hábitos'],['slides','Apresentações'],['docTpls','Modelos de documento'],['spends','Saídas']];
+const PROT=[['ver','Coisas a ver'],['inks','Cadernos'],['acts','Eventos'],['tasks','Tarefas'],['docs','Documentos'],['courses','Cursos'],['aulas','Aulas avulsas'],['sessions','Sessões de estudo'],['cad','Caderno de erros'],['sins','Síndromes'],['rvplans','Prazos de revisão'],['skills','Habilidades'],['arts','Artigos'],['lazer','Lazer'],['wishes','Desejos'],['goals','Objetivos'],['notes','Notas'],['pdfs','PDFs'],['decks','Baralhos'],['cards','Questões e cards'],['recipes','Receitas'],['pantry','Estoque'],['meals','Refeições'],['health','Saúde'],['links','Links'],['dates','Datas'],['habits','Hábitos'],['slides','Apresentações'],['docTpls','Modelos de documento'],['spends','Saídas']];
 const getL=(st,k)=>k==='spends'?(st&&st.fin&&st.fin.spends)||[]:(st&&st[k])||[];
 function lossInfo(L,R){ // listas em que um lado tem menos da metade do outro (com pelo menos 3 no maior)
   const out=[];
@@ -4742,6 +4817,7 @@ function occDetail(o,opt){
   h+=secHTML('Objetivos maiores',gr.length?gr.map(x=>'<p>'+x+'</p>').join(''):'');
   const tr=tasks.map(t=>'<button class="blue" data-a="view-task" data-id="'+t.id+'">'+esc(t.title)+'</button><span class="sub">'+(t.done?'Concluída':tDue(t)?dueInfo(tDue(t)).l:'Sem prazo')+'</span>');
   h+=secHTML('Tarefas',tr.length?tr.map(x=>'<p>'+x+'</p>').join(''):'');
+  h+=verOccSection(o);
   return h;
 }
 // Foco tem prioridade sobre a Categoria: cor, ícone e etiqueta saem do Foco quando existe
@@ -5125,7 +5201,7 @@ function reviewListRaw(from,to){
     const a=o.act;if(!a.rev)return;const pt=actParts(a);
     c.days.forEach(d=>{
       const key='rv|'+a.id+'|'+o.date+'|'+d.n,s=st[key]||{},orig=addISO(o.date,d.n),rd=s.to||orig;
-      const base={act:a,src:o.date,theme:pt.theme||aT(a),n:d.n,catId:s.cat||a.catId||'',orig:orig,spent:s.spent||0};
+      const base={act:a,src:o.date,theme:a.rvName||pt.theme||aT(a),n:d.n,catId:s.cat||a.catId||'',orig:orig,spent:s.spent||0};
       if(rd>=from&&rd<=to)out.push(Object.assign({key:key,kind:'rv',date:rd,min:s.min!=null?s.min:d.min,done:!!(done[key]||s.done),moved:rd!==orig},base));
       if(c.prep>0){const pk='rp|'+a.id+'|'+o.date+'|'+d.n,ps=st[pk]||{},pd=addISO(rd,-c.prep);
         if(pd>o.date&&pd>=from&&pd<=to)out.push(Object.assign({key:pk,kind:'rp',date:pd,min:ps.min!=null?ps.min:c.prepMin,done:!!(done[pk]||ps.done),moved:false},base));}
@@ -5139,7 +5215,7 @@ function reviewListRaw(from,to){
   const ret=rvRet(),lm=c.days[c.days.length-1].min;
   Object.keys(S.rvc||{}).forEach(id=>{ // série contínua (FSRS): depois da última revisão fixa, segue para sempre
     const ch=S.rvc[id],a=actById(ch&&ch.a);if(!a||!ch.h||!ch.h.length)return;
-    const pt=actParts(a),base={act:a,src:ch.src,theme:pt.theme||aT(a),catId:a.catId||'',fs:true};
+    const pt=actParts(a),base={act:a,src:ch.src,theme:a.rvName||pt.theme||aT(a),catId:a.catId||'',fs:true};
     ch.h.forEach((x,i)=>{if(i===0||x.d<from||x.d>to)return;
       out.push(Object.assign({key:'rf|'+id+'|'+i,kind:'rv',date:x.d,orig:x.d,n:diffDays(x.d,ch.src),min:lm,done:true,g:x.g,spent:0,moved:false},base));});
     const sim=rvSim(ch.h,ret),k=ch.h.length,key='rf|'+id+'|'+k,s2=st[key]||{},rd=s2.to||sim.due;
@@ -5577,7 +5653,8 @@ function renderTarefas(){
   const list=S.tasks.filter(passTask).filter(tcat),pend=list.filter(t=>!t.done&&!isBlockedTask(t)),blk=list.filter(t=>!t.done&&isBlockedTask(t)),done=list.filter(t=>t.done),today=todayISO(),mode=tGrp();
   const cmp=(a,b)=>(tDue(a)||'9999')<(tDue(b)||'9999')?-1:(tDue(a)||'9999')>(tDue(b)||'9999')?1:0;
   const allT=S.tasks.filter(passTask);
-  let h=capBarHTML(today)+'<div class="toolbar"><div class="seg">'+[['todo','A fazer ('+pend.length+')'],['done','Concluídas ('+done.length+')'],['all','Todas']].map(v=>'<button class="'+(UI.taskTab===v[0]?'on':'')+'" data-a="set" data-k="taskTab" data-v="'+v[0]+'">'+v[1]+'</button>').join('')+'</div>'+
+  if(UI.taskTab==='ver')return verTab(taskSegHTML(pend.length,done.length));
+  let h=capBarHTML(today)+'<div class="toolbar">'+taskSegHTML(pend.length,done.length)+
     '<span class="sp"></span>'+(done.length?'<button class="btn sm ghost" data-a="tasks-clear-done">'+ic('trash',14)+' Excluir concluídas ('+done.length+')</button>':'')+'<button class="btn" data-a="paste-tasks" title="Colar várias tarefas de uma vez">'+ic('list',14)+' Colar lista</button><button class="btn '+(S.prefs.dens==='c'?'on':'')+'" data-a="dens" title="Densidade compacta" aria-pressed="'+(S.prefs.dens==='c')+'">'+ic('list',14)+' Compacto</button><button class="btn primary" data-a="new-task">'+ic('plus',15)+' Nova tarefa</button></div>'+
     '<div class="nfbar tfbar"><label class="nfsel"><span>Categoria</span><select id="tcatSel"><option value="">Todas</option>'+catTreeOpts(UI.tcat,id=>{const c=catDesc(id);return allT.filter(t=>!t.done&&c.indexOf(t.catId)>=0).length;})+'</select></label>'+
     '<label class="nfsel"><span>Agrupar por</span><select id="tgrpSel">'+T_GRPS.map(x=>'<option value="'+x[0]+'" '+(mode===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select></label></div>';
@@ -5678,7 +5755,7 @@ function dfolderOptions(sel,skip){
 const docNoFolder=d=>!d.folderId||!dfolderById(d.folderId);
 function dfolderCount(id){
   if(id==='__none')return S.docs.filter(docNoFolder).length;
-  const ids=dfolderDesc(id);return S.docs.filter(d=>ids.indexOf(d.folderId)>=0).length;
+  const ids=dfolderDesc(id),inBk=dfolderChain(id).some(x=>x.book);return S.docs.filter(d=>ids.indexOf(d.folderId)>=0&&(inBk||!bkOfDoc(d))).length;
 }
 function dfolderTreeHTML(pid,depth){
   return S.dfolders.filter(f=>(f.parentId||'')===pid).sort(byName).map(f=>{const hk=S.dfolders.some(x=>x.parentId===f.id),cl=!!UI.fclosed['d'+f.id];return (
@@ -5816,7 +5893,7 @@ function hexHS(hex){ // matiz e saturação (0–100) de uma cor
 }
 const folderObj=(k,id)=>(k==='d'?S.dfolders:S.folders).find(f=>f.id===id);
 function folderLook(f){
-  const ax=f.axis&&catById(f.axis)?f.axis:'',col=ax?catColor(ax):(f.color||''),icon=f.icon||(ax?catIcon(ax):'folder');
+  const ax=f.axis&&catById(f.axis)?f.axis:'',col=ax?catColor(ax):(f.color||''),icon=f.icon||(ax?catIcon(ax):(f.book?'book':'folder'));
   const hs=col?hexHS(col):[215,10],sat=col?Math.max(28,Math.min(58,hs[1])):8; // sempre pastel: saturação contida
   return {icon:icon,style:'--fh:'+hs[0]+';--fs:'+sat+'%',axis:ax,col:col};
 }
@@ -5898,7 +5975,7 @@ function folderTile(f){
 }
 function folderTile0(f){
   const ns=S.dfolders.filter(x=>x.parentId===f.id).length,tot=dfolderCount(f.id);
-  const sub=[tot+(tot===1?' Documento':' Documentos')];if(ns)sub.push(ns+(ns===1?' Subpasta':' Subpastas'));
+  const bk=!!f.book,sub=[tot+(bk?(tot===1?' Capítulo':' Capítulos'):(tot===1?' Documento':' Documentos'))];if(ns)sub.push(ns+(bk?(ns===1?' Seção':' Seções'):(ns===1?' Subpasta':' Subpastas')));
   return folderTileHTML(f,'d','df-folder',sub.join(' | '),'<button class="icon-btn sm" data-a="df-sub" data-id="'+f.id+'" title="Nova subpasta" aria-label="Nova subpasta">'+ic('folderPlus',15)+'</button><button class="icon-btn sm" data-a="df-move" data-id="'+f.id+'" title="Mover para outro lugar" aria-label="Mover a pasta">'+ic('folder',14)+'</button><button class="icon-btn sm '+(f.book?'on':'')+'" data-a="df-book" data-id="'+f.id+'" title="'+(f.book?'Tirar de livro':'Definir como livro')+'" aria-label="Definir como livro">'+ic('book',14)+'</button><button class="icon-btn sm" data-a="df-ren" data-id="'+f.id+'" title="Renomear" aria-label="Renomear">'+ic('edit',14)+'</button><button class="icon-btn sm" data-a="df-del" data-id="'+f.id+'" title="Excluir pasta" aria-label="Excluir pasta">'+ic('trash',14)+'</button>');
 }
 const DST=[['iniciar','Iniciar'],['andamento','Em andamento'],['finalizado','Finalizado']];
@@ -5954,19 +6031,22 @@ function renderDocs(){
   if(UI.df&&UI.df!=='__none'&&!dfolderById(UI.df))UI.df=''; // a pasta foi apagada em outro aparelho
   const cur=UI.df&&UI.df!=='__none'?dfolderById(UI.df):null,ids=cur?dfolderDesc(cur.id):null;
   const fl=flatOn('docs')&&!UI.filters.q;
+  const inBook=!!(cur&&dfolderChain(cur.id).some(x=>x.book)),hideCh=!inBook&&!UI.filters.q; // capítulos de livro só aparecem dentro do livro (ou na busca)
   const inF=d=>UI.df==='__none'?docNoFolder(d):fl?(cur?d.folderId===cur.id:docNoFolder(d)):(ids?ids.indexOf(d.folderId)>=0:true);
-  const all=S.docs.filter(d=>passDoc(d)&&inF(d)),pend=all.filter(d=>docPending(d)>0),ok=all.filter(d=>docPending(d)===0);
-  const inBook=!!(cur&&dfolderChain(cur.id).some(x=>x.book)),tabv=inBook?'all':UI.docTab;
+  const all=S.docs.filter(d=>passDoc(d)&&inF(d)&&!(hideCh&&bkOfDoc(d))),pend=all.filter(d=>docPending(d)>0),ok=all.filter(d=>docPending(d)===0);
+  const tabv=inBook?'all':UI.docTab;
   const list0=tabv==='todo'?pend:tabv==='ok'?ok:all,list=UI.dstat?list0.filter(d=>d.status===UI.dstat):list0;
   if(cur&&(cur.book||ids&&ids.some(i=>bkOf(i))))list.sort((a,b)=>(a.bookOrder||0)-(b.bookOrder||0));
   const crumbs=cur?'<nav class="crumbs" aria-label="Caminho da pasta"><button class="crumb" data-a="df-folder" data-id="">Todos</button>'+dfolderChain(cur.id).map(f=>'<span class="sep">›</span><button class="crumb '+(f.id===cur.id?'on':'')+'" data-a="df-folder" data-id="'+f.id+'">'+esc(f.name)+'</button>').join('')+
     '<button class="btn sm ghost" data-a="df-sub" data-id="'+cur.id+'">'+ic('folderPlus',14)+' Nova subpasta aqui</button></nav>':'';
-  const subs=UI.df==='__none'?[]:S.dfolders.filter(f=>(f.parentId||'')===(cur?cur.id:'')).sort(byName);
-  const subRow=subs.length?'<div class="ftiles'+(UI.dsel?' dselmode':'')+'">'+subs.map(folderTile).join('')+'</div>':'';
+  const rootAll=!cur&&UI.df==='',books=rootAll&&!UI.filters.q?S.dfolders.filter(f=>f.book).sort(byName):[]; // em Todos, todos os livros (mesmo os de dentro de pastas) numa linha só
+  const subs=UI.df==='__none'?[]:S.dfolders.filter(f=>(f.parentId||'')===(cur?cur.id:'')&&!(books.length&&f.book)).sort(byName);
+  const subRow=(subs.length?'<div class="ftiles'+(UI.dsel?' dselmode':'')+'">'+subs.map(folderTile).join('')+'</div>':'')+
+    (books.length?'<div class="shd">'+ic('book',14)+' Livros <span class="count">'+books.length+'</span><span class="muted small">toque no livro para ver os capítulos</span></div><div class="ftiles'+(UI.dsel?' dselmode':'')+'">'+books.map(folderTile).join('')+'</div>':'');
   const dv=dview(),showPath=!cur;
-  UI.dselList=list.map(d=>d.id);UI.dselFList=subs.map(f=>f.id);if(UI.dsel)Object.keys(UI.dsel).forEach(id=>{if(UI.dselList.indexOf(id)<0&&UI.dselFList.indexOf(id)<0)delete UI.dsel[id];}); // só vale o que está visível: filtro ou pasta diferente solta a seleção
+  UI.dselList=list.map(d=>d.id);UI.dselFList=subs.concat(books).map(f=>f.id);if(UI.dsel)Object.keys(UI.dsel).forEach(id=>{if(UI.dselList.indexOf(id)<0&&UI.dselFList.indexOf(id)<0)delete UI.dsel[id];}); // só vale o que está visível: filtro ou pasta diferente solta a seleção
   const tree=UI.ftoff.docs?'':'<aside class="ftree" aria-label="Pastas de documentos">'+treeHead('docs')+
-    '<div class="fo '+(UI.df===''?'on':'')+'" data-a="df-folder" data-id="" role="button" tabindex="0"><span class="fnm">'+ic('layers',16)+'Todos</span><span class="count">'+S.docs.length+'</span></div>'+
+    '<div class="fo '+(UI.df===''?'on':'')+'" data-a="df-folder" data-id="" role="button" tabindex="0"><span class="fnm">'+ic('layers',16)+'Todos</span><span class="count">'+S.docs.filter(d=>!bkOfDoc(d)).length+'</span></div>'+
     '<div class="fo '+(UI.df==='__none'?'on':'')+'" data-a="df-folder" data-id="__none" role="button" tabindex="0"><span class="fnm">'+ic('file',16)+'Sem pasta</span><span class="count">'+dfolderCount('__none')+'</span></div>'+
     dfolderTreeHTML('',0)+
     '<div class="fo" data-a="doc-sub" data-v="aulas" role="button" tabindex="0" style="margin-top:8px;border-top:1px solid var(--line);padding-top:10px"><span class="fnm">'+ic('pastaMenos',16)+'Cursos e aulas</span><span class="count">'+crsList().length+'</span></div>'+
@@ -5974,7 +6054,7 @@ function renderDocs(){
   const main='<div class="toolbar">'+docSubSeg('docs')+'<div class="seg">'+[['todo','A fazer ('+pend.length+')'],['ok','Em dia ('+ok.length+')'],['all','Todos']].map(v=>'<button class="'+(tabv===v[0]?'on':'')+'" data-a="set" data-k="docTab" data-v="'+v[0]+'">'+v[1]+'</button>').join('')+'</div>'+
     '<span class="sp"></span>'+flatBtn('docs')+treeBtn('docs')+'<div class="seg vseg" aria-label="Modo de exibição">'+[['grade','Grade'],['cartoes','Cartões'],['lista','Lista']].map(v=>'<button class="'+(dv===v[0]?'on':'')+'" data-a="dview" data-v="'+v[0]+'" title="'+v[1]+'">'+v[1]+'</button>').join('')+'</div>'+
     '<button class="btn" data-a="book-new" title="Um livro dividido em vários PDFs de uma pasta do Drive">'+ic('book',14)+' Adicionar livro</button><button class="btn '+(UI.dsel?'on':'')+'" data-a="dsel-toggle" aria-pressed="'+!!UI.dsel+'">'+ic('check',14)+' Selecionar</button><button class="btn" data-a="paste-docs" title="Colar vários links ou ler uma pasta do Drive">'+ic('list',14)+' Colar em lote</button><button class="btn '+(S.prefs.dens==='c'?'on':'')+'" data-a="dens" title="Densidade compacta" aria-pressed="'+(S.prefs.dens==='c')+'">'+ic('list',14)+' Compacto</button><button class="btn primary" data-a="new-doc">'+ic('plus',15)+' Novo documento</button></div>'+(UI.dsel?dselBar():'')+
-    sumWrap('docs',modeCards([['','Todos',S.docs.length,'layers','Todos os documentos']].concat(DST.map(x=>[x[0],x[1],S.docs.filter(d=>d.status===x[0]).length,{iniciar:'play',andamento:'clock',finalizado:'check'}[x[0]]||'file',{iniciar:'Ainda não comecei',andamento:'Em produção',finalizado:'Prontos'}[x[0]]||''])),UI.dstat||'','set','dstat'))+tplBarHTML()+crumbs+(cur&&cur.book?bkHeaderHTML(cur):'')+subRow+
+    sumWrap('docs',modeCards([['','Todos',S.docs.filter(d=>!hideCh||!bkOfDoc(d)).length,'layers','Todos os documentos']].concat(DST.map(x=>[x[0],x[1],S.docs.filter(d=>d.status===x[0]&&(!hideCh||!bkOfDoc(d))).length,{iniciar:'play',andamento:'clock',finalizado:'check'}[x[0]]||'file',{iniciar:'Ainda não comecei',andamento:'Em produção',finalizado:'Prontos'}[x[0]]||''])),UI.dstat||'','set','dstat'))+tplBarHTML()+crumbs+(cur&&cur.book?bkHeaderHTML(cur):'')+subRow+
     (list.length?(dv==='grade'?'<div class="gtiles'+(UI.dsel?' dselmode':'')+'">'+list.map(d=>docTile(d,showPath)).join('')+'</div>':dv==='lista'?'<div class="llist'+(UI.dsel?' dselmode':'')+'">'+list.map(docRow).join('')+'</div>':'<div class="dgrid'+(UI.dsel?' dselmode':'')+'">'+list.map(docCard).join('')+'</div>'):'<div class="empty">'+(cur?'Nenhum documento nesta pasta.':'Nenhum documento aqui.')+'<br><button class="btn primary" data-a="new-doc">'+ic('plus',15)+' Adicionar documento</button></div>');
   return '<div class="nlay'+(UI.ftoff.docs?' nofo':'')+'">'+tree+'<section>'+main+'</section></div>';
 }
@@ -7003,6 +7083,7 @@ function openActForm(opts){
     '<div class="pgfillrow"><button type="button" class="btn sm pgb" data-a="pg-fill-event" title="O Pingado completa objetivos, metodologia, o que levar e observações com base no nome do evento e em eventos passados"><span class="pgbi16">'+pgMascot('idle',16)+'</span> Delegar ao Pingado</button><span id="pgFillMsg" class="muted small">Completa os campos vazios com base no nome e em eventos passados.</span></div>'+
     '<div class="locbox"><div class="f"><span>'+ic('user',13)+' Professor(es)</span><input type="hidden" name="teacher" value="'+esc(p.teacher)+'"><input type="hidden" name="noteacher" value="'+(p.noTeacher?'1':'0')+'"><div class="profq" id="profchips"></div><div class="frow" style="margin-top:6px"><input id="newProfInline" placeholder="+ novo professor(a)" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="btn sm" data-a="prof-new-inline">Adicionar</button></div></div></div>'+
     '<label class="chip cb" style="align-self:flex-start;margin:4px 0"><input type="checkbox" name="rev" '+(p.rev?'checked':'')+'><span>'+ic('repeat',13)+' Gera revisão <small>(D1, D7, D30…)</small></span></label>'+
+    '<label class="f rvname" id="rvNameBox"'+(p.rev?'':' hidden')+'>Nome da revisão <small class="muted">(opcional)</small><input name="rvName" value="'+esc(p.rvName||'')+'" placeholder="Em branco: usa o nome do evento" autocomplete="off" maxlength="120"></label>'+
     '<div class="optchips" id="optchips"'+(OPTS.every(o=>has[o.k])?' hidden':'')+'><span class="lbl">Adicionar</span>'+OPTS.map(o=>'<button type="button" class="chip" data-a="opt-show" data-k="'+o.k+'" '+(has[o.k]?'hidden':'')+'>'+ic(o.icon,13)+o.label+'</button>').join('')+'</div>'+
     '<div class="opt" data-opt="link" '+(has.link?'':'hidden')+'><label class="f">Link útil<input name="link" inputmode="url" value="'+esc(p.link)+'" autocomplete="off"></label></div>'+
     '<div class="opt" data-opt="obj" '+(has.obj?'':'hidden')+'><label class="f">Objetivos da Atividade<textarea name="doWhat" rows="3">'+esc(p.doWhat)+'</textarea></label></div>'+
@@ -7026,7 +7107,8 @@ function openActForm(opts){
     '<div class="ff">'+(a0?'<button type="button" class="btn danger" data-a="del-act" data-aid="'+a0.id+'">Excluir</button><button type="button" class="btn" data-a="dup-act" data-aid="'+a0.id+'">'+ic('copy',14)+' Duplicar</button>':'')+'<span class="sp"></span><button type="button" class="btn" data-a="cancel">Cancelar</button><button class="btn primary">Salvar</button></div></form>');
   const f=$('#fAct');f.dataset.aid=a0?a0.id:'';UI.prevSid='';mountCatPicks(f);renderProfChips();renderPlaceChips();setTimeout(updTrvWarn,0);
   f.addEventListener('input',()=>setTimeout(()=>applyBagRules(f),0));f.addEventListener('click',()=>setTimeout(()=>applyBagRules(f),0));
-  f.addEventListener('change',e=>{if(!a0&&e.target&&(e.target.name==='theme'||(e.target.closest&&e.target.closest('[data-pick="focos"]'))))actLastFill(f);});
+  f.addEventListener('change',e=>{if(e.target&&e.target.name==='rev'){const bx=$('#rvNameBox',f);if(bx)bx.hidden=!e.target.checked;}
+    if(!a0&&e.target&&(e.target.name==='theme'||(e.target.closest&&e.target.closest('[data-pick="focos"]'))))actLastFill(f);});
   FORMPLAN=JSON.parse(JSON.stringify(p.plan||{}));FORMPACK={stow:Object.assign({},p.stow||{}),extras:JSON.parse(JSON.stringify(p.extras||[]))};renderPlan();renderPack();renderBagSel();bagCnt(f);updTitlePrev();renderSlotPrev();
   f.elements.tipoAtv.addEventListener('change',()=>{const d=tipoDerive(f.elements.tipoAtv.value);if(d){f.elements.blockType.value=d.blockType;f.elements.kind.value=d.kind;}});
   f.addEventListener('submit',ev=>{
@@ -7048,7 +7130,7 @@ function openActForm(opts){
     const E=f.elements,catId=$('[data-catpick="cat"]',f).dataset.value||'',theme=E.themeNA.checked?'':E.theme.value.trim(),ids=$$('input[name=it]:checked',f).map(i=>i.value),stow={};
     Object.keys(FORMPACK.stow).forEach(k=>{const c=FORMPACK.stow[k],ci=itemById(c);if(ids.indexOf(k)>=0&&ids.indexOf(c)>=0&&ci&&ci.container)stow[k]=c;});
     const extras=FORMPACK.extras.map(x=>({id:x.id,name:x.name,type:x.type||'Outro',into:(x.into&&ids.indexOf(x.into)>=0)?x.into:''}));
-    const data={rev:!!(E.rev&&E.rev.checked),theme:theme,themeNA:E.themeNA.checked,noArea:E.noArea.checked,tipoAtv:E.tipoAtv.value,stow:stow,extras:extras,kind:E.kind.value,blockType:E.blockType.value,catId:catId,
+    const data={rev:!!(E.rev&&E.rev.checked),rvName:(E.rev&&E.rev.checked&&E.rvName)?E.rvName.value.trim():'',theme:theme,themeNA:E.themeNA.checked,noArea:E.noArea.checked,tipoAtv:E.tipoAtv.value,stow:stow,extras:extras,kind:E.kind.value,blockType:E.blockType.value,catId:catId,
       teacher:E.noteacher.value==='1'?'':E.teacher.value.trim(),noTeacher:E.noteacher.value==='1',obs:E.obs.value.trim(),place:E.place.value.trim(),link:E.link.value.trim(),doWhat:E.doWhat.value.trim(),where:E.where.value.trim(),plan:readPlan(f),bring:E.bring.value.trim(),
       slots:slots,kitIds:pickedValues(f,'kits'),docIds:pickedValues(f,'docs'),goalIds:pickedValues(f,'goals'),relId:E.relId.value,itemIds:ids,linkIds:(a0&&a0.linkIds)||[],moneys:readMoneys(f),focoIds:pickedValues(f,'focos'),deckIds:pickedValues(f,'mdecks')};
     data.title=composeTitle(data);rememberTeachers(data.teacher);rememberPlace(data.place);
@@ -7305,7 +7387,7 @@ function openOcc(aid,key){
     '<button class="icon-btn" data-a="close" title="Fechar" aria-label="Fechar">'+ic('x',19)+'</button></div>'+
     '<h2 class="vt">'+esc(aT(a))+'</h2>'+(focoIdsOf(a).length?'<div class="tmeta">'+focoChips(a)+'</div>':'')+
     '<dl class="facts">'+facts.map(f=>'<div class="fact">'+ic(f[0],16)+'<div><dt>'+f[1]+'</dt><dd>'+esc(f[2])+'</dd></div></div>').join('')+'</dl>'+
-    occDetail(o,{noPlace:true})+occHabitsHTML(o)+
+    occDetail(o,{noPlace:true})+occHabitsHTML(o)+verOccBtn(o)+
     (o.slot.mode!=='date'?'<div class="ovrow"><button class="btn sm" data-a="ov-open" data-aid="'+aid+'" data-key="'+esc(key)+'">'+ic('edit',14)+' Alterar só este dia</button><button class="btn sm ghost" data-a="ov-cancel-day" data-aid="'+aid+'" data-key="'+esc(key)+'">'+ic('x',14)+' Cancelar só este dia</button></div>':'')+
     '<div class="mfoot"><button class="btn '+(o.done?'':'primary')+'" data-a="toggle-occ" data-aid="'+aid+'" data-key="'+esc(key)+'">'+ic('check',15)+(o.done?' Concluída (desfazer)':' Marcar como concluída')+'</button>'+(o.done?'':'<button class="btn '+(o.miss?'warnb':'')+'" data-a="miss-occ" data-aid="'+aid+'" data-key="'+esc(key)+'">'+ic('x',15)+(o.miss?' Não fiz (desfazer)':' Não fiz')+'</button>')+'<span class="sp"></span><button class="btn sm" data-a="doc-from" data-w="act" data-id="'+aid+'">'+ic(a.docIds&&a.docIds.length&&docById(a.docIds[0])?'file':'filePlus',14)+(a.docIds&&a.docIds.length&&docById(a.docIds[0])?' Abrir documento':' Criar documento')+'</button><button class="btn sm" data-a="hb-new-evt" data-aid="'+aid+'">'+ic('sprout',14)+' Hábito depois deste evento</button><button class="btn sm" data-a="new-task-for" data-aid="'+aid+'">'+ic('plus',14)+' Nova tarefa desta atividade</button></div>');
   UI.openOcc={aid:aid,key:key};return true;
@@ -8965,6 +9047,7 @@ function gsBuild(){
   (S.focos||[]).forEach(f=>P('foco',f.id,'Focos','tag',f.name,f.mod+' '+((areaById(f.area)||{}).name||'')));
   S.acts.forEach(a=>P('act',a.id,'Atividades','calendar',aT(a),[a.teacher,a.obs,a.place,a.doWhat,a.where,a.bring,a.link,a.kind,gsFlat(a.extras,SK).join(' ')].join(' '),a.slots&&a.slots[0]&&a.slots[0].mode==='date'?fmtDM(a.slots[0].date):'semanal'));
   S.tasks.forEach(t=>P('task',t.id,'Tarefas','tasks',t.title,[t.notes,t.obs,t.where,t.link].join(' '),t.done?'concluída':(tDue(t)?fmtDM(tDue(t)):'')));
+  (S.ver||[]).forEach(v=>P('ver',v.id,'Coisas a ver','list',v.title,v.notes,VER_O[v.origin]||''));
   (S.wishes||[]).forEach(x=>P('wish',x.id,'Desejos','gift',x.title,[x.note,x.store,x.url].join(' '),''));
   (S.arts||[]).forEach(a=>P('art',a.id,'Artigos','flask',a.title,[a.authors,a.journal,a.year,a.question,a.topics.join(' '),a.conclusion,a.results,a.notes,a.doi,a.intro.concat(a.disc).map(i=>i.author+' '+i.point).join(' ')].join(' '),a.journal||''));
   crsList().forEach(c=>{P('curso',c.id,'Aulas','pastaMenos',c.title,c.desc,'Curso');crsLessons(c).forEach(x=>P('aula',c.id+'|'+x.m.id+'|'+x.l.id,'Aulas','play',x.l.t,[x.l.url].concat(x.l.parts.map(q=>q.t+' '+q.url)).join(' '),c.title));});
@@ -9119,6 +9202,7 @@ function openRef(ref){
   const i=String(ref||'').indexOf(':'),k=ref.slice(0,i),id=ref.slice(i+1);
   if(k==='act'){const a=actById(id);if(!a){toast('Esta atividade não existe mais.');return;}const o=nextOccOf(a);if(o)openOcc(a.id,o.key);}
   else if(k==='task'){if(!openTaskView(id))toast('Esta tarefa não existe mais.');}
+  else if(k==='ver'){if(verById(id)){closeModal();UI.tab='tarefas';UI.taskTab='ver';UI.verO='';UI.verS='all';UI.verQ='';UI.verOpen=UI.verOpen||{};UI.verOpen[id]=true;renderTabs();renderMain();window.scrollTo(0,0);}else toast('Este assunto não existe mais.');}
   else if(k==='wish'){if((S.wishes||[]).some(x=>x.id===id)){closeModal();UI.tab='desejos';renderTabs();renderMain();window.scrollTo(0,0);}else toast('Este item não existe mais.');}
   else if(k==='art'){if(artById(id)){closeModal();UI.tab='artigos';UI.artView=id;renderTabs();renderMain();window.scrollTo(0,0);}else toast('Este artigo não existe mais.');}
   else if(k==='curso'){if(crsById(id))ACT['crs-open']({dataset:{id:id}});else toast('Este curso não existe mais.');}
@@ -13446,6 +13530,299 @@ function docLinksHTML(d){
     (cited.length?'<span class="muted small">Citado em</span>'+cited.map(n=>refPill('note',n.id,n.title||'Sem título')).join(''):'')+'</div>';
 }
 const noteItems=()=>S.notes.map(n=>({id:n.id,label:n.title||'Sem título',sub:n.type==='questao'?'Questão':n.type==='caso'?'Caso Clínico':n.type==='bula'?'Bulário':''}));
+/* ==========================================================================
+   COISAS A VER: assuntos para estudar (visto em estágio, plantão, aula…), em lista compacta.
+   Fica em Tarefas, numa aba própria (não entra nas tarefas imediatas). Cada assunto pode ser
+   ligado a eventos passados (onde vi) e futuros (quando vou estudar), documentos, livros,
+   notas, flashcards e outros itens. Não reaparece sozinho: você coloca no evento quando quiser.
+   ========================================================================== */
+const VER_O={fac:'Faculdade',ext:'Extracurricular'};
+const verById=id=>(S.ver||[]).find(v=>v.id===id);
+const verNew=d=>Object.assign({id:uid(),title:'',notes:'',origin:'fac',done:false,doneAt:'',created:Date.now(),refs:[]},d||{});
+const verPendN=()=>(S.ver||[]).filter(v=>!v.done).length;
+const evParse=r=>{const p=String(r.id).split('|');return {aid:p[0],key:p[1]+'|'+p[2],date:p[2]||''};};
+const hasRef=(t,k,id)=>(t.refs||[]).some(r=>r.k===k&&r.id===id);
+function toggleRef(t,k,id){t.refs=t.refs||[];const i=t.refs.findIndex(r=>r.k===k&&r.id===id);if(i>=0)t.refs.splice(i,1);else t.refs.push({k:k,id:id});}
+const VK={ev:'calendar',doc:'file',book:'book',note:'note',deck:'cards',task:'tasks',date:'calendar',pdf:'file',curso:'book'};
+function verRef(r){ // rótulo do vínculo; null quando o item foi apagado
+  let label=null,sub='';
+  if(r.k==='ev'){const e=evParse(r),a=actById(e.aid);if(a){label=aT(a);const o=occFromKey(e.aid,e.key);sub=fmtDM(e.date)+(o?' '+o.start:'');}}
+  else if(r.k==='doc'){const d=docById(r.id);if(d){label=d.title;const b=bkOfDoc(d);sub=b?b.name:'';}}
+  else if(r.k==='book'){const f=bkOf(r.id);if(f){label=f.name;sub='Livro';}}
+  else if(r.k==='note'){const n=noteById(r.id);if(n){label=n.title||'Sem título';sub=NB_TIPO[n.type]||'';}}
+  else if(r.k==='deck'){const d=deckById(r.id);if(d){label=d.name||'Baralho';sub='Flashcards';}}
+  else if(r.k==='task'){const t=taskById(r.id);if(t)label=t.title;}
+  else if(r.k==='date'){const d=dateById(r.id);if(d){label=d.title;sub=d.date?fmtDM(d.date):'';}}
+  else if(r.k==='pdf'){const p=pdfById(r.id);if(p)label=p.title;}
+  else if(r.k==='curso'){const c=crsById(r.id);if(c)label=c.title;}
+  return label==null?null:{label:label||'Sem título',sub:sub,icon:VK[r.k]||'link'};
+}
+const verRefs=v=>(v.refs||[]).filter(r=>verRef(r));
+function verChip(r,ownerId,unlinkAct){
+  const i=verRef(r);if(!i)return '';
+  return '<span class="vchip k-'+r.k+'"><button type="button" class="vc" data-a="ver-open" data-k="'+r.k+'" data-id="'+esc(r.id)+'" title="Abrir">'+ic(i.icon,12)+'<span>'+esc(i.label)+'</span>'+(i.sub?'<small>'+esc(i.sub)+'</small>':'')+'</button>'+
+    (unlinkAct?'<button type="button" class="vx" data-a="'+unlinkAct+'" data-v="'+esc(ownerId||'')+'" data-k="'+r.k+'" data-id="'+esc(r.id)+'" aria-label="Remover vínculo" title="Remover vínculo">'+ic('x',11)+'</button>':'')+'</span>';
+}
+function verOpenRef(k,id){
+  if(k==='ev'){const e=evParse({id:id});if(!openOcc(e.aid,e.key))toast('Este evento não existe mais.');return;}
+  if(k==='book'){if(!bkOf(id)){toast('Este livro não existe mais.');return;}closeModal();UI.tab='docs';UI.docSub='docs';UI.df=id;renderTabs();renderMain();window.scrollTo(0,0);return;}
+  if(k==='doc'){const d=docById(id);if(!d){toast('Este documento não existe mais.');return;}const kk=d.link?crsEmbed(d.link).k:'';if(kk==='drive'||kk==='gdoc'||kk==='pdf')docReadDlg(id);else openDocView(id);return;}
+  openRef(k+':'+id);
+}
+const taskSegHTML=(np,nd)=>'<div class="seg">'+[['todo','A fazer ('+np+')'],['done','Concluídas ('+nd+')'],['all','Todas'],['ver','Coisas a ver ('+verPendN()+')']].map(v=>'<button class="'+(UI.taskTab===v[0]?'on':'')+'" data-a="set" data-k="taskTab" data-v="'+v[0]+'">'+v[1]+'</button>').join('')+'</div>';
+
+/* ----- a aba: lista compacta, sem espaço entre os itens ----- */
+function verPass(v){
+  if(UI.verO&&v.origin!==UI.verO)return false;
+  const st=UI.verS||'todo';if(st==='todo'&&v.done)return false;if(st==='done'&&!v.done)return false;
+  const q=norm(UI.verQ||'');
+  if(q&&norm(v.title+' '+v.notes+' '+verRefs(v).map(r=>verRef(r).label).join(' ')).indexOf(q)<0)return false;
+  return true;
+}
+function verRow(v){
+  const rs=verRefs(v),t=todayISO(),evs=rs.filter(r=>r.k==='ev').map(evParse),mat=rs.filter(r=>r.k!=='ev'),open=!!(UI.verOpen||{})[v.id];
+  const fut=evs.filter(e=>e.date>=t).sort((a,b)=>a.date<b.date?-1:1)[0],past=evs.filter(e=>e.date<t).sort((a,b)=>a.date<b.date?1:-1)[0];
+  return '<div class="vitem"><div class="vrow'+(v.done?' done':'')+(open?' open':'')+'" data-a="ver-fold" data-id="'+v.id+'" role="button" tabindex="0" aria-expanded="'+open+'">'+
+    '<button type="button" class="chk sm '+(v.done?'on':'')+'" data-a="ver-done" data-id="'+v.id+'" aria-label="'+(v.done?'Voltar para a estudar':'Marcar como estudado')+'" title="'+(v.done?'Estudado: toque para voltar':'Marcar como estudado')+'">'+ic('check',12)+'</button>'+
+    '<span class="vtl">'+esc(v.title)+'</span>'+
+    '<span class="vtag '+(v.origin==='ext'?'ext':'fac')+'" title="'+(VER_O[v.origin]||VER_O.fac)+'">'+(v.origin==='ext'?'Ext':'Fac')+'</span>'+
+    (fut?'<span class="vmeta vnext" title="Colocado em um evento">'+ic('calendar',12)+fmtDM(fut.date)+'</span>':past?'<span class="vmeta" title="Visto em um evento">'+ic('eye',12)+fmtDM(past.date)+'</span>':'')+
+    (mat.length?'<span class="vmeta" title="Material vinculado">'+ic('link',12)+mat.length+'</span>':'')+
+    '<span class="vchev">'+ic(open?'chevD':'chevR',13)+'</span></div>'+(open?verDetail(v,rs):'')+'</div>';
+}
+function verDetail(v,rs){
+  const t=todayISO(),evs=rs.filter(r=>r.k==='ev').map(r=>({r:r,e:evParse(r)})),seen=evs.filter(x=>x.e.date<t).sort((a,b)=>a.e.date<b.e.date?1:-1),plan=evs.filter(x=>x.e.date>=t).sort((a,b)=>a.e.date<b.e.date?-1:1),mat=rs.filter(r=>r.k!=='ev');
+  const grp=(lbl,icn,items)=>items.length?'<div class="vgrp"><span class="vgl">'+ic(icn,12)+lbl+'</span><div class="vchips">'+items.map(r=>verChip(r,v.id,'ver-unlink')).join('')+'</div></div>':'';
+  return '<div class="vdet">'+(v.notes?'<div class="vnote">'+esc(v.notes)+'</div>':'')+
+    grp('Visto em','eye',seen.map(x=>x.r))+grp('Estudar em','calendar',plan.map(x=>x.r))+grp('Material','link',mat)+
+    ((v.done&&v.doneAt)?'<div class="muted small">Estudado em '+fmtDM(v.doneAt)+'</div>':'')+
+    '<div class="vact"><button type="button" class="btn sm" data-a="ver-link" data-id="'+v.id+'">'+ic('link',13)+' Vincular</button><button type="button" class="btn sm" data-a="ver-place" data-id="'+v.id+'">'+ic('calendar',13)+' Colocar em um evento</button><span class="vai">'+
+    '<button type="button" class="icon-btn sm" data-a="ver-edit" data-id="'+v.id+'" title="Editar" aria-label="Editar">'+ic('edit',14)+'</button><button type="button" class="icon-btn sm" data-a="ver-del" data-id="'+v.id+'" title="Excluir" aria-label="Excluir">'+ic('trash',14)+'</button></span></div></div>';
+}
+function verListHTML(){
+  const all=(S.ver||[]).filter(verPass),t=todayISO();
+  if(!all.length)return '<div class="empty">'+((S.ver||[]).length?'Nenhum assunto com esse filtro.':'Nada anotado ainda.<br>Escreva acima o que você viu e quer estudar depois. Dá para ligar a eventos, documentos, livros, notas e flashcards.')+'</div>';
+  const nx=v=>verRefs(v).filter(r=>r.k==='ev').map(r=>evParse(r).date).filter(d=>d>=t).sort()[0]||'9999';
+  const cmp=(a,b)=>(a.done-b.done)||(nx(a)<nx(b)?-1:nx(a)>nx(b)?1:0)||((b.created||0)-(a.created||0));
+  const sec=o=>{const l=all.filter(v=>(v.origin==='ext'?'ext':'fac')===o).sort(cmp);return l.length?'<div class="vsec">'+ic(o==='ext'?'pin':'book',12)+VER_O[o]+' <span class="count">'+l.length+'</span></div>'+l.map(verRow).join(''):'';};
+  return '<div class="vrlist">'+(UI.verO?all.slice().sort(cmp).map(verRow).join(''):sec('fac')+sec('ext'))+'</div>';
+}
+function verTab(seg){
+  const all=S.ver||[],pend=all.filter(v=>!v.done),n=o=>pend.filter(v=>v.origin===o).length,dn=all.length-pend.length,O=UI.verO||'',S0=UI.verS||'todo';
+  const sg=(k,cur,items)=>'<div class="seg">'+items.map(v=>'<button class="'+(cur===v[0]?'on':'')+'" data-a="set" data-k="'+k+'" data-v="'+v[0]+'">'+v[1]+'</button>').join('')+'</div>';
+  return '<div class="toolbar">'+seg+'<span class="sp"></span><button class="btn primary" data-a="ver-new">'+ic('plus',14)+' Novo assunto</button></div>'+
+    '<p class="muted small vhint">Assuntos que você viu em estágio, plantão ou aula e quer estudar depois. Fica fora das tarefas imediatas: ligue a um evento quando for estudar.</p>'+
+    '<div class="vbar">'+sg('verO',O,[['','Todos ('+pend.length+')'],['fac','Faculdade ('+n('fac')+')'],['ext','Extracurricular ('+n('ext')+')']])+sg('verS',S0,[['todo','A estudar'],['done','Estudados ('+dn+')'],['all','Todos']])+'</div>'+
+    '<div class="vquick"><input id="verQuick" placeholder="Anotar um assunto e apertar Enter" autocomplete="off" maxlength="160" aria-label="Novo assunto"><select id="verQuickO" aria-label="Origem">'+Object.keys(VER_O).map(o=>'<option value="'+o+'"'+((O||'fac')===o?' selected':'')+'>'+VER_O[o]+'</option>').join('')+'</select><button class="btn" data-a="ver-quick">'+ic('plus',14)+' Adicionar</button></div>'+
+    (all.length>6?'<input id="verQ" class="vsearch" type="search" placeholder="Buscar assunto" autocomplete="off" value="'+esc(UI.verQ||'')+'" aria-label="Buscar assunto">':'')+
+    '<div id="verList">'+verListHTML()+'</div>';
+}
+function verListUpd(){const l=$('#verList');if(l)l.innerHTML=verListHTML();}
+function verQuickAdd(){
+  const i=$('#verQuick');if(!i)return;const t=i.value.trim();if(!t)return;
+  S.ver=S.ver||[];const v=verNew({title:t,origin:($('#verQuickO')||{}).value||'fac'});S.ver.unshift(v);save();
+  if(UI.verS==='done')UI.verS='todo';renderMain();const n=$('#verQuick');if(n)n.focus();toast('Assunto anotado.');
+}
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='verQuick'&&e.key==='Enter'){e.preventDefault();verQuickAdd();}else if(e.target&&e.target.id==='voNew'&&e.key==='Enter'){e.preventDefault();voAdd();}});
+document.addEventListener('input',e=>{
+  const t=e.target;if(!t||!t.id)return;
+  if(t.id==='verQ'){UI.verQ=t.value;verListUpd();}
+  else if(t.id==='vpQ'&&UI.vp){UI.vp.q=t.value;vpUpd();}
+  else if(t.id==='voQ'&&UI.vo){UI.vo.q=t.value;voUpd();}
+});
+
+/* ----- formulário do assunto ----- */
+function openVerForm(id,prefill){
+  const v=id?verById(id):null;
+  UI.verEd=v?{id:v.id,title:v.title,origin:v.origin,notes:v.notes,refs:(v.refs||[]).map(r=>Object.assign({},r))}:Object.assign({id:'',title:'',origin:UI.verO||'fac',notes:'',refs:[]},prefill||{});
+  verFormShow();
+}
+function verEdRead(){
+  const f=$('#fVer'),e=UI.verEd;if(!f||!e)return;
+  e.title=f.elements.title.value;e.notes=f.elements.notes.value;const o=f.querySelector('[name=origin]:checked');if(o)e.origin=o.value;
+}
+function verFormShow(){
+  const e=UI.verEd,rs=(e.refs||[]).filter(r=>verRef(r));
+  openModal('<form id="fVer" class="form"><div class="fh"><h2>'+(e.id?'Editar assunto':'Novo assunto')+'</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
+    '<label class="f"><span>Assunto</span><input name="title" required maxlength="160" value="'+esc(e.title)+'" placeholder="Ex.: Cetoacidose diabética" autocomplete="off"></label>'+
+    '<div class="f"><span>Onde se encaixa</span><div class="frow">'+Object.keys(VER_O).map(o=>'<label class="chip cb"><input type="radio" name="origin" value="'+o+'" '+(e.origin===o?'checked':'')+'><span>'+VER_O[o]+(o==='ext'?' <small>estágio, plantão…</small>':'')+'</span></label>').join('')+'</div></div>'+
+    '<label class="f"><span>Anotações</span><textarea name="notes" rows="3" placeholder="O que viu, dúvidas, o que quer entender melhor">'+esc(e.notes)+'</textarea></label>'+
+    '<div class="f"><span>Vínculos <small>eventos passados ou futuros, documentos, livros, notas, flashcards</small></span><div class="vchips" id="vEdChips">'+(rs.length?rs.map(r=>verChip(r,'','ver-edunlink')).join(''):'<span class="muted small">Nenhum vínculo ainda.</span>')+'</div><div><button type="button" class="btn sm" data-a="ver-edlink">'+ic('link',14)+' Vincular…</button></div></div>'+
+    '<div class="ff">'+(e.id?'<button type="button" class="btn danger" data-a="ver-del" data-id="'+e.id+'">Excluir</button>':'')+'<span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn primary" type="submit">Salvar</button></div></form>');
+  $('#fVer').addEventListener('submit',ev=>{
+    ev.preventDefault();verEdRead();const d=UI.verEd,t=d.title.trim();if(!t){toast('Dê um nome ao assunto.');return;}
+    S.ver=S.ver||[];let v=d.id?verById(d.id):null;
+    if(v){v.title=t;v.origin=d.origin;v.notes=d.notes.trim();v.refs=d.refs;}else{v=verNew({title:t,origin:d.origin,notes:d.notes.trim(),refs:d.refs});S.ver.unshift(v);}
+    save();UI.verEd=null;closeModal();UI.verOpen=UI.verOpen||{};UI.verOpen[v.id]=1;rerender();toast('Assunto salvo.');
+  });
+  if(!e.title)setTimeout(()=>{const i=$('#fVer [name=title]');if(i)i.focus();},40);
+}
+
+/* ----- seletor de vínculos: um tipo de cada vez (documento, livro, nota, evento, flashcard, outros) ----- */
+const VP_TABS=[['doc','Documentos','file'],['note','Notas','note'],['ev','Eventos','calendar'],['deck','Flashcards','cards'],['oth','Outros','list']];
+const VP_K={doc:['doc','book'],note:['note'],ev:['ev'],deck:['deck'],oth:['task','date','pdf','curso']};
+function openVerPicker(t,o){
+  o=o||{};UI.vp=Object.assign({t:t,saved:!!(t.id&&verById(t.id)===t),mode:'link',tab:o.mode==='place'?'ev':'doc',q:'',book:'',evw:'fut',ret:'list'},o);vpShow();
+}
+function vpRow(t,k,id,label,sub,pre){
+  const on=hasRef(t,k,id);
+  return '<button type="button" class="vpr'+(on?' on':'')+'" data-a="vp-tog" data-k="'+k+'" data-id="'+esc(id)+'" role="checkbox" aria-checked="'+on+'"><span class="vpck">'+(on?ic('check',12):'')+'</span>'+(pre||'')+'<span class="vpl">'+esc(label)+'</span>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>';
+}
+const vpHead=s=>'<div class="vph">'+s+'</div>';
+function vpDocHTML(t,nq){
+  const bk=UI.vp.book,b=bk?bkOf(bk):null;
+  if(bk&&!b)UI.vp.book='';
+  if(b){
+    const ch=bkChapters(b).filter(d=>!nq||norm(d.title).indexOf(nq)>=0);
+    return '<div class="vpcr"><button type="button" class="btn sm ghost" data-a="vp-back">‹ Livros</button><b>'+esc(b.name)+'</b></div>'+
+      vpRow(t,'book',b.id,'Vincular o livro inteiro','','<span class="vpi">'+ic('book',14)+'</span>')+vpHead('Capítulos <span class="count">'+ch.length+'</span>')+
+      (ch.length?ch.map(d=>vpRow(t,'doc',d.id,d.title,'')).join(''):'<div class="muted small vpe">Nenhum capítulo '+(nq?'com esse nome.':'neste livro.')+'</div>');
+  }
+  const books=S.dfolders.filter(f=>f.book&&(!nq||norm(f.name).indexOf(nq)>=0)).sort(byName);
+  let h='';
+  if(books.length){
+    h+=vpHead('Livros <span class="count">'+books.length+'</span><span class="muted small">toque no livro para ver os capítulos</span>')+books.map(f=>{
+      const chs=bkChapters(f),n=chs.filter(d=>hasRef(t,'doc',d.id)).length,on=hasRef(t,'book',f.id);
+      return '<div class="vpr vpbk'+(on?' on':'')+'"><button type="button" class="vpck" data-a="vp-tog" data-k="book" data-id="'+esc(f.id)+'" role="checkbox" aria-checked="'+on+'" aria-label="Vincular o livro inteiro" title="Vincular o livro inteiro">'+(on?ic('check',12):'')+'</button>'+
+        '<button type="button" class="vpbd" data-a="vp-book" data-id="'+esc(f.id)+'"><span class="vpi">'+ic('book',14)+'</span><span class="vpl">'+esc(f.name)+'</span><small>'+chs.length+(chs.length===1?' capítulo':' capítulos')+(n?' | '+n+' vinculado'+(n===1?'':'s'):'')+'</small>'+ic('chevR',13)+'</button></div>';
+    }).join('');
+  }
+  const docs=S.docs.filter(d=>!bkOfDoc(d)&&(!nq||norm(d.title+' '+dfolderPath(d.folderId).join(' ')).indexOf(nq)>=0)).map(d=>({d:d,g:dfolderPath(d.folderId).join(' › ')||'Sem pasta'})).sort((a,b)=>(a.g==='Sem pasta')-(b.g==='Sem pasta')||a.g.localeCompare(b.g,'pt-BR')||String(a.d.title).localeCompare(String(b.d.title),'pt-BR'));
+  h+=vpHead('Documentos <span class="count">'+docs.length+'</span>');
+  if(!docs.length)h+='<div class="muted small vpe">Nenhum documento'+(nq?' com esse nome.':' ainda.')+'</div>';
+  let lg=null;docs.slice(0,200).forEach(x=>{if(x.g!==lg){lg=x.g;h+='<div class="pgrp">'+ic('folder',12)+' '+esc(x.g)+'</div>';}h+=vpRow(t,'doc',x.d.id,x.d.title,'');});
+  if(docs.length>200)h+='<div class="muted small vpe">Mostrando 200 de '+docs.length+'. Use a busca.</div>';
+  if(nq){const chs=S.docs.filter(d=>bkOfDoc(d)&&norm(d.title+' '+bkOfDoc(d).name).indexOf(nq)>=0);
+    if(chs.length){h+=vpHead('Capítulos de livros <span class="count">'+chs.length+'</span>');chs.slice(0,60).forEach(d=>{h+=vpRow(t,'doc',d.id,d.title,bkOfDoc(d).name);});}}
+  return h;
+}
+function vpNoteHTML(t,nq){
+  const l=S.notes.filter(n=>!nq||norm((n.title||'Sem título')+' '+(NB_TIPO[n.type]||'')).indexOf(nq)>=0).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  return vpHead('Notas <span class="count">'+l.length+'</span>')+(l.length?l.slice(0,120).map(n=>vpRow(t,'note',n.id,n.title||'Sem título',NB_TIPO[n.type]||'')).join(''):'<div class="muted small vpe">Nenhuma nota'+(nq?' com esse nome.':' ainda.')+'</div>')+(l.length>120?'<div class="muted small vpe">Mostrando as 120 mais recentes de '+l.length+'. Use a busca.</div>':'');
+}
+function vpEvHTML(t,nq){
+  const today=todayISO(),fut=UI.vp.evw!=='past',from=fut?today:addISO(today,-120),to=fut?addISO(today,120):addISO(today,-1);
+  let os=occurrences(from,to).filter(o=>!nq||norm(aT(o.act)).indexOf(nq)>=0).sort(cmpOcc);if(!fut)os.reverse();
+  const seg='<div class="seg vpseg"><button type="button" class="'+(fut?'on':'')+'" data-a="vp-evw" data-v="fut">Próximos</button><button type="button" class="'+(fut?'':'on')+'" data-a="vp-evw" data-v="past">Passados</button></div>'+
+    '<p class="muted small vpe" style="margin:4px 0">'+(UI.vp.mode==='place'?'Escolha o evento em que vai estudar este assunto.':fut?'Evento em que você vai estudar o assunto.':'Evento em que você viu o assunto.')+'</p>';
+  if(!os.length)return seg+'<div class="muted small vpe">Nenhum evento '+(fut?'nos próximos 120 dias':'nos últimos 120 dias')+(nq?' com esse nome.':'.')+'</div>';
+  let h=seg,ld='';
+  os.slice(0,200).forEach(o=>{
+    if(o.date!==ld){ld=o.date;h+=vpHead(WDL[parseISO(o.date).getDay()]+', '+fmtDM(o.date)+(o.date===today?' <span class="count">hoje</span>':''));}
+    h+=vpRow(t,'ev',o.act.id+'|'+o.key,aT(o.act),o.start+' às '+o.end,'<i class="vpdot" style="background:'+evColor(o.act)+'"></i>');
+  });
+  if(os.length>200)h+='<div class="muted small vpe">Mostrando 200 de '+os.length+'. Use a busca.</div>';
+  return h;
+}
+function vpDeckHTML(t,nq){
+  const items=nq?S.decks.filter(d=>norm(deckPath(d).join(' ')).indexOf(nq)>=0).map(d=>({id:d.id,label:deckPath(d).join(' › '),sub:''})):deckItems();
+  return vpHead('Flashcards <span class="count">'+items.length+'</span>')+(items.length?items.map(i=>vpRow(t,'deck',i.id,i.label,i.sub)).join(''):'<div class="muted small vpe">Nenhum baralho'+(nq?' com esse nome.':' ainda.')+'</div>');
+}
+function vpOthHTML(t,nq){
+  const m=s=>!nq||norm(s).indexOf(nq)>=0;let h='';
+  const tk=S.tasks.filter(x=>m(x.title)).sort((a,b)=>(a.done-b.done)),dt=S.dates.filter(x=>m(x.title)),pd=S.pdfs.filter(x=>m(x.title)),cs=(S.courses||[]).filter(x=>m(x.title));
+  const sec=(lbl,l,f)=>l.length?vpHead(lbl+' <span class="count">'+l.length+'</span>')+l.slice(0,60).map(f).join('')+(l.length>60?'<div class="muted small vpe">Mostrando 60. Use a busca.</div>':''):'';
+  h+=sec('Tarefas',tk,x=>vpRow(t,'task',x.id,x.title,x.done?'Concluída':tDue(x)?fmtDM(tDue(x)):''))+sec('Datas e prazos',dt,x=>vpRow(t,'date',x.id,x.title,x.date?fmtDM(x.date):''))+sec('PDFs',pd,x=>vpRow(t,'pdf',x.id,x.title,''))+sec('Cursos',cs,x=>vpRow(t,'curso',x.id,x.title,''));
+  return h||'<div class="muted small vpe">Nada encontrado.</div>';
+}
+function vpListHTML(){
+  const t=UI.vp.t,nq=norm(UI.vp.q||'');
+  return {doc:vpDocHTML,note:vpNoteHTML,ev:vpEvHTML,deck:vpDeckHTML,oth:vpOthHTML}[UI.vp.tab](t,nq);
+}
+const vpCnt=(t,tab)=>(t.refs||[]).filter(r=>VP_K[tab].indexOf(r.k)>=0&&verRef(r)).length;
+function vpTabsHTML(){
+  const t=UI.vp.t;
+  return UI.vp.mode==='place'?'':'<div class="vptabs" role="tablist">'+VP_TABS.map(x=>{const n=vpCnt(t,x[0]);return '<button type="button" role="tab" aria-selected="'+(UI.vp.tab===x[0])+'" class="'+(UI.vp.tab===x[0]?'on':'')+'" data-a="vp-tab" data-v="'+x[0]+'">'+ic(x[2],13)+x[1]+(n?' <span class="count">'+n+'</span>':'')+'</button>';}).join('')+'</div>';
+}
+function vpFootHTML(){
+  const t=UI.vp.t,n=(t.refs||[]).filter(r=>verRef(r)).length,ne=vpCnt(t,'ev');
+  return '<span class="muted small">'+(UI.vp.mode==='place'?(ne?ne+(ne===1?' evento escolhido':' eventos escolhidos'):'Nenhum evento escolhido'):(n?n+(n===1?' vínculo':' vínculos'):'Nenhum vínculo'))+'</span><span class="sp"></span>'+
+    (UI.vp.mode==='place'?'<button type="button" class="btn" data-a="vp-newev">'+ic('plus',14)+' Novo evento de estudo</button>':'')+'<button type="button" class="btn primary" data-a="vp-done">Concluir</button>';
+}
+function vpShow(){
+  const v=UI.vp,t=v.t,ph={doc:'Buscar documento ou livro',note:'Buscar nota',ev:'Buscar evento',deck:'Buscar baralho',oth:'Buscar tarefa, data, PDF ou curso'}[v.tab];
+  openModal('<div class="form vpick"><div class="fh"><div style="min-width:0"><h2>'+(v.mode==='place'?'Colocar em um evento':'Vincular')+'</h2><div class="muted small vptt">'+esc(t.title||'Novo assunto')+'</div></div><button type="button" class="icon-btn" data-a="vp-done" aria-label="Concluir">'+ic('x')+'</button></div>'+
+    '<div id="vpTabs">'+vpTabsHTML()+'</div>'+
+    '<input id="vpQ" class="vsearch" type="search" placeholder="'+ph+'" autocomplete="off" value="'+esc(v.q||'')+'" aria-label="Buscar">'+
+    '<div id="vpList" class="vplist">'+vpListHTML()+'</div><div class="ff" id="vpFoot">'+vpFootHTML()+'</div></div>');
+}
+function vpUpd(){ // atualiza só a lista (mantém a rolagem e o foco da busca)
+  const l=$('#vpList');if(!l||!UI.vp)return;const st=l.scrollTop;l.innerHTML=vpListHTML();l.scrollTop=st;
+  const tb=$('#vpTabs');if(tb)tb.innerHTML=vpTabsHTML();const ft=$('#vpFoot');if(ft)ft.innerHTML=vpFootHTML();
+}
+function vpClose(){
+  const v=UI.vp;UI.vp=null;if(!v)return;
+  if(v.ret==='form'){verFormShow();return;}
+  closeModal();rerender();
+  if(v.ret==='occ'&&v.aid)openOcc(v.aid,v.key);
+}
+
+/* ----- no evento: assuntos ligados a esta data ----- */
+const verOfOcc=o=>{const id=o.act.id+'|'+o.key;return (S.ver||[]).filter(v=>hasRef(v,'ev',id));};
+function verOccSection(o){
+  const l=verOfOcc(o);if(!l.length)return '';
+  const t=todayISO(),past=o.date<t;
+  return secHTML('Coisas a ver <span class="count">'+l.length+'</span>','<div class="vocc">'+l.map(v=>{
+    const mat=verRefs(v).filter(r=>r.k!=='ev');
+    return '<div class="vorow'+(v.done?' done':'')+'"><button type="button" class="chk sm '+(v.done?'on':'')+'" data-a="ver-done" data-id="'+v.id+'" aria-label="'+(v.done?'Voltar para a estudar':'Marcar como estudado')+'" title="'+(v.done?'Estudado: toque para voltar':'Marcar como estudado')+'">'+ic('check',12)+'</button>'+
+      '<div class="vob"><div class="vot"><b>'+esc(v.title)+'</b><span class="vtag '+(v.origin==='ext'?'ext':'fac')+'">'+(v.origin==='ext'?'Ext':'Fac')+'</span></div>'+
+      (v.notes?'<div class="muted small">'+esc(v.notes)+'</div>':'')+(mat.length?'<div class="vchips">'+mat.map(r=>verChip(r)).join('')+'</div>':'')+'</div></div>';}).join('')+'</div>');
+}
+const verOccBtn=o=>'<div class="ovrow"><button type="button" class="btn sm" data-a="ver-occ" data-aid="'+o.act.id+'" data-key="'+esc(o.key)+'">'+ic('list',14)+' Coisas a ver'+(verOfOcc(o).length?' <span class="count">'+verOfOcc(o).length+'</span>':'')+'</button></div>';
+function openVerOcc(aid,key){UI.vo={aid:aid,key:key,q:''};voShow();}
+function voListHTML(){
+  const id=UI.vo.aid+'|'+UI.vo.key,nq=norm(UI.vo.q||'');
+  const l=(S.ver||[]).filter(v=>(!v.done||hasRef(v,'ev',id))&&(!nq||norm(v.title).indexOf(nq)>=0)).sort((a,b)=>(hasRef(b,'ev',id)-hasRef(a,'ev',id))||((b.created||0)-(a.created||0)));
+  if(!l.length)return '<div class="muted small vpe">'+((S.ver||[]).length?'Nenhum assunto a estudar'+(nq?' com esse nome.':'.'):'Ainda não há assuntos. Escreva um acima para criar e ligar a este evento.')+'</div>';
+  return l.map(v=>{const on=hasRef(v,'ev',id);return '<button type="button" class="vpr'+(on?' on':'')+'" data-a="vo-tog" data-id="'+v.id+'" role="checkbox" aria-checked="'+on+'"><span class="vpck">'+(on?ic('check',12):'')+'</span><span class="vpl">'+esc(v.title)+'</span><span class="vtag '+(v.origin==='ext'?'ext':'fac')+'">'+(v.origin==='ext'?'Ext':'Fac')+'</span></button>';}).join('');
+}
+function voShow(){
+  const {aid,key}=UI.vo,a=actById(aid),e=key.split('|')[1]||'',past=e&&e<todayISO();
+  openModal('<div class="form vpick"><div class="fh"><div style="min-width:0"><h2>Coisas a ver neste evento</h2><div class="muted small vptt">'+esc(a?aT(a):'Evento')+(e?' | '+fmtDM(e):'')+'</div></div><button type="button" class="icon-btn" data-a="vo-done" aria-label="Concluir">'+ic('x')+'</button></div>'+
+    '<p class="muted small vpe" style="margin:0">'+(past?'Marque o que você viu neste evento. O assunto fica ligado a ele para estudar depois.':'Marque o que você vai estudar neste evento. Depois é só marcar como estudado.')+'</p>'+
+    '<div class="vquick"><input id="voNew" placeholder="Novo assunto e Enter" autocomplete="off" maxlength="160" aria-label="Novo assunto"><select id="voNewO" aria-label="Origem">'+Object.keys(VER_O).map(o=>'<option value="'+o+'">'+VER_O[o]+'</option>').join('')+'</select><button type="button" class="btn" data-a="vo-add">'+ic('plus',14)+' Adicionar</button></div>'+
+    '<input id="voQ" class="vsearch" type="search" placeholder="Buscar assunto" autocomplete="off" value="'+esc(UI.vo.q||'')+'" aria-label="Buscar assunto"><div id="voList" class="vplist">'+voListHTML()+'</div>'+
+    '<div class="ff"><span class="sp"></span><button type="button" class="btn primary" data-a="vo-done">Concluir</button></div></div>');
+}
+function voUpd(){const l=$('#voList');if(l){const st=l.scrollTop;l.innerHTML=voListHTML();l.scrollTop=st;}}
+function voAdd(){
+  const i=$('#voNew');if(!i||!UI.vo)return;const t=i.value.trim();if(!t)return;
+  const v=verNew({title:t,origin:($('#voNewO')||{}).value||'fac',refs:[{k:'ev',id:UI.vo.aid+'|'+UI.vo.key}]});S.ver=S.ver||[];S.ver.unshift(v);save();i.value='';voUpd();
+  toast('Assunto ligado ao evento.');
+}
+
+Object.assign(ACT,{
+  'ver-fold'(el){UI.verOpen=UI.verOpen||{};UI.verOpen[el.dataset.id]=!UI.verOpen[el.dataset.id];verListUpd();},
+  'ver-done'(el){const v=verById(el.dataset.id);if(!v)return;v.done=!v.done;v.doneAt=v.done?todayISO():'';save();rerender();toast(v.done?'Marcado como estudado.':'Voltou para a estudar.');},
+  'ver-new'(){openVerForm('');},
+  'ver-edit'(el){openVerForm(el.dataset.id);},
+  'ver-del'(el){const v=verById(el.dataset.id);if(!v)return;askConfirm('Excluir assunto','“'+v.title+'” sai da lista. Os documentos, notas e eventos ligados continuam onde estão.',()=>{S.ver=S.ver.filter(x=>x.id!==v.id);save();UI.verEd=null;rerender();toast('Assunto excluído.');});},
+  'ver-quick'(){verQuickAdd();},
+  'ver-open'(el){verOpenRef(el.dataset.k,el.dataset.id);},
+  'ver-unlink'(el){const v=verById(el.dataset.v);if(!v)return;toggleRef(v,el.dataset.k,el.dataset.id);save();rerender();},
+  'ver-edunlink'(el){verEdRead();toggleRef(UI.verEd,el.dataset.k,el.dataset.id);verFormShow();},
+  'ver-edlink'(){verEdRead();openVerPicker(UI.verEd,{ret:'form'});},
+  'ver-link'(el){const v=verById(el.dataset.id);if(v)openVerPicker(v,{ret:'list'});},
+  'ver-place'(el){const v=verById(el.dataset.id);if(v)openVerPicker(v,{mode:'place',ret:'list'});},
+  'ver-occ'(el){openVerOcc(el.dataset.aid,el.dataset.key);},
+  'vp-tab'(el){UI.vp.tab=el.dataset.v;UI.vp.q='';UI.vp.book='';vpShow();},
+  'vp-tog'(el){const v=UI.vp;toggleRef(v.t,el.dataset.k,el.dataset.id);if(v.saved)save();vpUpd();},
+  'vp-book'(el){UI.vp.book=el.dataset.id;UI.vp.q='';const q=$('#vpQ');if(q)q.value='';vpUpd();const l=$('#vpList');if(l)l.scrollTop=0;},
+  'vp-back'(){UI.vp.book='';vpUpd();},
+  'vp-evw'(el){UI.vp.evw=el.dataset.v;vpUpd();},
+  'vp-done'(){vpClose();},
+  'vp-newev'(){
+    const v=UI.vp,t=v.t;if(!t)return;
+    UI.vp=null;
+    openActForm({heading:'Novo evento de estudo',prefill:{theme:t.title},onSaved:a=>{
+      const o=nextOccOf(a);if(o){toggleRef(t,'ev',a.id+'|'+o.key);if(t.id&&verById(t.id))save();toast('Assunto colocado no evento.');}
+    }});
+  },
+  'vo-tog'(el){const v=verById(el.dataset.id);if(!v)return;toggleRef(v,'ev',UI.vo.aid+'|'+UI.vo.key);save();voUpd();},
+  'vo-add'(){voAdd();},
+  'vo-done'(){const v=UI.vo;UI.vo=null;closeModal();rerender();if(v)openOcc(v.aid,v.key);}
+});
+
 Object.assign(ACT,{
   'n-align'(el){noteAlign(el.dataset.v);},
   'n-space'(){toggleSpaceBox();},
@@ -17190,7 +17567,7 @@ Object.assign(ACT,{
     if(t.blockType)E.blockType.value=t.blockType;if(t.kind&&E.kind)E.kind.value=t.kind;
     const cp=$('[data-catpick="cat"]',f);if(t.catId&&cp){cp.dataset.value=t.catId;renderCatPick(cp);}
     E.place.value=t.place||'';E.teacher.value=t.teacher||'';E.noteacher.value=t.noTeacher?'1':'0';try{renderProfChips();}catch(e){}
-    if(E.rev)E.rev.checked=!!t.rev;
+    if(E.rev){E.rev.checked=!!t.rev;const bx=$('#rvNameBox',f);if(bx)bx.hidden=!t.rev;}
     $$('[data-pick="kits"] input',f).forEach(i=>{i.checked=(t.kitIds||[]).indexOf(i.value)>=0;i.dispatchEvent(new Event('change',{bubbles:true}));});
     $$('input[name=it]',f).forEach(cb=>{if((t.itemIds||[]).indexOf(cb.value)>=0&&!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}));}});
     const rows=$$('#slots .slot',f);if(rows.length===1){const st=$('.s-start',rows[0]).value;if(st)$('.s-end',rows[0]).value=mt(Math.min(1439,tmin(st)+(t.dur||60)));}
