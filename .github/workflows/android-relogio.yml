@@ -26,12 +26,12 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      # Sem segredos de assinatura, a chave de depuração fica guardada em cache para as atualizações instalarem por cima
+      # Sem segredos de assinatura, a chave fica guardada em cache (num caminho fixo) para as atualizações instalarem por cima
       - name: Chave de depuração em cache
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: rotina-relogio-debug-keystore
+          path: ~/.rotina-ci/relogio.jks
+          key: rotina-relogio-chave-v1
 
       - name: Chave de assinatura (segredos do repositório)
         env:
@@ -42,12 +42,27 @@ jobs:
             echo "ROTINA_KEYSTORE=$RUNNER_TEMP/rotina.jks" >> "$GITHUB_ENV"
           fi
 
+      - name: Chave própria do relógio (sem segredos)
+        if: env.ROTINA_KEYSTORE == ''
+        run: |
+          mkdir -p ~/.rotina-ci
+          if [ ! -f ~/.rotina-ci/relogio.jks ]; then
+            keytool -genkeypair -keystore ~/.rotina-ci/relogio.jks -storepass rotina-relogio -keypass rotina-relogio \
+              -alias rotina -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=Rotina Relogio"
+            echo "Chave nova criada (primeira vez)"
+          else
+            echo "Chave restaurada do cache"
+          fi
+          echo "ROTINA_KEYSTORE=$HOME/.rotina-ci/relogio.jks" >> "$GITHUB_ENV"
+          echo "DBG_PASS=rotina-relogio" >> "$GITHUB_ENV"
+          echo "DBG_ALIAS=rotina" >> "$GITHUB_ENV"
+
       - name: Compilar APK
         working-directory: android
         env:
-          ROTINA_KEYSTORE_PASS: ${{ secrets.ROTINA_KEYSTORE_PASS }}
-          ROTINA_KEY_ALIAS: ${{ secrets.ROTINA_KEY_ALIAS }}
-          ROTINA_KEY_PASS: ${{ secrets.ROTINA_KEY_PASS }}
+          ROTINA_KEYSTORE_PASS: ${{ secrets.ROTINA_KEYSTORE_PASS || env.DBG_PASS }}
+          ROTINA_KEY_ALIAS: ${{ secrets.ROTINA_KEY_ALIAS || env.DBG_ALIAS }}
+          ROTINA_KEY_PASS: ${{ secrets.ROTINA_KEY_PASS || env.DBG_PASS }}
         run: gradle :wear:assembleRelease --no-daemon --stacktrace
 
       - name: Renomear
