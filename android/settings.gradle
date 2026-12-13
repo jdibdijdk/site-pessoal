@@ -7,3 +7,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "RotinaWidgets"
 include ':app'
+include ':wear'
