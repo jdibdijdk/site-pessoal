@@ -48,7 +48,7 @@ jobs:
           ROTINA_KEYSTORE_PASS: ${{ secrets.ROTINA_KEYSTORE_PASS }}
           ROTINA_KEY_ALIAS: ${{ secrets.ROTINA_KEY_ALIAS }}
           ROTINA_KEY_PASS: ${{ secrets.ROTINA_KEY_PASS }}
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: Renomear
         run: cp android/app/build/outputs/apk/release/app-release.apk rotina-widgets.apk

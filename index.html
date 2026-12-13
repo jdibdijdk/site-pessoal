@@ -16296,8 +16296,8 @@ function watchSnapshot(){
   ['home','calendar','tasks','sprout','note','wallet','check','clock','pin','user','tag','layers','bag'].forEach(n=>{if(ICONS[n])wIcons[n]=ICONS[n];});
   const ev=occurrences(T,to).sort(cmpOcc).slice(0,70).map(wEvent);
   const tk=S.tasks.filter(t=>!t.done).sort((a,b)=>((tDue(a)||'9999')+(tDueTime(a)||''))<((tDue(b)||'9999')+(tDueTime(b)||''))?-1:1).slice(0,40).map(wTask);
-  const dt=S.dates.filter(d=>d.date&&d.date>=T).sort((a,b)=>a.date<b.date?-1:1).slice(0,25).map(d=>{const pc=paceFor(d);return {t:d.title,d:d.date,tm:d.time||'',k:d.cat||'',pc:pc?pc.text:''};});
-  const hb=hbToday(T).map(x=>({t:hbStep(x.h)||x.h.name||'Hábito',tm:x.time||'',m:x.h.min||0,ok:x.h.log.indexOf(T)>=0?1:0}));
+  const dt=S.dates.filter(d=>d.date&&d.date>=T).sort((a,b)=>a.date<b.date?-1:1).slice(0,25).map(d=>{const pc=paceFor(d);return {t:d.title,d:d.date,tm:d.time||'',k:d.cat||'',pc:pc?pc.text:'',c:DATE_CATS[d.cat]||DATE_CATS.Outra};});
+  const hb=hbToday(T).map(x=>({id:x.h.id,t:hbStep(x.h)||x.h.name||'Hábito',tm:x.time||'',m:x.h.min||0,ok:x.h.log.indexOf(T)>=0?1:0}));
   const nk=n=>n.type==='caso'?'Caso Clínico':n.type==='questao'?'Questão':n.type==='bula'?'Bulário':n.type==='fluxo'?'Fluxograma':'Nota';
   const nIc=n=>n.type==='questao'?'help':n.type==='simulado'?'list':n.type==='caso'?'pulse':n.type==='bula'?'pill':n.type==='fluxo'?'grid':'note';
   const nt=S.notes.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,25).map(n=>{const m=WG.meta(n,wIcons),r={id:n.id,u:n.updated||0,t:n.title||'Sem título',k:nk(n),
@@ -16359,6 +16359,7 @@ const Watch={tm:null,last:'',busy:false,unsub:null,
     ops.filter(o=>o&&o.at>last).sort((a,b)=>a.at-b.at).forEach(o=>{
       mx=Math.max(mx,o.at);
       if(o.t==='task'){const t=taskById(o.id);if(t&&!!t.done!==!!o.v){t.done=!!o.v;t.doneAt=t.done?Date.now():0;if(t.done&&t.status)delete t.status;ch=true;}}
+      else if(o.t==='hb'){const h=hbById(o.id),d=String(o.d||'');if(h&&d&&d<=todayISO()){const i=h.log.indexOf(d);if(o.v&&i<0){h.log.push(d);h.log.sort();ch=true;}else if(!o.v&&i>=0){h.log.splice(i,1);ch=true;}}}
       else if(o.t==='ev'){const a=actById(o.a);if(a&&!a.shop&&a.done){const has=!!a.done[o.k];
         if(o.v&&!has){a.done[o.k]=Date.now();ch=true;}else if(!o.v&&has){delete a.done[o.k];ch=true;try{unlinkHealth(a,o.k);}catch(e){}}}}
     });
