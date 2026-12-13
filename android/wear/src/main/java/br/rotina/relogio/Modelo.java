@@ -11,10 +11,10 @@ import java.util.Locale;
 
 /** Transforma o resumo do site nas páginas do relógio (sem nada de tela, para poder testar). */
 final class Modelo {
-    static final int EVENTO = 0, TAREFA = 1, DATA = 2, HABITO = 3, NOTA = 4, RESUMO = 5, CABECALHO = 6;
-    static final int HOJE = 0, TAREFAS = 1, DATAS = 2, HABITOS = 3, NOTAS = 4;
-    static final String[] NOMES = {"Hoje", "Tarefas", "Datas", "Hábitos", "Notas"};
-    static final String[] ICONES = {"home", "tasks", "calendar", "sprout", "note"};
+    static final int EVENTO = 0, TAREFA = 1, DATA = 2, HABITO = 3, NOTA = 4, RESUMO = 5, CABECALHO = 6, VER = 7, REV = 8, CONTA = 9;
+    static final int HOJE = 0, TAREFAS = 1, DATAS = 2, HABITOS = 3, NOTAS = 4, FINANCAS = 5;
+    static final String[] NOMES = {"Hoje", "Tarefas", "Datas", "Hábitos", "Notas", "Finanças"};
+    static final String[] ICONES = {"home", "tasks", "calendar", "sprout", "note", "wallet"};
 
     static final class Item {
         int tipo;
@@ -22,6 +22,7 @@ final class Modelo {
         String atividade = "", chave = "", dia = ""; // evento: id da atividade e chave da ocorrência; hábito: dia
         boolean feito, marcavel, longo;
         int alerta;        // 0 normal, 1 hoje, 2 atrasada
+        int cont = -1;     // CABECALHO: quantos itens tem o grupo
         int destino = -1;  // RESUMO: página que abre ao tocar
         final List<String> detalhes = new ArrayList<>();
         JSONObject bruto;
@@ -30,6 +31,9 @@ final class Modelo {
 
     static final class Pagina {
         String nome = "", sub = "", vazio = "";
+        String nota = "";      // linha pequena logo abaixo do título (ex.: total das contas)
+        String[] abas;        // páginas com abas (Tarefas: A fazer | Coisas a ver)
+        int aba;
         int progresso = -1;   // 0..100 ou -1 sem barra
         int rolarPara = 0;    // índice do item que abre na tela (o próximo evento)
         final List<Item> itens = new ArrayList<>();
@@ -94,7 +98,7 @@ final class Modelo {
         }
         static String chave(JSONObject o) {
             String t = o.optString("t");
-            return "ev".equals(t) ? "ev|" + o.optString("a") + "|" + o.optString("k") : "hb".equals(t) ? "hb|" + o.optString("id") + "|" + o.optString("d") : "task|" + o.optString("id");
+            return "ev".equals(t) ? "ev|" + o.optString("a") + "|" + o.optString("k") : "hb".equals(t) ? "hb|" + o.optString("id") + "|" + o.optString("d") : "ver".equals(t) ? "ver|" + o.optString("id") : "task|" + o.optString("id");
         }
         boolean tem(String k) { return mapa.containsKey(k); }
         boolean valor(String k) { return Boolean.TRUE.equals(mapa.get(k)); }
@@ -180,10 +184,12 @@ final class Modelo {
         return l;
     }
 
-    private static Item cabecalho(String texto) {
+    private static Item cabecalho(String texto, int cont, int alerta) {
         Item l = new Item();
         l.tipo = CABECALHO;
         l.titulo = texto;
+        l.cont = cont;
+        l.alerta = alerta;
         return l;
     }
 
@@ -208,12 +214,14 @@ final class Modelo {
         return n;
     }
 
-    /** Monta uma das cinco páginas. */
-    static Pagina pagina(int n, JSONObject s, Marcas m) {
+    static Pagina pagina(int n, JSONObject s, Marcas m) { return pagina(n, s, m, 0); }
+
+    /** Monta uma das páginas; `aba` vale para Tarefas (0 = A fazer, 1 = Coisas a ver). */
+    static Pagina pagina(int n, JSONObject s, Marcas m, int aba) {
         Pagina r = new Pagina();
         String T = hoje(), A = agora();
         r.nome = NOMES[n];
-        JSONArray ev = arr(s, "ev"), tk = arr(s, "tk"), dt = arr(s, "dt"), hb = arr(s, "hb"), nt = arr(s, "nt");
+        JSONArray ev = arr(s, "ev"), tk = arr(s, "tk"), dt = arr(s, "dt"), hb = arr(s, "hb"), nt = arr(s, "nt"), rv = arr(s, "rv"), ver = arr(s, "ver"), fin = arr(s, "fin");
         switch (n) {
             case HOJE: {
                 int total = 0, feitos = 0;
@@ -227,6 +235,21 @@ final class Modelo {
                     else if (!achou && x.optString("e").compareTo(A) >= 0) { achou = true; r.rolarPara = r.itens.size(); }
                     r.itens.add(it);
                 }
+                ArrayList<Item> revs = new ArrayList<>();
+                for (int i = 0; i < rv.length(); i++) {
+                    JSONObject x = rv.optJSONObject(i);
+                    if (x == null) continue;
+                    Item it = new Item();
+                    it.tipo = REV;
+                    it.titulo = x.optString("t");
+                    it.cor = x.optString("c");
+                    it.icone = "repeat";
+                    String q = "D+" + x.optInt("n") + (x.optInt("m") > 0 ? " · " + x.optInt("m") + " min" : "");
+                    if (x.optString("d").compareTo(T) < 0) { q += " · atrasada"; it.alerta = 2; }
+                    it.meta = q;
+                    revs.add(it);
+                }
+                if (!revs.isEmpty()) { r.itens.add(cabecalho("Revisões", revs.size(), 0)); r.itens.addAll(revs); }
                 int nt0 = 0;
                 for (int i = 0; i < tk.length(); i++) {
                     JSONObject x = tk.optJSONObject(i);
@@ -245,11 +268,12 @@ final class Modelo {
                 if (nt0 > 0) r.itens.add(resumo(nt0 + (nt0 == 1 ? " tarefa para hoje" : " tarefas para hoje"), "tasks", TAREFAS));
                 if (nh > 0) r.itens.add(resumo("Hábitos: " + hf + " de " + nh, "sprout", HABITOS));
                 String A1 = mais(T, 1);
-                int nx = 0;
+                int nx = 0, tot = 0;
+                for (int i = 0; i < ev.length(); i++) { JSONObject x = ev.optJSONObject(i); if (x != null && A1.equals(x.optString("d"))) tot++; }
                 for (int i = 0; i < ev.length() && nx < 4; i++) {
                     JSONObject x = ev.optJSONObject(i);
                     if (x == null || !A1.equals(x.optString("d"))) continue;
-                    if (nx == 0) r.itens.add(cabecalho("AMANHÃ"));
+                    if (nx == 0) r.itens.add(cabecalho("Amanhã", tot, 0));
                     r.itens.add(evento(x, m, false));
                     nx++;
                 }
@@ -258,7 +282,7 @@ final class Modelo {
                 break;
             }
             case TAREFAS: {
-                String[] nomes = {"ATRASADAS", "HOJE", "PRÓXIMOS 7 DIAS", "DEPOIS", "SEM PRAZO"};
+                String[] nomes = {"Atrasadas", "Hoje", "Próximos 7 dias", "Depois", "Sem prazo"};
                 ArrayList<ArrayList<Item>> g = new ArrayList<>();
                 for (int i = 0; i < nomes.length; i++) g.add(new ArrayList<Item>());
                 int pend = 0;
@@ -271,13 +295,36 @@ final class Modelo {
                     int q = d.isEmpty() ? 4 : d.compareTo(T) < 0 ? 0 : d.equals(T) ? 1 : d.compareTo(mais(T, 7)) <= 0 ? 2 : 3;
                     g.get(q).add(it);
                 }
-                for (int q = 0; q < nomes.length; q++) {
-                    if (g.get(q).isEmpty()) continue;
-                    r.itens.add(cabecalho(nomes[q]));
-                    r.itens.addAll(g.get(q));
+                ArrayList<Item> vs = new ArrayList<>();
+                for (int i = 0; i < ver.length(); i++) {
+                    JSONObject x = ver.optJSONObject(i);
+                    if (x == null) continue;
+                    Item it = new Item();
+                    it.tipo = VER;
+                    it.id = x.optString("id");
+                    it.titulo = x.optString("t");
+                    it.marcavel = !it.id.isEmpty();
+                    it.feito = m.tem("ver|" + it.id) && m.valor("ver|" + it.id);
+                    String d = x.optString("d");
+                    it.meta = ("Ext".equals(x.optString("o")) ? "Extracurricular" : "Faculdade") + (d.isEmpty() ? "" : " · " + dia(d, T));
+                    it.alerta = 0;
+                    vs.add(it);
                 }
-                if (pend > 0) r.sub = String.valueOf(pend);
-                r.vazio = "Nenhuma tarefa pendente.";
+                int vp = 0;
+                for (Item it : vs) if (!it.feito) vp++;
+                r.abas = new String[]{"A fazer (" + pend + ")", "Coisas a ver (" + vp + ")"};
+                r.aba = aba == 1 ? 1 : 0;
+                if (r.aba == 0) {
+                    for (int q = 0; q < nomes.length; q++) {
+                        if (g.get(q).isEmpty()) continue;
+                        r.itens.add(cabecalho(nomes[q], g.get(q).size(), q == 0 ? 2 : 0));
+                        r.itens.addAll(g.get(q));
+                    }
+                    r.vazio = "Nenhuma tarefa pendente.";
+                } else {
+                    r.itens.addAll(vs);
+                    r.vazio = "Nada a ver por enquanto.";
+                }
                 break;
             }
             case DATAS: {
@@ -287,7 +334,7 @@ final class Modelo {
                     if (x == null) continue;
                     String d = x.optString("d");
                     if (d.compareTo(T) < 0) continue;
-                    if (!d.equals(ult)) { r.itens.add(cabecalho(dia(d, T).toUpperCase(new Locale("pt", "BR")))); ult = d; }
+                    if (!d.equals(ult)) { r.itens.add(cabecalho(dia(d, T), -1, d.equals(T) ? 1 : 0)); ult = d; }
                     Item it = new Item();
                     it.tipo = DATA;
                     it.titulo = x.optString("t");
@@ -326,6 +373,34 @@ final class Modelo {
                 }
                 if (nh > 0) { r.progresso = ok * 100 / nh; r.sub = ok + "/" + nh; }
                 r.vazio = "Nenhum hábito para hoje.";
+                break;
+            }
+            case FINANCAS: {
+                String ult = "";
+                double total = 0;
+                int nc = 0;
+                for (int i = 0; i < fin.length(); i++) {
+                    JSONObject x = fin.optJSONObject(i);
+                    if (x == null) continue;
+                    String d = x.optString("d");
+                    if (!d.equals(ult)) { r.itens.add(cabecalho(dia(d, T), -1, d.equals(T) ? 1 : 0)); ult = d; }
+                    Item it = new Item();
+                    it.tipo = CONTA;
+                    it.titulo = x.optString("t");
+                    it.cor = x.optString("c");
+                    it.icone = "wallet";
+                    it.direita = x.optString("v");
+                    it.meta = dm(d);
+                    it.alerta = d.equals(T) ? 1 : 0;
+                    total += x.optDouble("a", 0);
+                    nc++;
+                    r.itens.add(it);
+                }
+                if (nc > 0) {
+                    r.sub = String.valueOf(nc);
+                    r.nota = "R$ " + String.format(new Locale("pt", "BR"), "%,.2f", total) + " em 20 dias";
+                }
+                r.vazio = "Nenhuma conta nos próximos 20 dias.";
                 break;
             }
             default: {
