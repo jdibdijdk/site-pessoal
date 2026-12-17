@@ -32,6 +32,8 @@ final class Icones {
         BASE.put("pulse", "<path d=\"M22 12h-4l-3 9L9 3l-3 9H2\"/>");
         BASE.put("pill", "<path d=\"M10.5 20.5L20.5 10.5a4.95 4.95 0 10-7-7L3.5 13.5a4.95 4.95 0 107 7z\"/><path d=\"M8.5 8.5l7 7\"/>");
         BASE.put("grid", "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/>");
+        BASE.put("repeat", "<path d=\"M17 1l4 4-4 4\"/><path d=\"M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4\"/><path d=\"M21 13v2a4 4 0 01-4 4H3\"/>");
+        BASE.put("eye", "<path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>");
         BASE.put("tag", "<path d=\"M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L2 12V2h10l8.6 8.6a2 2 0 010 2.8z\"/><circle cx=\"7\" cy=\"7\" r=\"1.5\"/>");
     }
 

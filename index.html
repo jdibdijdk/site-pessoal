@@ -15484,6 +15484,7 @@ const ROUTE={
     const tab=q.get('tab'),d=q.get('d'),nota=q.get('nota'),aula=q.get('aula');
     if(tab&&TABS.some(t=>t[0]===tab))UI.tab=tab;
     else if(search==null&&!nota){const last=LS.get('rotina_tab');if(last&&TABS.some(t=>t[0]===last))UI.tab=last;}
+    if(tab==='tarefas'&&q.get('sub')==='ver')UI.taskTab='ver';else if(tab==='tarefas'&&search!=null&&UI.taskTab==='ver')UI.taskTab='todo';
     if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)){UI.weekStart=mondayOf(d);UI.day=d;if(UI.tab==='semana'&&window.innerWidth<760)UI.view='dia';}
     if(nota&&noteById(nota)){UI.tab='notas';UI.nview={type:'note',id:nota,edit:false};}
     if(aula){const z=aula.split('|');if(crsFindL(z[0],z[1],z[2])){UI.tab='docs';UI.docSub='aulas';UI.aul={v:'play',cid:z[0],mid:z[1],lid:z[2],pid:''};}}
@@ -15491,7 +15492,7 @@ const ROUTE={
   },
   write(){
     LS.set('rotina_tab',UI.tab);
-    try{const u=new URL(location.href),q=u.searchParams;['tab','d','nota','aula','do','k','t','b','src'].forEach(k=>q.delete(k));if(UI.tab!=='painel')q.set('tab',UI.tab);history.replaceState(null,'',u.pathname+(q.toString()?'?'+q.toString():'')+u.hash);}catch(e){}
+    try{const u=new URL(location.href),q=u.searchParams;['tab','d','nota','aula','do','k','t','b','src','sub'].forEach(k=>q.delete(k));if(UI.tab!=='painel')q.set('tab',UI.tab);history.replaceState(null,'',u.pathname+(q.toString()?'?'+q.toString():'')+u.hash);}catch(e){}
   },
   go(u){
     flushNote();pdfLeave();slLeave();closeModal();
@@ -15627,7 +15628,7 @@ var WG={
   },
   snap(){
     const T=todayISO(),to=addISO(T,7),icons={},ico=n=>{n=String(n||'');if(n&&!/^e:/.test(n)&&ICONS[n])icons[n]=ICONS[n];return n;};
-    ['home','calendar','tasks','sprout','note','wallet','check','clock','pin','user','tag','layers','bag'].forEach(ico);
+    ['home','calendar','tasks','sprout','note','wallet','check','clock','pin','user','tag','layers','bag','repeat','eye'].forEach(ico);
     const ev=occurrences(T,to).filter(o=>!o.act.shop).sort(cmpOcc).slice(0,60).map(o=>{const a=o.act,pp=actParts(a),m=this.meta(a,icons);
       const r={d:o.date,s:o.start,e:o.end,t:pp.theme||aT(a),k:pp.tipo||'',p:a.place||'',ok:o.done?1:0,c:catColor(a.catId)||'',i:ico(evIcon(a)),cn:wCat(a.catId)};
       if(m.fo){r.fo=m.fo;r.fc=m.fc;r.fi=m.fi;}
@@ -15640,14 +15641,15 @@ var WG={
       return r;});
     const tasks=S.tasks.filter(t=>!t.done).map(t=>{const m=this.meta(t,icons),r={id:t.id,t:t.title||'Sem título',d:tDue(t)||'',h:tDueTime(t)||'',c:taskTint(t)||'',cn:wCat(t.catId),i:t.catId?ico(catIcon(t.catId)):''};
       if(m.fo){r.fo=m.fo;r.fc=m.fc;r.fi=m.fi;}return r;}).sort((a,b)=>(a.d||'9999')<(b.d||'9999')?-1:(a.d||'9999')>(b.d||'9999')?1:0).slice(0,30);
-    const habits=[];for(let i=0;i<=7;i++){const d=addISO(T,i);hbToday(d).forEach(x=>habits.push({id:x.h.id,d:d,s:x.time,t:hbStep(x.h),m:x.h.min,ok:x.h.log.indexOf(d)>=0?1:0}));}
+    const habits=[];for(let i=0;i<=7;i++){const d=addISO(T,i);hbToday(d).forEach(x=>habits.push({id:x.h.id,d:d,s:x.time,t:hbStep(x.h)||x.h.name||'Hábito',m:x.h.min,ok:x.h.log.indexOf(d)>=0?1:0}));}
     const nTy=n=>n.type==='questao'?['help','Questão']:n.type==='simulado'?['list','Simulado']:n.type==='caso'?['pulse','Caso clínico']:n.type==='bula'?['pill','Bulário']:n.type==='fluxo'?['grid','Fluxograma']:['note','Nota'];
     const notes=S.notes.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,8).map(n=>{const m=this.meta(n,icons),ty=nTy(n),r={id:n.id,t:n.title||'Sem título',u:n.updated||0,c:noteTint(n)||'',i:ico(ty[0]),k:ty[1]};
       if(m.fo){r.fo=m.fo;r.fc=m.fc;r.fi=m.fi;}return r;});
-    const bills=[];S.fin.bills.forEach(b=>billCard(b)?0:recDates(b,T,addISO(T,20)).forEach(d=>{if(!S.fin.paid['bill|'+b.id+'|'+d]){const sv=svcFor(b.name);bills.push({d:d,t:b.name,v:money(b.amount),c:sv&&SVC[sv]?SVC[sv].c:''});}}));
+    const bills=[];S.fin.bills.forEach(b=>billCard(b)?0:recDates(b,T,addISO(T,20)).forEach(d=>{if(!S.fin.paid['bill|'+b.id+'|'+d]){const sv=svcFor(b.name);bills.push({d:d,t:b.name,v:money(b.amount),a:Number(b.amount)||0,c:sv&&SVC[sv]?SVC[sv].c:''});}}));
     bills.sort((a,b)=>a.d<b.d?-1:1);
+    const wx=wExtras(T);
     let url='';try{url=location.protocol.indexOf('http')===0?location.origin+location.pathname.replace(/[^/]*$/,''):'';}catch(e){}
-    return {at:Date.now(),v:2,th:(S.prefs&&S.prefs.theme)||'auto',url:url,ev:ev,tasks:tasks,habits:habits,notes:notes,bills:bills.slice(0,10),ic:icons};
+    return {at:Date.now(),v:2,th:(S.prefs&&S.prefs.theme)||'auto',url:url,ev:ev,tasks:tasks,habits:habits,notes:notes,bills:bills.slice(0,10),rv:wx.rv,ver:wx.ver.slice(0,12),ic:icons};
   },
   write(){try{const j=JSON.stringify(this.snap());LS.set(this.KEY,j);this.post(j);this.cloud(j);}catch(e){}},
   // o app Android de widgets lê este resumo no Firestore (documento rotina/<chave>_widgets)
@@ -16301,6 +16303,14 @@ function wTask(t){
   if(m.fo){r.fo=m.fo;r.fc=m.fc;r.fi=m.fi;}
   return r;
 }
+/* Revisões de hoje (ainda não feitas), Coisas a ver pendentes e próximas contas: o relógio e os widgets do Android mostram */
+function wExtras(T){
+  let rv=[],ver=[],fin=[];
+  try{rv=reviewList(addISO(T,-3),T).filter(r=>r.kind==='rv'&&!r.done).slice(0,8).map(r=>({k:r.key,t:r.theme||'Revisão',n:r.n,m:r.min||0,d:r.date,c:catColor(r.catId)||''}));}catch(e){}
+  try{ver=(S.ver||[]).filter(v=>!v.done).slice(0,25).map(v=>{const fu=verRefs(v).filter(r=>r.k==='ev').map(evParse).filter(e=>e.date>=T).sort((a,b)=>a.date<b.date?-1:1)[0];return {id:v.id,t:v.title||'Sem título',o:v.origin==='ext'?'Ext':'Fac',d:fu?fu.date:''};});}catch(e){}
+  try{S.fin.bills.forEach(b=>billCard(b)?0:recDates(b,T,addISO(T,20)).forEach(d=>{if(!S.fin.paid['bill|'+b.id+'|'+d]){const sv=svcFor(b.name);fin.push({d:d,t:b.name,v:money(b.amount),a:Number(b.amount)||0,c:sv&&SVC[sv]?SVC[sv].c:''});}}));fin.sort((a,b)=>a.d<b.d?-1:1);fin=fin.slice(0,15);}catch(e){}
+  return {rv:rv,ver:ver,fin:fin};
+}
 var wIcons={};
 function watchSnapshot(){
   const T=todayISO(),to=addISO(T,13);wIcons={};
@@ -16318,11 +16328,7 @@ function watchSnapshot(){
   Object.keys(HSCHEMA).forEach(type=>{const e=hList(type)[0];if(!e)return;const sc=HSCHEMA[type];
     const txt=(sc.fields||[]).filter(f=>e[f.k]!==undefined&&e[f.k]!==''&&f.t!=='text'||f.k==='act').slice(0,3).map(f=>f.l+': '+e[f.k]+(f.u?' '+f.u:'')).join(' | ');
     hl.push({t:sc.label,d:e.date||'',s:txt});});
-  // Revisões de hoje (ainda não feitas), Coisas a ver pendentes e próximas contas: só para o relógio mostrar
-  let rv=[],ver=[],fin=[];
-  try{rv=reviewList(addISO(T,-3),T).filter(r=>r.kind==='rv'&&!r.done).slice(0,8).map(r=>({k:r.key,t:r.theme||'Revisão',n:r.n,m:r.min||0,d:r.date,c:catColor(r.catId)||''}));}catch(e){}
-  try{ver=(S.ver||[]).filter(v=>!v.done).slice(0,25).map(v=>{const fu=verRefs(v).filter(r=>r.k==='ev').map(evParse).filter(e=>e.date>=T).sort((a,b)=>a.date<b.date?-1:1)[0];return {id:v.id,t:v.title||'Sem título',o:v.origin==='ext'?'Ext':'Fac',d:fu?fu.date:''};});}catch(e){}
-  try{S.fin.bills.forEach(b=>billCard(b)?0:recDates(b,T,addISO(T,20)).forEach(d=>{if(!S.fin.paid['bill|'+b.id+'|'+d]){const sv=svcFor(b.name);fin.push({d:d,t:b.name,v:money(b.amount),a:Number(b.amount)||0,c:sv&&SVC[sv]?SVC[sv].c:''});}}));fin.sort((a,b)=>a.d<b.d?-1:1);fin=fin.slice(0,15);}catch(e){}
+  const wx=wExtras(T),rv=wx.rv,ver=wx.ver,fin=wx.fin;
   return {v:2,at:Date.now(),today:T,th:(S.prefs&&S.prefs.theme)||'auto',ev:ev,tk:tk,dt:dt,hb:hb,nt:nt,hl:hl,rv:rv,ver:ver,fin:fin,ic:wIcons};
 }
 function wImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const M=420,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*k));cv.height=Math.max(1,Math.round(im.naturalHeight*k));const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.6));};im.onerror=rej;im.src=src;});}
