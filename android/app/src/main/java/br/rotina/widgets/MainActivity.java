@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
         col.addView(estado);
 
         TextView como = new TextView(this);
-        como.setText("Como adicionar:\n1. Segure um espaço vazio da tela inicial.\n2. Toque em Widgets e procure \"Rotina Widgets\".\n3. Arraste Hoje, Semana, Tarefas, Hábitos, Notas ou Finanças.\n\nOs widgets mostram o resumo que o site grava no Firebase. Abra o site com o Firebase conectado para atualizar; os widgets buscam sozinhos a cada 30 minutos e no botão de atualizar.");
+        como.setText("Como adicionar:\n1. Segure um espaço vazio da tela inicial.\n2. Toque em Widgets e procure \"Rotina Widgets\".\n3. Arraste Hoje, Semana, Tarefas, Hábitos, Notas, Finanças ou o atalho do Pingado.\n\nOs widgets mostram o resumo que o site grava no Firebase. Abra o site com o Firebase conectado para atualizar; os widgets buscam sozinhos a cada 30 minutos e no botão de atualizar.");
         como.setLineSpacing(0, 1.2f);
         col.addView(como);
 

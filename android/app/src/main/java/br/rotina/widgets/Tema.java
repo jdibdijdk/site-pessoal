@@ -9,7 +9,7 @@ import org.json.JSONObject;
 /** Cores iguais às do site, no claro e no escuro. O tema segue o que estiver escolhido no site (claro, escuro ou automático). */
 final class Tema {
     final boolean escuro;
-    final int card, tx, mut, mut2, line, acc, accs, ink, ok, okd, soft, atraso, hoje;
+    final int card, tx, mut, mut2, line, line3, acc, accs, accf, pbg, pfg, pbd, aro, ink, ok, okd, soft, atraso, hoje;
 
     private Tema(boolean e) {
         escuro = e;
@@ -18,8 +18,14 @@ final class Tema {
         mut = e ? 0xFFA4ACBD : 0xFF5B6478;
         mut2 = e ? 0xFF7C8599 : 0xFF8A93A6;
         line = e ? 0xFF242936 : 0xFFE8ECF2;
+        line3 = e ? 0xFF323949 : 0xFFD9DFE8;
         acc = e ? 0xFF93ABFF : 0xFF3B57C9;
         accs = e ? 0xFF252E52 : 0xFFE8EDFB;
+        accf = e ? 0xFF6A84E2 : 0xFF8EA5EA;
+        pbg = e ? 0xFF34437A : 0xFFD3DEF8;
+        pfg = e ? 0xFFE4EAFF : 0xFF1B2754;
+        pbd = e ? 0xFF4A5B9F : 0xFFB9C9F2;
+        aro = e ? 0xFF323949 : 0xFFCDD3DD;
         ink = e ? 0xFFE8EBF3 : 0xFF1E2A5A;
         ok = e ? 0xFF3E8F6A : 0xFF8FD0B0;
         okd = e ? 0xFF5FD39D : 0xFF2F8F63;

@@ -10,10 +10,11 @@ import java.util.Locale;
 
 /** Monta as linhas de cada widget a partir do resumo: a mesma cor, ícone e Foco que o site mostra em cada item. */
 final class Frente {
-    static final int NORMAL = 0, RESUMO = 1, TAREFA = 2, HABITO = 3, NOTA = 4;
+    static final int NORMAL = 0, RESUMO = 1, TAREFA = 2, HABITO = 3, NOTA = 4, REV = 5, VER = 6;
 
     static final class Linha {
         boolean titulo, feito, longo;
+        boolean rodape; // linha com lugar garantido no fim dos widgets altos
         int tipo = NORMAL;
         int alerta; // 0 normal, 1 hoje, 2 atrasada (cor do texto de prazo)
         String texto = "", meta = "", curto = "", direita = "", link = "";
@@ -111,12 +112,14 @@ final class Frente {
         Frente r = new Frente();
         String T = hoje();
         JSONArray ev = s.optJSONArray("ev"), tasks = s.optJSONArray("tasks"), habits = s.optJSONArray("habits"),
-                notes = s.optJSONArray("notes"), bills = s.optJSONArray("bills");
+                notes = s.optJSONArray("notes"), bills = s.optJSONArray("bills"), rv = s.optJSONArray("rv"), ver = s.optJSONArray("ver");
         if (ev == null) ev = new JSONArray();
         if (tasks == null) tasks = new JSONArray();
         if (habits == null) habits = new JSONArray();
         if (notes == null) notes = new JSONArray();
         if (bills == null) bills = new JSONArray();
+        if (rv == null) rv = new JSONArray();
+        if (ver == null) ver = new JSONArray();
         switch (f) {
             case "hoje": {
                 r.nome = "Hoje"; r.abrir = "?tab=painel";
@@ -129,6 +132,19 @@ final class Frente {
                     if (x.optString("e").compareTo(agora()) < 0) continue;
                     if (quantos < 4) { r.linhas.add(evento(x, "?tab=semana&d=" + T)); quantos++; }
                 }
+                int nr = 0;
+                for (int i = 0; i < rv.length() && nr < 2; i++) {
+                    JSONObject x = rv.optJSONObject(i);
+                    if (x == null) continue;
+                    Linha l = new Linha();
+                    l.tipo = REV; l.texto = x.optString("t"); l.icone = "repeat"; l.cor = x.optString("c"); l.link = "?tab=revisoes";
+                    String q = "D+" + x.optInt("n") + (x.optInt("m") > 0 ? " · " + x.optInt("m") + " min" : "");
+                    if (x.optString("d").compareTo(T) < 0) { q += " · atrasada"; l.alerta = 2; }
+                    l.meta = "Revisão " + q; l.curto = q;
+                    l.rodape = nr == 0;
+                    r.linhas.add(l); nr++;
+                }
+                if (rv.length() > nr) r.linhas.add(resumo((rv.length() - nr) + (rv.length() - nr == 1 ? " revisão a mais" : " revisões a mais"), "repeat", "?tab=revisoes"));
                 int nt = 0;
                 for (int i = 0; i < tasks.length(); i++) {
                     JSONObject x = tasks.optJSONObject(i);
@@ -151,8 +167,13 @@ final class Frente {
                 r.nome = "Semana"; r.abrir = "?tab=semana";
                 for (int k = 0; k < 2; k++) {
                     String d = mais(T, k);
+                    int tot = 0;
+                    for (int i = 0; i < ev.length(); i++) {
+                        JSONObject x = ev.optJSONObject(i);
+                        if (x != null && d.equals(x.optString("d"))) tot++;
+                    }
                     Linha h = new Linha();
-                    h.titulo = true; h.texto = dia(d, T).toUpperCase(new Locale("pt", "BR")); h.link = "?tab=semana&d=" + d;
+                    h.titulo = true; h.texto = dia(d, T) + (tot > 0 ? " · " + tot : ""); h.link = "?tab=semana&d=" + d;
                     r.linhas.add(h);
                     int n = 0;
                     for (int i = 0; i < ev.length() && n < (k == 0 ? 3 : 2); i++) {
@@ -167,8 +188,11 @@ final class Frente {
             }
             case "tarefas": {
                 r.nome = "Tarefas"; r.abrir = "?tab=tarefas";
-                if (tasks.length() > 0) r.sub = String.valueOf(tasks.length());
-                for (int i = 0; i < tasks.length() && r.linhas.size() < 6; i++) {
+                String[] nomes = {"Atrasadas", "Hoje", "Próximos 7 dias", "Depois", "Sem prazo"};
+                List<List<Linha>> g = new ArrayList<>();
+                for (int i = 0; i < nomes.length; i++) g.add(new ArrayList<Linha>());
+                String sete = mais(T, 7);
+                for (int i = 0; i < tasks.length(); i++) {
                     JSONObject x = tasks.optJSONObject(i);
                     if (x == null) continue;
                     Linha l = new Linha();
@@ -183,7 +207,33 @@ final class Frente {
                     if (!x.optString("h").isEmpty()) m += " " + x.optString("h");
                     l.curto = m.trim();
                     l.meta = (m.trim() + (cn.isEmpty() ? "" : (m.isEmpty() ? "" : " · ") + cn)).trim();
-                    r.linhas.add(l);
+                    g.get(d.isEmpty() ? 4 : d.compareTo(T) < 0 ? 0 : d.equals(T) ? 1 : d.compareTo(sete) <= 0 ? 2 : 3).add(l);
+                }
+                if (tasks.length() > 0) r.sub = String.valueOf(tasks.length());
+                int limite = ver.length() > 0 ? 6 : 12, mostradas = 0;
+                for (int q = 0; q < nomes.length && mostradas < limite; q++) {
+                    if (g.get(q).isEmpty()) continue;
+                    Linha h = new Linha();
+                    h.titulo = true; h.alerta = q == 0 ? 2 : 0; h.link = "?tab=tarefas";
+                    h.texto = nomes[q] + " · " + g.get(q).size();
+                    r.linhas.add(h);
+                    for (int i = 0; i < g.get(q).size() && mostradas < limite; i++, mostradas++) r.linhas.add(g.get(q).get(i));
+                }
+                if (ver.length() > 0) {
+                    Linha h = new Linha();
+                    h.titulo = true; h.rodape = true; h.link = "?tab=tarefas&sub=ver"; h.texto = "Coisas a ver · " + ver.length();
+                    r.linhas.add(h);
+                    for (int i = 0; i < ver.length() && i < 4; i++) {
+                        JSONObject x = ver.optJSONObject(i);
+                        if (x == null) continue;
+                        Linha l = new Linha();
+                        l.tipo = VER; l.texto = x.optString("t"); l.icone = "eye"; l.link = "?tab=tarefas&sub=ver";
+                        String d = x.optString("d");
+                        String o = "Ext".equals(x.optString("o")) ? "Extracurricular" : "Faculdade";
+                        l.meta = o + (d.isEmpty() ? "" : " · " + dia(d, T)); l.curto = d.isEmpty() ? o : dia(d, T);
+                        l.rodape = i == 0;
+                        r.linhas.add(l);
+                    }
                 }
                 r.vazio = "Nenhuma tarefa pendente.";
                 break;
@@ -197,7 +247,7 @@ final class Frente {
                     n++;
                     boolean feito = x.optInt("ok") == 1;
                     if (feito) ok++;
-                    if (r.linhas.size() < 6) {
+                    if (r.linhas.size() < 10) {
                         String m = x.optString("s");
                         if (m.isEmpty() && x.optInt("m") > 0) m = x.optInt("m") + " min";
                         Linha l = new Linha();
@@ -211,7 +261,7 @@ final class Frente {
             }
             case "notas": {
                 r.nome = "Notas"; r.abrir = "?tab=notas";
-                for (int i = 0; i < notes.length() && r.linhas.size() < 6; i++) {
+                for (int i = 0; i < notes.length() && r.linhas.size() < 8; i++) {
                     JSONObject x = notes.optJSONObject(i);
                     if (x == null) continue;
                     long u = x.optLong("u");
@@ -228,7 +278,7 @@ final class Frente {
             }
             default: { // fin
                 r.nome = "Finanças"; r.abrir = "?tab=fin";
-                for (int i = 0; i < bills.length() && r.linhas.size() < 6; i++) {
+                for (int i = 0; i < bills.length() && r.linhas.size() < 10; i++) {
                     JSONObject x = bills.optJSONObject(i);
                     if (x == null) continue;
                     String d = x.optString("d");
@@ -238,6 +288,7 @@ final class Frente {
                     l.alerta = d.compareTo(T) < 0 ? 2 : d.equals(T) ? 1 : 0;
                     r.linhas.add(l);
                 }
+                if (bills.length() > 0) r.sub = String.valueOf(bills.length());
                 r.vazio = "Nenhuma conta nos próximos dias.";
             }
         }

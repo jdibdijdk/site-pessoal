@@ -4,8 +4,7 @@
     <color name="w_tx">#FFE8EBF3</color>
     <color name="w_mut">#FFA4ACBD</color>
     <color name="w_line">#FF242936</color>
-    <color name="w_acc">#FF93ABFF</color>
-    <color name="w_chip">#FF252E52</color>
-    <color name="w_pgb">#FFC9996C</color>
-    <color name="w_pge">#FF1B120B</color>
+    <color name="w_pgb">#FFFF7A1F</color>
+    <color name="w_pgs">#FF6A7280</color>
+    <color name="w_pge">#FFFFFFFF</color>
 </resources>

@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="200" android:viewportHeight="200">
-    <path android:fillColor="@color/w_pgb" android:pathData="M100,34C130,33 160,38 166,66C171,90 170,140 165,158C160,174 132,176 100,176C68,176 38,172 33,156C28,138 29,88 34,66C40,38 70,35 100,34Z" />
-    <group android:rotation="-18" android:pivotX="103.5" android:pivotY="89.5">
-        <path android:fillColor="@color/w_pge" android:pathData="M103.5,73C108.7,73 113,77.3 113,82.5L113,96.5C113,101.7 108.7,106 103.5,106C98.3,106 94,101.7 94,96.5L94,82.5C94,77.3 98.3,73 103.5,73Z" />
+    <path android:fillColor="#26000000" android:pathData="M48,187a52,7 0 1,0 104,0a52,7 0 1,0 -104,0z" />
+    <path android:fillColor="@color/w_pgb" android:pathData="M30,132a34,44 0 1,0 68,0a34,44 0 1,0 -68,0z M102,132a34,44 0 1,0 68,0a34,44 0 1,0 -68,0z M30,118a70,55 0 1,0 140,0a70,55 0 1,0 -140,0z" />
+    <path android:fillColor="@color/w_pgs" android:pathData="M88,68C87,57 86,48 84,40C92,41 101,49 105,58C107,62 107,66 107,69z" />
+    <group android:rotation="3" android:pivotX="79" android:pivotY="102">
+        <path android:fillColor="@color/w_pge" android:pathData="M79.0,78a13.0,13.0 0 0,1 13.0,13.0L92,113.0a13.0,13.0 0 0,1 -26,0L66,91.0a13.0,13.0 0 0,1 13.0,-13.0z" />
     </group>
-    <group android:rotation="-22" android:pivotX="144.5" android:pivotY="82.5">
-        <path android:fillColor="@color/w_pge" android:pathData="M144.5,66C149.7,66 154,70.3 154,75.5L154,89.5C154,94.7 149.7,99 144.5,99C139.3,99 135,94.7 135,89.5L135,75.5C135,70.3 139.3,66 144.5,66Z" />
+    <group android:rotation="-3" android:pivotX="121" android:pivotY="102">
+        <path android:fillColor="@color/w_pge" android:pathData="M121.0,78a13.0,13.0 0 0,1 13.0,13.0L134,113.0a13.0,13.0 0 0,1 -26,0L108,91.0a13.0,13.0 0 0,1 13.0,-13.0z" />
     </group>
 </vector>
