@@ -3617,6 +3617,8 @@ const $$=(s,r=document)=>Array.prototype.slice.call(r.querySelectorAll(s));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // registro dos menus "⋯": cada tela cadastra o seu (MENU.tipo=dados=>[linhas]); botão e balão ficam junto do balão do "?" (menuBtn, menuOpen)
 const MENU={};
+// a partir de quantos itens vale mostrar filtros, busca e ordenação (menos que isso a lista cabe numa olhada)
+const MIN_FILTROS=6;
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const pad=n=>String(n).padStart(2,'0');
@@ -6438,9 +6440,10 @@ function dateCard(d){
 }
 function dtipoChipsHTML(){
   if(!S.dates.length)return '';
-  const n=k=>S.dates.filter(d=>(d.cat||'Outra')===k).length;
+  const n=k=>S.dates.filter(d=>(d.cat||'Outra')===k).length,ks=Object.keys(DATE_CATS).filter(k=>n(k)>0||UI.dtipo===k);
+  if(ks.length<2&&!UI.dtipo)return '';
   return '<div class="frow" style="margin-bottom:8px"><span class="fl" style="min-width:auto">Tipo</span><button class="chip '+(!UI.dtipo?'on':'')+'" data-a="dtipo-filter" data-v="">Todos</button>'+
-    Object.keys(DATE_CATS).map(k=>'<button class="chip '+(UI.dtipo===k?'on':'')+'" data-a="dtipo-filter" data-v="'+k+'"><i class="dtdot" style="background:'+DATE_CATS[k]+'"></i>'+DATE_CATS_PL[k]+' <span class="muted small">'+n(k)+'</span></button>').join('')+'</div>';
+    ks.map(k=>'<button class="chip '+(UI.dtipo===k?'on':'')+'" data-a="dtipo-filter" data-v="'+k+'"><i class="dtdot" style="background:'+DATE_CATS[k]+'"></i>'+DATE_CATS_PL[k]+' <span class="muted small">'+n(k)+'</span></button>').join('')+'</div>';
 }
 function renderDatas(){
   const t=todayISO(),cids=UI.dcat&&UI.dcat!=='__none'&&dcatById(UI.dcat)?dcatDesc(UI.dcat):null;
@@ -8650,18 +8653,24 @@ function catTreeOpts(sel,countFn){
     walk(c.id,d+1);});
   walk(null,0);return out.join('');
 }
+const nItemsNow=()=>notaItemsAll().filter(i=>UI.nsub==='questoes'?(i.k==='questao'||i.k==='simulado'):(i.k!=='questao'&&i.k!=='simulado'));
+const nTagNow=()=>norm(UI.nq||'').charAt(0)==='#'?norm(UI.nq).slice(1):'';
+// poucos itens e nenhum filtro ligado: a barra de filtros some e Selecionar / pastas vão para a linha da busca
+const nFew=()=>nItemsNow().length<MIN_FILTROS&&!(UI.ntype||UI.nnk||UI.ncat||nTagNow()||UI.nselOn);
+const nSelBtn=()=>'<button class="btn '+(UI.nselOn?'on':'')+'" data-a="nsel-toggle" aria-pressed="'+!!UI.nselOn+'" title="Selecionar vários">'+ic('check',14)+' Selecionar</button>';
+const nFoldBtn=()=>'<button class="icon-btn '+(UI.ftoff.notes?'':'on')+'" data-a="ft-toggle" data-k="notes" title="'+(UI.ftoff.notes?'Mostrar':'Esconder')+' a barra de pastas" aria-pressed="'+(!UI.ftoff.notes)+'">'+ic('sidebar',17)+'</button>';
 function nFiltersHTML(tf,roots){
-  const all=notaItemsAll().filter(i=>UI.nsub==='questoes'?(i.k==='questao'||i.k==='simulado'):(i.k!=='questao'&&i.k!=='simulado')),cnt=k=>k?all.filter(i=>i.k===k).length:all.length;
+  if(nFew())return '';
+  const all=nItemsNow(),cnt=k=>k?all.filter(i=>i.k===k).length:all.length;
   const sel=(id,lab,opts)=>'<label class="nfsel"><span>'+lab+'</span><select id="'+id+'">'+opts+'</select></label>';
-  const ts=allTags().slice(0,40),cur=norm(UI.nq||'').charAt(0)==='#'?norm(UI.nq).slice(1):'';
+  const ts=allTags().slice(0,40),cur=nTagNow();
   return '<div class="nfbar">'+
     sel('ntypeSel','Tipo',tf.map(x=>'<option value="'+x[0]+'" '+(UI.ntype===x[0]?'selected':'')+'>'+x[1]+' ('+cnt(x[0])+')</option>').join(''))+
     ((S.nkinds||[]).length?sel('nnkSel','Natureza','<option value="">Todas</option><option value="__none" '+(UI.nnk==='__none'?'selected':'')+'>Sem tipo</option>'+S.nkinds.map(k=>'<option value="'+k.id+'" '+(UI.nnk===k.id?'selected':'')+'>'+esc(k.name)+' ('+all.filter(i=>i.o&&i.o.nk===k.id).length+')</option>').join('')):'')+
     sel('ncatSel','Categoria','<option value="">Todas</option>'+catTreeOpts(UI.ncat,id=>{const cs=catDesc(id);return all.filter(i=>cs.indexOf(i.o.catId)>=0).length;}))+
     sel('nsortSel','Ordenar',N_SORTS.concat(UI.ntype==='questao'?N_SORTS_Q:[]).map(x=>'<option value="'+x[0]+'" '+(nSort()===x[0]?'selected':'')+'>'+x[1]+'</option>').join(''))+
     (ts.length?sel('ntagSel','Marcador','<option value="">Todos</option>'+ts.map(x=>'<option value="'+esc(x.t)+'" '+(cur===x.t?'selected':'')+'>#'+esc(x.t)+' ('+x.n+')</option>').join('')):'')+
-    '<span class="sp"></span>'+'<button class="btn '+(UI.nselOn?'on':'')+'" data-a="nsel-toggle" aria-pressed="'+!!UI.nselOn+'" title="Selecionar vários">'+ic('check',14)+' Selecionar</button>'+flatBtn('notes')+
-    '<button class="icon-btn '+(UI.ftoff.notes?'':'on')+'" data-a="ft-toggle" data-k="notes" title="'+(UI.ftoff.notes?'Mostrar':'Esconder')+' a barra de pastas" aria-pressed="'+(!UI.ftoff.notes)+'">'+ic('sidebar',17)+'</button>'+
+    '<span class="sp"></span>'+nSelBtn()+flatBtn('notes')+nFoldBtn()+
     '<div class="seg vseg icseg" aria-label="Modo de exibição">'+[['cartoes','Cartões','grid'],['lista','Lista','list']].map(v=>'<button class="'+(nview()===v[0]?'on':'')+'" data-a="nview" data-v="'+v[0]+'" title="'+v[1]+'" aria-label="'+v[1]+'">'+ic(v[2],16)+'</button>').join('')+'</div></div>';
 }
 document.addEventListener('change',e=>{
@@ -8696,7 +8705,7 @@ function renderNotas(){
     folderTreeHTML('',0)+
     '<button class="btn sm ghost" data-a="n-folder-new" style="margin-top:8px;width:100%;justify-content:center">'+ic('folderPlus',15)+' Nova pasta</button></aside>')+
     '<section><div class="toolbar"><div class="sbox" style="max-width:340px">'+ic('search',15)+'<input id="nq" type="search" placeholder="Buscar nas '+(UI.nsub==='questoes'?'questões':'notas')+'…" value="'+esc(UI.nq)+'"></div>'+
-    nCreateHTML()+'</div>'+
+    (nFew()?'<div class="frow">'+nSelBtn()+nFoldBtn()+nCreateHTML()+'</div>':nCreateHTML())+'</div>'+
     nFiltersHTML(tf,roots)+
     qGroupBarHTML()+
     '<div id="ncards">'+nCardsHTML()+'</div></section></div>';
@@ -11074,10 +11083,18 @@ function finToggle(key){
 }
 const mCls=e=>e.kind==='in'?'min':'mout';
 function accName(id){const a=S.fin.accounts.find(x=>x.id===id);return a?a.name:'';}
+// Sublinha de um lançamento: o tipo curto (dívida 3/12, cartão…) e a conta. Os lançamentos de atividades e tarefas
+// trazem "categoria | caminho da atividade" em e.sub: a linha mostra só a conta e o caminho todo vai para o title.
+function finSubHTML(e,late){
+  const acc=e.acc?accName(e.acc):'',mon=e.key.indexOf('mon|')===0;
+  const p=(mon?[acc||String(e.sub||'').split(' | ')[0]]:[e.sub,e.paid&&e.paid.debt?'parcelada':'',acc]).filter(Boolean).map(esc);
+  if(late)p.push('<b class="neg">atrasado</b>');
+  return p.join(' | ');
+}
 function finRow(e,run){
   const today=todayISO(),late=!e.paid&&e.date<today;
   return '<div class="frw '+(e.paid?'done':'')+'"><button class="chk sm '+(e.paid?'on':'')+'" data-a="fin-pay" data-key="'+esc(e.key)+'" aria-label="'+(e.kind==='in'?'Marcar como recebido':'Marcar como pago')+'" title="'+(e.kind==='in'?'Recebido':'Pago')+'">'+ic('check',12)+'</button>'+
-    '<div class="fd"><b>'+fmtDM(e.date)+'</b><span class="muted small">'+WD[parseISO(e.date).getDay()]+'</span></div>'+finIcoHTML(e)+'<div class="fn"><span>'+esc(e.name)+'</span><span class="muted small">'+esc(e.sub)+(e.paid&&e.paid.debt?' | parcelada':'')+(e.acc?' | '+esc(accName(e.acc)):'')+(late?' | <b class="neg">atrasado</b>':'')+'</span></div>'+
+    '<div class="fd"><b>'+fmtDM(e.date)+'</b><span class="muted small">'+WD[parseISO(e.date).getDay()]+'</span></div>'+finIcoHTML(e)+'<div class="fn"'+(e.key.indexOf('mon|')===0&&e.sub?' title="'+esc(e.sub)+'"':'')+'><span>'+esc(e.name)+'</span><span class="muted small">'+finSubHTML(e,late)+'</span></div>'+
     '<div class="fa '+mCls(e)+'">'+(e.kind==='in'?'+':'−')+money(e.paid?e.paid.amt:e.amount).replace('-','')+(run!=null?'<span class="muted small">Saldo '+money(run)+'</span>':'')+'</div></div>';
 }
 function finMoneyCard(){
@@ -11394,27 +11411,32 @@ function cwBars(sel){
   });
   return s+'</svg>';
 }
+// dia escolhido na semana (ou hoje, se a semana mostrada o contém); "Próximos lançamentos" não repete o que já está nele
+function cwSelDay(){
+  const today=todayISO(),st=mondayOf(addISO(today,(UI.fWk||0)*7)),en=addISO(st,6);
+  return UI.fDay&&UI.fDay>=st&&UI.fDay<=en?UI.fDay:(today>=st&&today<=en?today:'');
+}
 function cwWeek(){
   const today=todayISO(),off=UI.fWk||0,st=mondayOf(addISO(today,off*7)),en=addISO(st,6),ev=finEvents(st,en);
-  const sel=UI.fDay&&UI.fDay>=st&&UI.fDay<=en?UI.fDay:(today>=st&&today<=en?today:'');
-  let h='<div class="cw-p"><div class="cw-ph"><b>'+(off===0?'Esta semana':'Semana de '+fmtDM(st))+'</b><span class="cw-nav"><button class="icon-btn sm" data-a="fin-wk" data-d="-1" aria-label="Semana anterior">'+ic('chevL',14)+'</button><span class="muted small">'+fmtDM(st)+' a '+fmtDM(en)+'</span><button class="icon-btn sm" data-a="fin-wk" data-d="1" aria-label="Próxima semana">'+ic('chevR',14)+'</button></span></div><div class="cw-wk">';
+  const sel=cwSelDay();
+  let h='<div class="cw-p"><div class="cw-ph"><span class="ptitle"><b>'+(off===0?'Esta semana':'Semana de '+fmtDM(st))+'</b>'+helpBtn('Em cada dia: ↑ verde, entra dinheiro; ↓ vermelho, sai dinheiro; bolinha metade verde e metade vermelha, entra e sai no mesmo dia.','O que significam os sinais dos dias')+'</span><span class="cw-nav"><button class="icon-btn sm" data-a="fin-wk" data-d="-1" aria-label="Semana anterior">'+ic('chevL',14)+'</button><span class="muted small">'+fmtDM(st)+' a '+fmtDM(en)+'</span><button class="icon-btn sm" data-a="fin-wk" data-d="1" aria-label="Próxima semana">'+ic('chevR',14)+'</button></span></div><div class="cw-wk">';
   for(let i=0;i<7;i++){
     const d=addISO(st,i),de=ev.filter(e=>e.date===d),inn=sumF(de.filter(e=>e.kind==='in'),evAmt),out=sumF(de.filter(e=>e.kind==='out'),evAmt),has=de.length>0;
     const k=inn>0&&out>0?'both':inn>0?'in':out>0?'out':'none',lbl=k==='both'?'entra e sai':k==='in'?'entra dinheiro':k==='out'?'sai dinheiro':'sem lançamentos';
     h+='<button class="cw-wd'+(d===today?' today':'')+(d===sel?' sel':'')+'" data-a="fin-day" data-d="'+d+'" aria-label="'+fmtDM(d)+': '+lbl+'" aria-pressed="'+(d===sel)+'"><i>'+WD[parseISO(d).getDay()]+'</i><b>'+parseISO(d).getDate()+'</b><span class="cw-dot '+k+'">'+(k==='in'?'↑':k==='out'?'↓':'')+'</span><small>'+(inn>0?'<em class="pos">+'+kfmt(inn)+'</em>':'')+(out>0?'<em class="neg">−'+kfmt(out)+'</em>':'')+(has?'':'&nbsp;')+'</small></button>';
   }
-  h+='</div><div class="cw-leg"><span><i class="cw-dot in">↑</i> entra</span><span><i class="cw-dot out">↓</i> sai</span><span><i class="cw-dot both"></i> entra e sai no mesmo dia</span></div>';
+  h+='</div>';
   if(sel){const de=ev.filter(e=>e.date===sel);h+='<div class="cw-day"><b class="small">'+WD[parseISO(sel).getDay()]+', '+fmtDM(sel)+'</b>'+(de.length?de.map(e=>finRow(e)).join(''):'<div class="muted small" style="padding:8px 0">Nada lançado neste dia.</div>')+'</div>';}
   return h+'</div>';
 }
-function cwAlloc(ym){
+function cwAlloc(ym,dup){
   const p=cwPlan(ym),base=Math.max(p.inc,p.fix+p.deb+p.oth+p.sav,1);
   const seg=[['Contas e cartão',p.fix,'var(--co)'],['Dívidas',p.deb,'var(--cd)'],['Outros gastos',p.oth,'var(--cy)'],['Guardar',p.sav,'var(--cs)'],['Livre',Math.max(0,p.free),'var(--cg)']].filter(x=>x[1]>0.004);
   let h='<div class="cw-p"><div class="cw-ph"><b>Para onde vai o dinheiro</b><span class="cw-lg">'+(p.main?fmtDM(p.main.d)+' | '+money(p.main.a):money(p.inc)+' entram')+'</span></div>';
   if(!seg.length)return h+'<div class="muted small">Cadastre uma entrada (salário, bolsa) e as contas para ver como o dinheiro se divide.</div></div>';
   h+='<div class="cw-alb" role="img" aria-label="Divisão do dinheiro do mês">'+seg.map(x=>'<i style="width:'+(x[1]/base*100)+'%;background:'+x[2]+'" title="'+esc(x[0])+' '+money(x[1])+'"></i>').join('')+'</div>';
   h+='<div class="cw-all">'+seg.map(x=>'<div><span class="cw-dc" style="background:'+x[2]+'"></span><em>'+x[0]+'</em><b>'+money(x[1]).replace(',00','')+'</b></div>').join('')+'</div>';
-  if(p.free<-0.004)h+='<div class="cw-warn">Faltam <b>'+money(-p.free)+'</b> para cobrir o mês. Veja o que dá para adiar ou reduzir.</div>';
+  if(p.free<-0.004&&Math.abs(-p.free-(dup||0))>0.005)h+='<div class="cw-warn">Faltam <b>'+money(-p.free)+'</b> para cobrir o mês. Veja o que dá para adiar ou reduzir.</div>';
   if(!S.fin.goals.length)h+='<button class="btn sm ghost" data-a="set" data-k="fTab" data-v="metas" style="margin-top:8px">'+ic('plus',13)+' Planejar quanto guardar</button>';
   return h+'</div>';
 }
@@ -11444,12 +11466,13 @@ function finSummary(){
     (tot<=0?'':I.net>=0?'<div class="cw-ok">'+ic('check',14)+' Sobram <b>'+money(I.net).replace(',00','')+'</b> no mês, sem apertar</div>':cover>=0?'<div class="cw-ok cw-amb">Faltam <b>'+money(-I.net).replace(',00','')+'</b> no mês, mas o saldo cobre</div>':'<div class="cw-ok cw-red">Faltam <b>'+money(-I.net).replace(',00','')+'</b> e o saldo não cobre</div>')+
     (I.late?'<div class="muted small" style="margin-top:6px"><b class="neg">'+I.late+(I.late===1?' lançamento atrasado':' lançamentos atrasados')+'</b></div>':'')+'</div>'+
     '<div class="cw-p"><div class="cw-ph"><b>Próximos meses</b><span class="cw-lg"><i style="background:var(--ci)"></i>entra <i style="background:var(--co)"></i>sai</span></div>'+cwBars(ym)+'</div></div>';
-  const ev=finEvents(addISO(today,-45),addISO(today,45)).filter(e=>!e.paid),to30=addISO(today,30),due=ev.filter(e=>e.date<=to30);let run=F.accounts.length?totalBalance():0;
-  const rows=due.slice(0,8).map(e=>{run+=e.kind==='in'?e.amount:-e.amount;return finRow(e,run);}).join('');
+  const ev=finEvents(addISO(today,-45),addISO(today,45)).filter(e=>!e.paid),to30=addISO(today,30),due=ev.filter(e=>e.date<=to30),selD=cwSelDay();let run=F.accounts.length?totalBalance():0;
+  // o que já aparece no dia escolhido da semana não se repete aqui (o saldo corrido continua somando tudo)
+  const lines=due.map(e=>{run+=e.kind==='in'?e.amount:-e.amount;return e.date===selD?'':finRow(e,run);}).filter(Boolean),rows=lines.slice(0,8).join('');
   h+='<div class="cw-cols"><div class="cw-col">'+cwWeek()+
-    '<div class="cw-p"><div class="cw-ph"><b>Próximos lançamentos</b><span class="cw-lg">30 dias</span></div>'+(rows||'<div class="muted small">Nada previsto para os próximos 30 dias. Cadastre contas, dívidas, cartões e entradas, ou lance valores dentro de atividades e tarefas.</div>')+(due.length>8?'<div class="muted small" style="padding-top:8px">e mais '+(due.length-8)+' nos próximos dias</div>':'')+'</div>'+
+    '<div class="cw-p"><div class="cw-ph"><b>Próximos lançamentos</b><span class="cw-lg">30 dias</span></div>'+(rows||'<div class="muted small">'+(due.length?'Nada além do dia escolhido na semana.':'Nada previsto para os próximos 30 dias. Cadastre contas, dívidas, cartões e entradas, ou lance valores dentro de atividades e tarefas.')+'</div>')+(lines.length>8?'<div class="muted small" style="padding-top:8px">e mais '+(lines.length-8)+' nos próximos dias</div>':'')+'</div>'+
     finSpendCard()+finMoneyCard()+'</div>'+
-    '<div class="cw-col">'+cwAlloc(ym)+cwFlow(ym)+F.goals.slice(0,2).map(g=>cwGoal(g,1)).join('')+cwSubTiles()+'</div></div>'+
+    '<div class="cw-col">'+cwAlloc(ym,tot>0&&I.net<0?-I.net:0)+cwFlow(ym)+F.goals.slice(0,2).map(g=>cwGoal(g,1)).join('')+cwSubTiles()+'</div></div>'+
     '<div class="opts" style="margin-top:12px"><button class="btn sm primary" data-a="spend-new">'+ic('plus',13)+' Saída</button><button class="btn sm" data-a="fin-new" data-t="income">'+ic('plus',13)+' Entrada</button><button class="btn sm" data-a="fin-new" data-t="bill">'+ic('plus',13)+' Conta a pagar</button><button class="btn sm" data-a="fin-new" data-t="debt">'+ic('plus',13)+' Dívida</button><button class="btn sm" data-a="fin-new" data-t="buy">'+ic('plus',13)+' Compra no cartão</button></div></div>';
   return h;
 }
@@ -11702,10 +11725,10 @@ MENU.fin=()=>[
 function renderFin(){
   if(['saidas','pagar','receber','contas'].indexOf(UI.fTab)>=0){UI.fSub=UI.fTab;UI.fTab='lanc';}
   if(!CW_TABS.some(t=>t[0]===UI.fTab))UI.fTab='resumo';
-  let h='<div class="toolbar cwbar"><div class="seg cwseg" role="tablist" aria-label="Seções da Carteira">'+CW_TABS.map(t=>'<button role="tab" aria-selected="'+(UI.fTab===t[0])+'" class="'+(UI.fTab===t[0]?'on':'')+'" data-a="set" data-k="fTab" data-v="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><span class="sp"></span><div class="cw-tools">'+menuBtn('fin',{},{label:'Mais ações da carteira'})+'</div></div>';
+  let h='<div class="toolbar cwbar"><div class="seg cwseg" role="tablist" aria-label="Seções da Carteira">'+CW_TABS.map(t=>'<button role="tab" aria-selected="'+(UI.fTab===t[0])+'" class="'+(UI.fTab===t[0]?'on':'')+'" data-a="set" data-k="fTab" data-v="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><span class="sp"></span><div class="cw-tools">'+helpBtn('Marque o círculo ao pagar ou receber: o saldo da conta é atualizado. Gastos e entradas lançados em atividades e tarefas aparecem aqui sozinhos, com o sinal certo.','Como funciona a carteira')+menuBtn('fin',{},{label:'Mais ações da carteira'})+'</div></div>';
   h+=({resumo:finSummary,dividas:finDebts,cartoes:finCards,assinaturas:finSubs,metas:finGoals,lanc:finLanc}[UI.fTab])();
   setTimeout(()=>{const b=document.querySelector('.cwseg .on');if(b&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'});},0);
-  return h+'<p class="muted small" style="margin-top:14px">Marque o círculo ao pagar ou receber: o saldo da conta é atualizado. Gastos e entradas lançados em atividades e tarefas aparecem aqui sozinhos, com o sinal certo.</p>';
+  return h;
 }
 
 /* ==========================================================================
@@ -19008,11 +19031,14 @@ function renderArtigos(){
   if(sub==='midia')return h+artGalleryHTML();
   const js={};all.forEach(x=>{const j=(x.journal||'').trim();if(j)js[j]=(js[j]||0)+1;});
   const stc=k=>all.filter(x=>artPass(x,'st')&&(!k||x.status===k)).length,V=artView(),nsel=Object.keys(UI.arSel||{}).filter(k=>UI.arSel[k]).length;
-  h+='<div class="nfbar tfbar"><div class="frow"><span class="fl" style="min-width:auto">Leitura</span><button class="chip '+(!UI.arSt?'on':'')+'" data-a="art-stf" data-v="">Todos ('+stc('')+')</button>'+ART_ST.map(s=>'<button class="chip '+(UI.arSt===s[0]?'on':'')+'" data-a="art-stf" data-v="'+s[0]+'"><i class="lzd" style="background:'+s[2]+'"></i>'+s[1]+' ('+stc(s[0])+')</button>').join('')+'<button class="chip '+(UI.arFav?'on':'')+'" data-a="art-favf">'+(UI.arFav?'★':'☆')+' Favoritos</button></div>'+
-    '<label class="nfsel"><span>Revista</span><select id="arj"><option value="">Todas</option>'+Object.keys(js).sort((x,y)=>x.localeCompare(y,'pt-BR')).map(j=>'<option value="'+esc(j)+'" '+(UI.arJ===j?'selected':'')+'>'+esc(j)+' ('+js[j]+')</option>').join('')+'</select></label>'+
-    '<label class="nfsel"><span>Disciplina</span><select id="arcat"><option value="">Todas</option>'+catTreeOpts(UI.arCat)+'</select></label>'+
-    '<label class="nfsel"><span>Foco</span><select id="arfoco"><option value="">Todos</option>'+(S.focos||[]).map(f=>'<option value="'+f.id+'" '+(UI.arFoco===f.id?'selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select></label>'+
-    '<label class="nfsel"><span>Tipo de estudo</span><select id="ardes"><option value="">Todos</option>'+ART_DESIGNS.map(d=>'<option '+(UI.arDes===d?'selected':'')+'>'+esc(d)+'</option>').join('')+'</select></label>'+
+  // com poucos artigos (e nenhum filtro ligado) a lista cabe numa olhada: filtros, busca e ordenação só a partir de MIN_FILTROS;
+  // e cada filtro só aparece se houver o que filtrar (revista preenchida, foco criado, disciplina, tipo de estudo)
+  const arAct=!!(UI.arSt||UI.arFav||UI.arJ||UI.arCat||UI.arFoco||UI.arDes||UI.arQ);
+  if(all.length>=MIN_FILTROS||V!=='cards'||arAct)h+='<div class="nfbar tfbar"><div class="frow"><span class="fl" style="min-width:auto">Leitura</span><button class="chip '+(!UI.arSt?'on':'')+'" data-a="art-stf" data-v="">Todos ('+stc('')+')</button>'+ART_ST.filter(s=>stc(s[0])>0||UI.arSt===s[0]).map(s=>'<button class="chip '+(UI.arSt===s[0]?'on':'')+'" data-a="art-stf" data-v="'+s[0]+'"><i class="lzd" style="background:'+s[2]+'"></i>'+s[1]+' ('+stc(s[0])+')</button>').join('')+(all.some(x=>x.fav)||UI.arFav?'<button class="chip '+(UI.arFav?'on':'')+'" data-a="art-favf">'+(UI.arFav?'★':'☆')+' Favoritos</button>':'')+'</div>'+
+    (Object.keys(js).length||UI.arJ?'<label class="nfsel"><span>Revista</span><select id="arj"><option value="">Todas</option>'+Object.keys(js).sort((x,y)=>x.localeCompare(y,'pt-BR')).map(j=>'<option value="'+esc(j)+'" '+(UI.arJ===j?'selected':'')+'>'+esc(j)+' ('+js[j]+')</option>').join('')+'</select></label>':'')+
+    ((S.cats||[]).length||UI.arCat?'<label class="nfsel"><span>Disciplina</span><select id="arcat"><option value="">Todas</option>'+catTreeOpts(UI.arCat)+'</select></label>':'')+
+    ((S.focos||[]).length||UI.arFoco?'<label class="nfsel"><span>Foco</span><select id="arfoco"><option value="">Todos</option>'+(S.focos||[]).map(f=>'<option value="'+f.id+'" '+(UI.arFoco===f.id?'selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select></label>':'')+
+    (all.some(x=>x.design)||UI.arDes?'<label class="nfsel"><span>Tipo de estudo</span><select id="ardes"><option value="">Todos</option>'+ART_DESIGNS.map(d=>'<option '+(UI.arDes===d?'selected':'')+'>'+esc(d)+'</option>').join('')+'</select></label>':'')+
     '<div class="sbox" style="max-width:240px">'+ic('search',15)+'<input id="arq" type="search" placeholder="Buscar" value="'+esc(UI.arQ||'')+'" autocomplete="off"></div>'+
     '<label class="nfsel"><span>Ordenar</span><select id="arsort"><option value="recent" '+((UI.arSort||'recent')==='recent'?'selected':'')+'>Mais recentes</option><option value="year" '+(UI.arSort==='year'?'selected':'')+'>Ano</option><option value="stars" '+(UI.arSort==='stars'?'selected':'')+'>Relevância</option><option value="title" '+(UI.arSort==='title'?'selected':'')+'>Título</option></select></label>'+
     '<div class="seg" role="group" aria-label="Modo de exibição"><button class="'+(V==='cards'?'on':'')+'" data-a="art-view" data-v="cards">Cartões</button><button class="'+(V==='cmp'?'on':'')+'" data-a="art-view" data-v="cmp">Compacto</button><button class="'+(V==='tbl'?'on':'')+'" data-a="art-view" data-v="tbl">Tabela</button></div></div>';
@@ -19660,10 +19686,14 @@ function renderHabilidades(){
   let h='<div class="toolbar"><h2 class="vt" style="margin:0">Habilidades</h2>'+statSpan([[all.length,nPl(all.length,'habilidade','habilidades')],[act.length,act.length+' praticando'],[wk,skHM(wk)+' esta semana'],[skAllMin,skHM(skAllMin)+' no total']])+'<span class="sp"></span>'+(all.some(x=>skMatsBuy(x).length)?'<button class="btn sm" data-a="sk-shop">'+ic('cart',14)+' Lista de compras ('+all.reduce((n,x)=>n+skMatsBuy(x).length,0)+')</button>':'')+'<button class="btn primary" data-a="sk-new">'+ic('plus',15)+' Nova habilidade</button></div>';
   if(!all.length)return h+'<div class="empty">Nenhuma habilidade ainda.</div>';
   if(todo.length)h+='<div class="skhint"><b>Para praticar:</b> '+todo.map(x=>'<button class="chip" data-a="sk-log" data-id="'+x.id+'">'+icoHTML(skIcon(x),14)+' '+esc(x.name)+(x.weekMin?' <small class="muted">faltam '+skHM(x.weekMin-skWeek(x))+'</small>':' <small class="muted">'+esc(skAgo(skLast(x)))+'</small>')+'</button>').join('')+'</div>';
-  h+='<div class="lztypes" role="group" aria-label="Categoria"><button class="lzchip '+(!UI.skCat?'on':'')+'" data-a="sk-cat" data-v=""><span>Todas</span><small>'+all.length+'</small></button>'+SK_CATS.map(c=>'<button class="lzchip '+(UI.skCat===c[0]?'on':'')+'" style="--c:'+c[3]+'" data-a="sk-cat" data-v="'+c[0]+'">'+ic(c[2],15)+'<span>'+c[1]+'</span><small>'+all.filter(x=>x.cat===c[0]).length+'</small></button>').join('')+'</div>';
-  h+='<div class="nfbar tfbar"><div class="frow"><span class="fl" style="min-width:auto">Situação</span><button class="chip '+(!UI.skSt?'on':'')+'" data-a="sk-st" data-v="">Todas</button>'+SK_ST.map(x=>'<button class="chip '+(UI.skSt===x[0]?'on':'')+'" data-a="sk-st" data-v="'+x[0]+'"><i class="lzd" style="background:'+x[2]+'"></i>'+x[1]+'</button>').join('')+'</div>'+
-    '<div class="sbox" style="max-width:240px">'+ic('search',15)+'<input id="skq" type="search" placeholder="Buscar" value="'+esc(UI.skQ||'')+'" autocomplete="off"></div>'+
-    '<label class="nfsel"><span>Ordenar</span><select id="sksort">'+[['recent','Praticadas há pouco'],['stale','Há mais tempo sem praticar'],['hours','Mais horas'],['level','Nível'],['name','Nome']].map(o=>'<option value="'+o[0]+'" '+((UI.skSort||'recent')===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+'</select></label></div>';
+  // com poucas habilidades a lista cabe numa olhada: filtros, busca e ordenação só aparecem a partir de MIN_FILTROS (ou se algum filtro estiver ligado)
+  if(all.length>=MIN_FILTROS||UI.skCat||UI.skSt||UI.skQ){
+    const nc=c=>all.filter(x=>x.cat===c[0]).length,ns=x=>all.filter(y=>y.status===x[0]).length;
+    h+='<div class="lztypes" role="group" aria-label="Categoria"><button class="lzchip '+(!UI.skCat?'on':'')+'" data-a="sk-cat" data-v=""><span>Todas</span><small>'+all.length+'</small></button>'+SK_CATS.filter(c=>nc(c)>0||UI.skCat===c[0]).map(c=>'<button class="lzchip '+(UI.skCat===c[0]?'on':'')+'" style="--c:'+c[3]+'" data-a="sk-cat" data-v="'+c[0]+'">'+ic(c[2],15)+'<span>'+c[1]+'</span><small>'+nc(c)+'</small></button>').join('')+'</div>';
+    h+='<div class="nfbar tfbar"><div class="frow"><span class="fl" style="min-width:auto">Situação</span><button class="chip '+(!UI.skSt?'on':'')+'" data-a="sk-st" data-v="">Todas</button>'+SK_ST.filter(x=>ns(x)>0||UI.skSt===x[0]).map(x=>'<button class="chip '+(UI.skSt===x[0]?'on':'')+'" data-a="sk-st" data-v="'+x[0]+'"><i class="lzd" style="background:'+x[2]+'"></i>'+x[1]+'</button>').join('')+'</div>'+
+      '<div class="sbox" style="max-width:240px">'+ic('search',15)+'<input id="skq" type="search" placeholder="Buscar" value="'+esc(UI.skQ||'')+'" autocomplete="off"></div>'+
+      '<label class="nfsel"><span>Ordenar</span><select id="sksort">'+[['recent','Praticadas há pouco'],['stale','Há mais tempo sem praticar'],['hours','Mais horas'],['level','Nível'],['name','Nome']].map(o=>'<option value="'+o[0]+'" '+((UI.skSort||'recent')===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+'</select></label></div>';
+  }
   return h+'<div id="skList" class="lzlist">'+skListHTML()+'</div>';
 }
 /* ----- cronômetro de prática (fica só neste aparelho) ----- */
