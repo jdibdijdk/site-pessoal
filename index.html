@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<script>try{var _t=localStorage.getItem("rotina_theme");if(_t==="dark"||((!_t||_t==="auto")&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark";if(localStorage.getItem("rotina_contrast")==="high")document.documentElement.dataset.contrast="high";}catch(e){}</script>
+<script>try{var _t=localStorage.getItem("rotina_theme");if(_t==="dark"||((!_t||_t==="auto")&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark";if(localStorage.getItem("rotina_contrast")==="high")document.documentElement.dataset.contrast="high";var _f=localStorage.getItem("rotina_sfont");if(_f&&/^[a-z]+$/.test(_f))document.documentElement.dataset.sfont=_f;}catch(e){}</script>
 <style>
 /* ==========================================================================
    1. TOKENS E BASE (visual claro e confortável, fonte um pouco maior)
@@ -29,7 +29,11 @@
   --ok:#8FD0B0; --okd:#2F8F63; --r:14px;
   --sh:0 1px 2px rgba(22,24,29,.05),0 6px 18px rgba(22,24,29,.06);
   --sh2:0 4px 16px rgba(22,24,29,.14);
-  --font:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --f-pop:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --f-ave:'Averia Libre','Poppins',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --f-avs:'Averia Sans Libre','Poppins',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --f-gru:'Averia Gruesa Libre','Poppins',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --font:var(--f-pop);
   --mont:'Montserrat','Poppins',system-ui,sans-serif;
   --serif:'Crimson Pro','Iowan Old Style',Georgia,'Times New Roman',serif;
 }
@@ -3455,6 +3459,39 @@ body.dens-c .trow .tact{display:none}
   .rmmood button{font-size:10.5px;padding:7px 2px}
   .rmrate{gap:2px}.rmrate button{height:32px;font-size:12px}
 }
+/* ==========================================================================
+   FONTES: Averia, Averia Sans e Averia Gruesa (arquivos em fonts/; só baixam quando alguma tela usa a fonte)
+   ========================================================================== */
+@font-face{font-family:'Averia Libre';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/averia-libre-400.woff2) format('woff2')}
+@font-face{font-family:'Averia Libre';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/averia-libre-700.woff2) format('woff2')}
+@font-face{font-family:'Averia Libre';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/averia-libre-400i.woff2) format('woff2')}
+@font-face{font-family:'Averia Libre';font-style:italic;font-weight:700;font-display:swap;src:url(fonts/averia-libre-700i.woff2) format('woff2')}
+@font-face{font-family:'Averia Sans Libre';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/averia-sans-libre-400.woff2) format('woff2')}
+@font-face{font-family:'Averia Sans Libre';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/averia-sans-libre-700.woff2) format('woff2')}
+@font-face{font-family:'Averia Sans Libre';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/averia-sans-libre-400i.woff2) format('woff2')}
+@font-face{font-family:'Averia Sans Libre';font-style:italic;font-weight:700;font-display:swap;src:url(fonts/averia-sans-libre-700i.woff2) format('woff2')}
+@font-face{font-family:'Averia Gruesa Libre';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/averia-gruesa-libre-400.woff2) format('woff2')}
+html[data-sfont="averia"]{--font:var(--f-ave)}
+html[data-sfont="avsans"]{--font:var(--f-avs)}
+html[data-sfont="gruesa"]{--font:var(--f-gru)}
+/* notas: Averia, Averia Sans, Averia Gruesa e Poppins fixo (mesmos elementos da fonte Montserrat) */
+body.nfx .ned,body.nfx .ned *,body.nfx .olt,body.nfx .exres,body.nfx .exresv,body.nfx .xprow input,body.nfx .ptab,body.nfx .exn,body.nfx .exname,body.nfx .fxt,
+body.nfx .ned .obj,body.nfx .ned .obj *,body.nfx .objsum,body.nfx .ncobj{font-family:var(--nff)}
+/* impressão e PDF */
+.prn.fx{font-family:var(--pff)}
+.prn.fx .ned,.prn.fx .ned *,.prn.fx .fnsec,.prn.fx .cmnote{font-family:var(--pff)}
+/* janela "Fontes" */
+.fsec{margin:4px 0 18px}
+.fst{font-weight:600;font-size:15px}
+.fsd{font-size:13px;color:var(--mut);margin:2px 0 10px;line-height:1.45}
+.flist{display:flex;flex-direction:column;gap:8px}
+.fopt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:2px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--tx);transition:border-color .15s,background .15s}
+.fopt:hover{border-color:var(--pbd)}
+.fopt .fon{font-size:12.5px;color:var(--mut);font-weight:500;grid-column:1}
+.fopt .fsm{font-size:17px;line-height:1.35;grid-column:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fopt .fck{grid-column:2;grid-row:1/3;color:var(--pfg);display:grid;place-items:center;width:22px}
+.fopt.on{background:var(--pbg);border-color:var(--pbd)}
+.fopt.on .fon{color:var(--pfg)}
 </style>
 </head>
 <body>
@@ -3681,6 +3718,15 @@ Object.assign(ICONS,{
 let HBMEMO={}; // cache das estatísticas dos hábitos (zera a cada salvamento)
 let DAYMEMO={}; // cache do que levar em cada dia (zera a cada salvamento)
 const ACT={}; // todas as ações (data-a) ficam aqui; os módulos abaixo vão preenchendo
+/* ----- fontes: do site todo (S.prefs.sfont), das notas (S.prefs.noteFont) e da impressão (S.prefs.pr.font) ----- */
+const FONT_DEF={poppins:['Poppins','--f-pop'],averia:['Averia','--f-ave'],avsans:['Averia Sans','--f-avs'],gruesa:['Averia Gruesa','--f-gru'],montserrat:['Montserrat','--mont'],serif:['Serifada','--serif'],pop:['Poppins','--f-pop']};
+const SFONTS=['poppins','averia','avsans','gruesa'];
+const FX_VAR={averia:'--f-ave',avsans:'--f-avs',gruesa:'--f-gru',pop:'--f-pop'}; // fontes aplicadas por variável (--nff nas notas, --pff na impressão)
+function sFont(){return SFONTS.indexOf(S.prefs.sfont)>=0?S.prefs.sfont:'poppins';}
+function nFont(){return S.prefs.noteFont||(S.prefs.noteSerif?'serif':'poppins');} // 'poppins' = igual ao site; 'pop' = Poppins fixo
+function fName(k){return (FONT_DEF[k]||FONT_DEF.poppins)[0];}
+function fEff(k){return k==='poppins'?sFont():k;} // fonte que realmente aparece quando o valor é "igual ao site"
+function fontFamNow(){try{return (getComputedStyle(document.body).fontFamily||'').split(',')[0].replace(/["']/g,'').trim()||'Poppins';}catch(e){return 'Poppins';}}
 
 /* ==========================================================================
    2. DADOS PADRÃO: categorias (árvore), tipos de atividade, naturezas, blocos
@@ -7139,9 +7185,39 @@ function openMoreMenu(){
   const row=(a,icon,t)=>'<button class="mm-row" data-a="more-do" data-x="'+a+'">'+ic(icon,18)+t+'</button>';
   openModal('<div class="fh"><h2>Mais opções</h2><button class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>'+
     row('quick','zap','Inserção rápida (locomoção, descanso, rotina…)')+row('toggle-filters','filter','Filtros')+row('print','printer',UI.tab==='semana'?'Imprimir a Semana':'Imprimir '+((TABS.find(x=>x[0]===UI.tab)||[])[1]||'Esta Página'))+
-    row('theme','moon','Tema: '+({light:'Claro',dark:'Escuro'}[S.prefs.theme]||'Automático')+' (toque para mudar)')+row('contrast','eye','Alto contraste: '+(S.prefs.contrast==='high'?'ligado':'desligado'))+row('orient','phone','Rotação: '+({portrait:'travada em retrato',landscape:'travada em paisagem'}[S.prefs.orient]||'segue o celular')+' (toque para mudar)')+row('dens','list','Densidade: '+(S.prefs.dens==='c'?'compacta':'normal')+' (Tarefas, Notas e Documentos)')+
+    row('theme','moon','Tema: '+({light:'Claro',dark:'Escuro'}[S.prefs.theme]||'Automático')+' (toque para mudar)')+row('font-dlg','type','Fonte: '+fName(sFont())+' (toque para escolher)')+row('contrast','eye','Alto contraste: '+(S.prefs.contrast==='high'?'ligado':'desligado'))+row('orient','phone','Rotação: '+({portrait:'travada em retrato',landscape:'travada em paisagem'}[S.prefs.orient]||'segue o celular')+' (toque para mudar)')+row('dens','list','Densidade: '+(S.prefs.dens==='c'?'compacta':'normal')+' (Tarefas, Notas e Documentos)')+
     row('nc-open','bell','Central de avisos')+(PWA.canInstall()?row('pwa-install','download','Instalar o app'):'')+row('app-open','grid','Widgets e atalhos'));
 }
+
+/* ----- janela "Fontes": site todo e notas/documentos ----- */
+function fontDlgHTML(w){
+  const sf=sFont(),nf0=nFont(),nf=(nf0==='pop'&&sf==='poppins')?'poppins':nf0;
+  const opt=(kind,v,label,cur,fk)=>'<button type="button" class="fopt'+(cur===v?' on':'')+'" data-a="font-set" data-k="'+kind+'" data-v="'+v+'" aria-pressed="'+(cur===v?'true':'false')+'"><span class="fon">'+esc(label)+'</span><span class="fsm" style="font-family:var('+(FONT_DEF[fk]||FONT_DEF.poppins)[1]+')">Aa Bb — Tarefas, notas e agenda 0123</span><span class="fck">'+(cur===v?ic('check',16):'')+'</span></button>';
+  let h='<div class="fh"><h2>Fontes</h2><button type="button" class="icon-btn" data-a="close" aria-label="Fechar">'+ic('x')+'</button></div>';
+  if(w!=='note')h+='<div class="fsec"><div class="fst">Fonte do site</div><div class="fsd">Vale para o site todo: menus, agenda, tarefas, documentos, finanças e o resto das telas.</div><div class="flist">'+SFONTS.map(k=>opt('site',k,fName(k)+(k==='poppins'?' (padrão)':''),sf,k)).join('')+'</div></div>';
+  if(w!=='site'){
+    const L=[['poppins','Igual ao site ('+fName(sf)+')',sf]];if(sf!=='poppins')L.push(['pop','Poppins','pop']);
+    L.push(['serif','Serifada','serif'],['montserrat','Montserrat','montserrat'],['averia','Averia','averia'],['avsans','Averia Sans','avsans'],['gruesa','Averia Gruesa','gruesa']);
+    h+='<div class="fsec"><div class="fst">Notas e documentos</div><div class="fsd">Texto das notas, dos PDFs e das impressões. Na hora de imprimir ainda dá para escolher outra fonte.</div><div class="flist">'+L.map(x=>opt('note',x[0],x[1],nf,x[2])).join('')+'</div></div>';
+  }
+  return h;
+}
+function openFontDlg(w){openModal('<div id="fontdlg" data-w="'+(w==='note'||w==='site'?w:'')+'">'+fontDlgHTML(w)+'</div>');}
+function fontWarm(){ // carrega a fonte escolhida e refaz as medidas da barra de abas
+  try{const f=fontFamNow();if(document.fonts&&document.fonts.load)Promise.all(['400','700','italic 400'].map(w=>document.fonts.load(w+' 15px "'+f+'"').catch(()=>0))).then(()=>window.dispatchEvent(new Event('resize')));}catch(e){}
+}
+Object.assign(ACT,{
+  'font-dlg'(el){openFontDlg(el&&el.dataset?el.dataset.w:'');},
+  'font-set'(el){
+    const k=el.dataset.k,v=el.dataset.v;
+    if(k==='site'){if(SFONTS.indexOf(v)<0)return;S.prefs.sfont=v==='poppins'?'':v;}
+    else if(k==='note'){if(!FONT_DEF[v])return;S.prefs.noteFont=v;S.prefs.noteSerif=(v==='serif');}
+    else return;
+    save();applyLook();fontWarm();
+    const d=$('#fontdlg');if(d){const m=$('#modal'),st=m?m.scrollTop:0;d.innerHTML=fontDlgHTML(d.dataset.w);if(m)m.scrollTop=st;}
+    renderMain();
+  }
+});
 
 function renderFilters(){
   const p=$('#fpanel');p.hidden=!UI.fopen;updateBadge();
@@ -7161,6 +7237,8 @@ function applyLook(){
   applyOrient();
   document.body.classList.toggle('dens-c',S.prefs.dens==='c');
   const nf=S.prefs.noteFont||(S.prefs.noteSerif?'serif':'poppins');document.body.classList.toggle('nserif',nf==='serif');document.body.classList.toggle('nmont',nf==='montserrat');
+  document.body.classList.toggle('nfx',!!FX_VAR[nf]);if(FX_VAR[nf])document.body.style.setProperty('--nff','var('+FX_VAR[nf]+')');else document.body.style.removeProperty('--nff');
+  {const sf=sFont(),de=document.documentElement;if(sf==='poppins')delete de.dataset.sfont;else de.dataset.sfont=sf;try{localStorage.setItem('rotina_sfont',sf==='poppins'?'':sf);}catch(e){}}
   const tp=(S.prefs.theme==='dark'||S.prefs.theme==='light')?S.prefs.theme:'auto',dk=tp==='dark'||(tp==='auto'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),hc=S.prefs.contrast==='high';
   document.documentElement.dataset.theme=dk?'dark':'light';document.documentElement.dataset.contrast=hc?'high':'';
   try{localStorage.setItem('rotina_theme',tp);localStorage.setItem('rotina_contrast',hc?'high':'');}catch(e){}
@@ -8535,7 +8613,7 @@ function noteViewHTML(n){
   if(n.type==='simulado')return simViewHTML(n);
   const edit=UI.nview.edit,hasHide=!UI.nview.edit&&/class="nhide"/.test(n.html||''),isQ=n.type==='questao',isC=n.type==='caso',isF=n.type==='fluxo',isB=n.type==='bula';
   let h='<div class="nhead"><button class="btn sm ghost" data-a="n-back">'+ic('chevL',14)+(UI.noteReturn?' Voltar às Questões':' Notas')+'</button><span class="sp"></span>'+(hasHide?'<button class="btn sm" data-a="n-hide-all" data-v="show">'+ic('eye',14)+' Revelar tudo</button>':'')+(isC?'<button class="btn sm soapbtn '+(n.soapOn?'on':'')+'" data-a="soap-toggle" aria-pressed="'+(n.soapOn?'true':'false')+'" title="Mostra os campos S, O, A e P do caso">'+ic('layers',14)+' Modo SOAP</button>':'')+
-    '<button class="btn sm ghost serifbtn '+(((S.prefs.noteFont||(S.prefs.noteSerif?'serif':'poppins'))!=='poppins')?'on':'')+'" data-a="n-serif" aria-pressed="'+(((S.prefs.noteFont||(S.prefs.noteSerif?'serif':'poppins'))!=='poppins')?'true':'false')+'" title="Alternar a fonte do texto das notas: Poppins, Serifada (Crimson Pro) ou Montserrat">'+ic('type',14)+' '+({poppins:'Poppins',serif:'Serifada',montserrat:'Montserrat'}[S.prefs.noteFont||(S.prefs.noteSerif?'serif':'poppins')])+'</button>'+
+    '<button class="btn sm ghost serifbtn '+(((S.prefs.noteFont||(S.prefs.noteSerif?'serif':'poppins'))!=='poppins')?'on':'')+'" data-a="n-serif" aria-pressed="'+(((S.prefs.noteFont||(S.prefs.noteSerif?'serif':'poppins'))!=='poppins')?'true':'false')+'" title="Escolher a fonte do texto das notas (Poppins, Averia, Averia Sans, Averia Gruesa, Serifada ou Montserrat)">'+ic('type',14)+' '+fName(fEff(nFont()))+'</button>'+
     (isF||isQ?'':pgBtn('nota_cards','Flashcards',' data-id="'+n.id+'"')+(edit?'':'<button class="btn sm" data-a="n-slides" title="Gera um rascunho de apresentação com os títulos desta nota">'+ic('layers',14)+' Slides</button>'))+'<button class="icon-btn" data-a="n-pdf" title="Exportar esta nota em PDF" aria-label="Exportar em PDF">'+ic('download',18)+'</button>'+
     (edit?'<button class="btn sm primary" data-a="n-edit">'+ic('check',14)+' Concluir edição</button>':'<button class="icon-btn" data-a="n-edit" title="Editar" aria-label="Editar">'+ic('edit',19)+'</button>')+
     '<button class="icon-btn" data-a="n-del" title="Excluir" aria-label="Excluir">'+ic('trash',18)+'</button></div>';
@@ -10010,7 +10088,7 @@ Object.assign(ACT,{
       pdfLeave();slLeave();UI.nview=null;save();closeModal();renderMain();
     });
   },
-  'n-serif'(){flushNote();const o=['poppins','serif','montserrat'],c=S.prefs.noteFont||(S.prefs.noteSerif?'serif':'poppins'),n=o[(o.indexOf(c)+1)%3];S.prefs.noteFont=n;S.prefs.noteSerif=(n==='serif');save();applyLook();renderMain();},
+  'n-serif'(){flushNote();openFontDlg('note');},
   'n-pdf'(){const v=UI.nview;if(v&&v.type==='note')printNote(v.id);},
   'n-cd-clear'(){const n=noteById(UI.nview.id);if(n){n.cd=null;save();const a=$('#ncd'),b=$('#ncdl');if(a)a.value='';if(b)b.value='';}},
   'n-cmd'(el){noteCmd(el.dataset.cmd);},
@@ -12266,14 +12344,14 @@ function prThemeKey(n,o){ // cor manual, ou a do Foco, ou a da Categoria
 const prFont=o=>o.font||(o.serif?'serif':'poppins');
 const prOpts=n=>{const o=Object.assign({},PR_DEF,n&&n.type==='fluxo'?{orient:'landscape',m:10}:{},S.prefs.pr||{},{orient:UI.prOrient||(n&&n.type==='fluxo'?'landscape':'portrait')});o._pk=!!(n&&n.type==='nota');o._tk=prThemeKey(n||{},o);o._pc=PR_THEMES[o._tk][1];return o;};
 function prMix(hex,w,t){const g=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),a=g(hex),b=g(w);return '#'+a.map((v,i)=>Math.round(v*(1-t)+b[i]*t).toString(16).padStart(2,'0')).join('');}
-const prCls=o=>'prn'+(o._pk?' pk':'')+(prFont(o)==='serif'?' serif':prFont(o)==='montserrat'?' fmont':'')+(o.orient==='landscape'?' land':'');
+const prCls=o=>'prn'+(o._pk?' pk':'')+(prFont(o)==='serif'?' serif':prFont(o)==='montserrat'?' fmont':'')+(FX_VAR[prFont(o)]?' fx':'')+(o.orient==='landscape'?' land':'');
 const PR_PLUS=[["#437DC0", "M64.9 218.0L29.3 218.0L33.1 198.8L36.9 179.5L37.4 176.8L38.0 174.0L19.0 174.0L0.0 174.0L-0.0 141.5L-0.0 109.0L24.8 108.8L49.5 108.5L60.0 57.0L70.5 5.5L106.3 5.2L142.0 5.0L142.0 5.4L142.0 5.8L131.5 57.0L121.0 108.1L121.0 108.6L121.0 109.0L174.5 109.0L228.0 109.0L228.0 110.2L227.9 111.5L222.2 142.5L216.4 173.5L162.8 173.8L109.2 174.0L108.7 175.3L108.3 176.5L104.4 197.2L100.5 218.0L64.9 218.0Z"], ["#84A1D4", "M242.7 217.8L207.0 218.0L207.5 215.8L208.0 213.5L211.5 196.1L215.0 178.7L215.0 176.8L215.0 175.0L162.1 175.0L109.2 175.0L108.7 176.0L108.1 177.1L108.4 175.8L108.7 174.5L162.3 174.2L215.9 174.0L216.4 172.2L216.9 170.5L222.5 140.4L228.0 110.3L228.0 109.6L228.0 109.0L174.2 108.7L120.5 108.5L174.0 108.2L227.5 108.0L238.0 56.5L248.4 5.0L284.3 5.0L320.2 5.0L319.7 7.2L319.1 9.5L309.1 58.7L299.0 107.9L299.0 108.5L299.0 109.0L352.5 109.0L406.0 109.0L406.0 109.4L406.0 109.8L400.5 139.6L395.0 169.5L394.5 171.7L394.0 174.0L340.3 174.2L286.6 174.5L282.5 196.0L278.5 217.5L242.7 217.8Z"], ["#C4CFEB", "M420.8 218.0L385.0 218.0L385.0 217.6L385.0 217.2L389.0 196.8L393.0 176.5L393.0 175.8L393.0 175.0L340.1 175.0L287.1 175.0L286.7 176.2L286.3 177.5L286.4 176.0L286.5 174.5L340.2 174.2L394.0 174.0L394.5 171.7L395.0 169.5L400.0 142.0L405.0 114.5L405.6 111.8L406.2 109.0L352.6 109.0L299.0 109.0L299.1 106.8L299.2 104.5L299.7 106.2L300.1 108.0L352.5 108.0L404.9 108.0L405.4 106.2L405.9 104.5L415.9 55.2L426.0 5.9L426.0 5.4L426.0 5.0L462.0 5.0L498.0 5.0L498.0 5.4L498.0 5.8L487.5 57.0L477.0 108.2L477.0 108.6L477.0 109.0L530.6 109.0L584.2 109.0L583.6 111.8L583.0 114.5L578.5 139.0L574.0 163.5L572.9 168.8L571.9 174.0L518.5 174.0L465.2 174.0L464.7 175.2L464.3 176.5L460.4 197.2L456.5 218.0L420.8 218.0ZM215.8 175.8L215.5 175.5L162.0 175.0L108.5 174.5L161.7 174.2L214.9 174.0L215.5 175.0L216.1 176.0L215.8 175.8ZM174.8 108.8L122.1 109.0L121.7 108.3L121.2 107.5L174.0 107.8L226.8 108.0L227.4 106.3L227.9 104.5L227.7 106.5L227.5 108.5L174.8 108.8ZM142.8 5.8L142.5 5.5L106.0 5.0L69.5 4.5L105.7 4.2L141.9 4.0L142.5 5.0L143.1 6.0L142.8 5.8ZM284.0 4.5L247.5 4.5L265.8 4.3L284.0 4.0L302.2 4.3L320.5 4.5L284.0 4.5Z"]];
 function prPlusColors(o){ // cores do símbolo "+++": idênticas ao PDF de referência no tema padrão; nos outros, mesmo degradê na cor do tema
   if(o._tk==='cardio')return PR_PLUS.map(x=>x[0]);
   const d=prMix(o._pc,'#ffffff',.12);return [d,prMix(d,'#ffffff',.32),prMix(d,'#ffffff',.67)];
 }
 function prPlusSVG(o){const c=prPlusColors(o);return '<svg viewBox="0 0 600 218" preserveAspectRatio="xMinYMax meet" aria-hidden="true">'+PR_PLUS.map((x,i)=>'<path fill="'+c[i]+'" d="'+x[1]+'"/>').join('')+'</svg>';}
-const prStyle=o=>'--pfs:'+o.fs+'pt;--plh:'+o.lh+';--pm:'+o.m+'mm;'+(o._pk?'--pc:'+o._pc+';--pgap:'+(o.gap!=null?o.gap:.5)+'em;--pcols:'+(o.cols?2:1)+';--pw:'+(o.orient==='landscape'?297:210)+'mm;--ph:'+(o.orient==='landscape'?210:297)+'mm;--pn:'+prPlusColors(o)[0]+';':'')+(prFont(o)==='montserrat'?'--pff:var(--mont);':'');
+const prStyle=o=>'--pfs:'+o.fs+'pt;--plh:'+o.lh+';--pm:'+o.m+'mm;'+(o._pk?'--pc:'+o._pc+';--pgap:'+(o.gap!=null?o.gap:.5)+'em;--pcols:'+(o.cols?2:1)+';--pw:'+(o.orient==='landscape'?297:210)+'mm;--ph:'+(o.orient==='landscape'?210:297)+'mm;--pn:'+prPlusColors(o)[0]+';':'')+(prFont(o)==='montserrat'?'--pff:var(--mont);':FX_VAR[prFont(o)]?'--pff:var('+FX_VAR[prFont(o)]+');':'');
 function prHeadHTML(n,o){
   const fmt=t=>t?new Date(t).toLocaleDateString('pt-BR'):'';
   const meta=[];
@@ -12316,7 +12394,7 @@ function printNote(id){ // abre as opções de impressão
     '<div class="prdlg"><div class="prctl">'+
     '<div class="prsh" style="margin:0">Densidade</div>'+'<div class="seg prpre">'+[['compact','Compacto'],['normal','Normal'],['comfy','Confortável']].map(x=>'<button type="button" data-a="pr-preset" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+rg('fs','Tamanho do texto',8,16,0.5,' pt')+rg('lh','Espaço entre linhas',1.2,2,0.05,'')+rg('gap','Espaço entre blocos',0,1.6,0.1,' em')+rg('m','Margens',5,30,1,' mm')+
     '<label class="prrow"><span>Orientação</span><select data-pr="orient"><option value="portrait" '+(o.orient==='portrait'?'selected':'')+'>Retrato</option><option value="landscape" '+(o.orient==='landscape'?'selected':'')+'>Paisagem</option></select></label>'+
-    '<label class="prrow"><span>Fonte do texto</span><select data-pr="font">'+[['poppins','Poppins'],['montserrat','Montserrat'],['serif','Serifada']].map(x=>'<option value="'+x[0]+'" '+(prFont(o)===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select></label>'+
+    '<label class="prrow"><span>Fonte do texto</span><select data-pr="font">'+[['poppins',sFont()==='poppins'?'Poppins':'Igual ao site ('+fName(sFont())+')']].concat(sFont()==='poppins'?[]:[['pop','Poppins']],[['montserrat','Montserrat'],['serif','Serifada'],['averia','Averia'],['avsans','Averia Sans'],['gruesa','Averia Gruesa']]).map(x=>'<option value="'+x[0]+'" '+(prFont(o)===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select></label>'+
     '<details class="prbox" open><summary>Elementos e visual <b id="prcount"></b></summary><div class="prlist">'+
       [['folder','Pasta'],['cat','Categoria'],['date','Data'],['foco','Foco'],['obj','Objetivos em destaque'],['fn','Notas de rodapé'],['cm','Comentários'],['img','Imagens'],['cols','Duas colunas'],['color','Colorir por Foco e Categoria'],['logo','Logo no topo'],['deco','Rodapé decorado'],['pgn','Número de página']].concat(n.type==='caso'?[['reveal','Mostrar resultados e anexos ocultos']]:[]).map(x=>'<label class="prli"><input type="checkbox" data-pr="'+x[0]+'" '+(o[x[0]]?'checked':'')+'><span>'+x[1]+'</span></label>').join('')+
     '</div><div class="prsel"><label class="prrow"><span>Cor</span><select data-pr="theme"><option value="auto" '+(o.theme==='auto'?'selected':'')+'>Automática (Foco, depois Categoria)</option>'+Object.keys(PR_THEMES).map(k=>'<option value="'+k+'" '+(o.theme===k?'selected':'')+'>'+PR_THEMES[k][0]+'</option>').join('')+'</select></label>'+
@@ -12382,6 +12460,7 @@ async function prPaginar(n,o){
   try{
     const stage=document.createElement('div');stage.className='ned';U.forEach(u=>stage.append(u.el));host.append(stage);
     await Promise.all([...stage.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):0));
+    try{const ff=(getComputedStyle(stage).fontFamily||'').split(',')[0].replace(/["']/g,'').trim();if(ff&&document.fonts&&document.fonts.load)await Promise.race([Promise.all(['400','700','italic 400'].map(w=>document.fonts.load(w+' 12pt "'+ff+'"').catch(()=>0))),new Promise(r=>setTimeout(r,3000))]);}catch(e){}
     try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]);}catch(e){}
     const mm=o.m,top=o.logo?Math.max(mm,16):mm,bot=(o.deco||o.pgn)?Math.max(mm,22):mm,lg=$('.sb-brand .brandlogo');
     const hd=o.logo?'<div class="pg-hd">'+(lg?lg.innerHTML:'')+'<span>Site do Luís</span></div>':'';
@@ -16828,7 +16907,7 @@ async function mfImprimir(o){
     const cqs=o.conteudo==='completo'?itens.map((q,k)=>{const h=mfDividirComentario({com:q.comentario,alts:q.alternativas||[]});
       return el('<div class="cq"><h3>'+(k+1)+'. '+esc(rot(q))+' — Gabarito: '+esc(disc(q)?'resposta esperada':gab(q))+'</h3>'+(h.com?'<p class="texto-questao">'+esc(h.com)+'</p>':'')+h.alts.filter(a=>a.comentario).map(a=>'<p class="texto-questao"><b>'+esc(a.letra)+')</b> '+esc(a.comentario)+'</p>').join('')+mfPImgs(q,'comentario')+'</div>');}):[];
     qs.concat(cqs).forEach(x=>fonte.append(x));
-    try{await Promise.race([Promise.all(['400','500','600','700'].map(w=>document.fonts.load(w+' 9pt Poppins'))),new Promise(r=>setTimeout(r,8000))]);}catch(e){}
+    try{await Promise.race([Promise.all(['400','500','600','700'].map(w=>document.fonts.load(w+' 9pt "'+fontFamNow()+'"'))),new Promise(r=>setTimeout(r,8000))]);}catch(e){}
     await mfImgsLoad(host);
     const paginas=[];
     const nova=cols=>{const p=document.createElement('section');p.className='pagina';
