@@ -78,10 +78,11 @@ async function novaPagina(navegador, opcoes) {
 // Abre o site, espera a abertura terminar e (por padrão) carrega os dados de exemplo.
 async function abrir(pg, url, opcoes) {
   const o = Object.assign({ amostra: true, tema: null }, opcoes || {});
-  if (o.tema) await pg.addInitScript((t) => { try { localStorage.setItem('rotina_theme', t); } catch (e) {} }, o.tema);
   await pg.goto(url || SITE, { waitUntil: 'load' });
   await pg.waitForFunction(() => !document.documentElement.classList.contains('boot'), null, { timeout: 15000 }).catch(() => {});
   if (o.amostra) { await pg.evaluate(() => { loadSample(); }); await pg.waitForTimeout(800); }
+  // o tema vale depois dos dados de exemplo: o app reaplica o tema que está nas preferências a cada carga
+  if (o.tema) await pg.evaluate((t) => { S.prefs.theme = t; applyLook(); }, o.tema);
 }
 
 // Lista de verificações com resumo no fim: devolve o número de falhas.
