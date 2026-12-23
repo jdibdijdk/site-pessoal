@@ -58,10 +58,15 @@ async function abrirNavegador() {
   return chromium.launch(LAUNCH);
 }
 
+// Estado normal de uma primeira visita: avisos (notificações) ainda não decididos. O Chromium sem tela que o GitHub usa vem com
+// 'denied', e o app só mostra o convite para ativar os avisos quando a permissão é 'default'. Use com ctx.addInitScript.
+const PERMISSAO_PADRAO = () => { try { Object.defineProperty(Notification, 'permission', { get: () => 'default', configurable: true }); } catch (e) {} };
+
 // Contexto + página com o relógio em HOJE, idioma/fuso fixos, nuvem bloqueada e coleta de erros de página.
 async function novaPagina(navegador, opcoes) {
   const ctx = await navegador.newContext(Object.assign({ viewport: { width: 1280, height: 800 } }, CTX, opcoes || {}));
   await ctx.clock.install({ time: HOJE });
+  await ctx.addInitScript(PERMISSAO_PADRAO);
   const pg = await ctx.newPage();
   const erros = [];
   pg.on('pageerror', (e) => erros.push('erro de página: ' + e.message));
@@ -118,4 +123,4 @@ function lerSw(fonte) {
   return vm.runInNewContext(src + '\n;({ ' + ['VERSION', 'CACHE', 'SHELL', 'FONTS', 'FONT_NOW', 'FONT_BASE'].map((n) => n + ': ' + pega(n)).join(', ') + ' })', caixa, { timeout: 2000 });
 }
 
-module.exports = { RAIZ, SITE, SAIDA, HOJE, CTX, LAUNCH, EXTERNO, servidor, abrirNavegador, novaPagina, abrir, resultados, vigiar, lerSw };
+module.exports = { RAIZ, SITE, SAIDA, HOJE, CTX, LAUNCH, EXTERNO, PERMISSAO_PADRAO, servidor, abrirNavegador, novaPagina, abrir, resultados, vigiar, lerSw };

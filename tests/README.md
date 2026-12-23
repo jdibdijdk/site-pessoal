@@ -97,6 +97,8 @@ const R = resultados('Meu teste');
 })().catch((e) => { console.error('FALHA o teste parou com erro:', e); process.exit(1); });
 ```
 
-Dicas: `ok(nome, condição, detalhe)` mostra o `detalhe` quando falha, então ponha ali o valor medido; para testar o
+Dicas: `novaPagina` já deixa tudo igual em qualquer máquina: relógio, idioma e fuso fixos e a permissão de notificações
+como "ainda não decidida" (o Chromium sem tela do GitHub vem com "bloqueada", e aí o convite de avisos do Painel não
+aparece); `ok(nome, condição, detalhe)` mostra o `detalhe` quando falha, então ponha ali o valor medido; para testar o
 service worker use `novaPagina(nav, { serviceWorkers: 'allow' })` com uma cópia do site servida por `servidor(pasta)`
 (veja `suites/gravacao-e-fontes.js`); e cuide para o teste não depender do dia de hoje, só da data fixa.

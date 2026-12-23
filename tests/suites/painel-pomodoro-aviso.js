@@ -1,7 +1,7 @@
 // Painel: sem a faixa "Carga de hoje", aviso de notificações só uma vez, Pomodoro compacto (campos do foco nos detalhes, linha "Em foco", cronômetro correndo).
 // Teste de regressão da limpeza do site (Fase 1). Roda pelo `node run.js`; veja o README.
 const { chromium } = require('playwright');
-const { SITE, SAIDA, LAUNCH, CTX, HOJE, vigiar } = require('../lib');
+const { SITE, SAIDA, LAUNCH, CTX, HOJE, PERMISSAO_PADRAO, vigiar } = require('../lib');
 vigiar();
 const fs = require('fs');
 const out = process.argv[2] || SAIDA + '/f1b';
@@ -29,6 +29,7 @@ const hgt = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector(s
   {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, serviceWorkers: 'block', locale: CTX.locale, timezoneId: CTX.timezoneId });
     await ctx.clock.install({ time: HOJE });
+    await ctx.addInitScript(PERMISSAO_PADRAO);
     const pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
     await boot(pg, true);
@@ -88,6 +89,7 @@ const hgt = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector(s
   {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', locale: CTX.locale, timezoneId: CTX.timezoneId });
     await ctx.clock.install({ time: HOJE });
+    await ctx.addInitScript(PERMISSAO_PADRAO);
     const pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push('pageerror2: ' + e.message));
     await boot(pg, true);
@@ -112,6 +114,7 @@ const hgt = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector(s
   {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, serviceWorkers: 'block', locale: CTX.locale, timezoneId: CTX.timezoneId, isMobile: true, hasTouch: true });
     await ctx.clock.install({ time: HOJE });
+    await ctx.addInitScript(PERMISSAO_PADRAO);
     const pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push('pageerror3: ' + e.message));
     await boot(pg, true);
@@ -131,6 +134,7 @@ const hgt = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector(s
   {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', locale: CTX.locale, timezoneId: CTX.timezoneId });
     await ctx.clock.install({ time: HOJE });
+    await ctx.addInitScript(PERMISSAO_PADRAO);
     const pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push('pageerror4: ' + e.message));
     await boot(pg, true);
