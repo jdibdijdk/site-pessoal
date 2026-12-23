@@ -1,0 +1,9 @@
+Montserrat
+Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
+
+Poppins
+Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
+
+Estas fontes são licenciadas sob a SIL Open Font License, Version 1.1.
+Texto completo: https://openfontlicense.org (https://scripts.sil.org/OFL)
+Origem: Google Fonts (fonts.google.com/specimen/Montserrat e /Poppins).
