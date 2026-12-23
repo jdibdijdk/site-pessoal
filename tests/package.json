@@ -1,0 +1,13 @@
+{
+  "name": "site-pessoal-testes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Testes automáticos do Site do Luís (Playwright). Rodam no GitHub Actions e no computador: node run.js",
+  "scripts": {
+    "test": "node run.js",
+    "atualizar-alturas": "node run.js --atualizar-alturas"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

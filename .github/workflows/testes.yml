@@ -1,0 +1,78 @@
+# Testes automáticos do site (pasta tests/): passeio por todas as abas, regressões das telas e a conferência da versão do
+# service worker. Rodam em todo pull request e em todo push no main que mexa em arquivos do site ou dos próprios testes.
+# Como rodar no computador e o que cada teste confere: tests/README.md
+name: Testes do site
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - 'favicon.svg'
+      - 'fonts/**'
+      - 'icons/**'
+      - 'w/**'
+      - 'tests/**'
+      - '.github/workflows/testes.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - 'favicon.svg'
+      - 'fonts/**'
+      - 'icons/**'
+      - 'w/**'
+      - 'tests/**'
+      - '.github/workflows/testes.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Testes do site
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # histórico completo: o teste de versão compara com o branch de destino do pull request
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+
+      - name: Instalar as dependências dos testes
+        working-directory: tests
+        run: npm ci
+
+      - name: Instalar o Chromium do Playwright
+        working-directory: tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Rodar os testes
+        working-directory: tests
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node run.js
+
+      # as capturas de tela ajudam a entender o que quebrou
+      - name: Guardar as capturas de tela
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testes-saida
+          path: tests/saida
+          if-no-files-found: ignore
+          retention-days: 7
