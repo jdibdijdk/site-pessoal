@@ -1,0 +1,104 @@
+# Testes do site
+
+Testes automáticos do Site do Luís. Cada um abre o site num navegador de verdade (Chromium, pelo Playwright), mexe nas
+telas como uma pessoa mexeria e confere o resultado. Rodam sozinhos no GitHub a cada pull request
+(`.github/workflows/testes.yml`) e também podem ser rodados no computador.
+
+Os testes não entram na nuvem (Firebase/Google ficam bloqueados), não mudam nada fora do navegador de teste e usam
+sempre a mesma data de "hoje" (23/12/2026), então o resultado não depende do dia em que rodam.
+
+## Rodar no computador
+
+Precisa de Node 22 ou mais novo.
+
+```
+cd tests
+npm ci
+npx playwright install chromium     # só na primeira vez (baixa o navegador de teste)
+node run.js
+```
+
+O `run.js` sobe um servidor local com a pasta do site, roda cada arquivo de `suites/` em um processo próprio (limite de
+5 minutos cada; se um falhar, ele tenta mais uma vez para descartar lentidão da máquina) e termina com código 1 se
+alguma verificação falhou. Os arquivos de teste também rodam sozinhos: `node suites/passeio.js` (precisa do site em
+`SITE_URL`, por padrão `http://localhost:8765/`).
+
+| Comando | O que faz |
+| --- | --- |
+| `node run.js` | roda tudo |
+| `node run.js passeio fontes` | só os testes cujo nome contém algum desses trechos |
+| `node run.js --detalhes` | mostra todas as verificações, com os valores medidos, também nos testes que passaram |
+| `node run.js --sem-repetir` | não tenta de novo o que falhou |
+| `node run.js --atualizar-alturas` | regrava `referencia-alturas.json` (veja abaixo) |
+
+Variáveis de ambiente: `SITE_URL` (testar um site que já está no ar), `SAIDA` (pasta das capturas de tela; padrão
+`tests/saida`), `CHROMIUM_PATH` (usar um Chromium que já existe na máquina), `BASE_REF` (branch de comparação do teste
+de versão; veja abaixo).
+
+## O que cada arquivo confere
+
+| Arquivo | O que verifica |
+| --- | --- |
+| `passeio` | Abre todas as abas (computador 1280 px e celular 390 px, tema claro e escuro): a aba abre, tem conteúdo, não mostra `undefined`/`NaN`/`[object Object]`, não dá erro de página, não rola para o lado no celular e não ficou muito mais alta ou mais baixa do que antes. Guarda uma captura de cada tela em `saida/passeio/`. |
+| `versao-sw` | Se algo do aplicativo mudou (`index.html`, `fonts/`, `w/`, `icons/`…), a `VERSION` do `sw.js` precisa ter subido; se uma fonte foi trocada, o nome do cache de fontes também. Confere ainda se todos os arquivos que o `sw.js` guarda existem. |
+| `gravacao-e-fontes` | Fontes em arquivos `.woff2` (pré-carga, cache próprio, funcionando sem internet e sem baixar tudo de novo a cada versão) e o aviso fixo de quando o navegador não deixa gravar neste aparelho. |
+| `ajuda-contadores-vazios`, `ajuda-teclado-habilidades` | Balões do "?", contadores sem zeros, estados vazios de uma linha, Radar recolhido. |
+| `painel-pomodoro-aviso`, `painel-carga-ciclos` | Painel: Pomodoro compacto, aviso de notificações uma vez só, selo de sobrecarga, coluna lateral. |
+| `menu-tarefas-financas`, `menu-tarefas-semana` | Menu "⋯" (Semana, Tarefas, Finanças), teclado e foco, linha de tarefa enxuta. |
+| `financas-filtros` | Finanças sem repetição e barras de busca/filtro só quando há itens suficientes. |
+| `semana-impressao-grade` | Grade da semana: horas na tela, "N Atividades \| horas" na impressão. |
+| `impressao-janela` | Janela de impressão de reserva: espera as fontes (no máximo 2,5 s) antes de imprimir. |
+
+## Alturas de referência (passeio)
+
+O `passeio` compara a altura de cada aba com `referencia-alturas.json` (tema claro, com os dados de exemplo) e aceita
+uma diferença de até 15% ou 80 px. É a rede de segurança contra uma tela que "some" (fica quase vazia) ou "explode"
+(fica muito mais comprida) sem ninguém perceber.
+
+Quando uma mudança de layout é proposital e o teste reclama de altura, confira as capturas em `saida/passeio/` e rode
+`node run.js --atualizar-alturas` para gravar as novas medidas; o arquivo atualizado vai junto no pull request.
+
+## Regra da versão do service worker
+
+O aplicativo guarda uma cópia de si mesmo no aparelho (`sw.js`). Quem já abriu o app só recebe a versão nova se o
+número em `const VERSION = 'vNNN'` mudar junto com o código. O `versao-sw` compara com a base:
+
+- no pull request, a base é o branch de destino (`BASE_REF`, que o workflow preenche sozinho);
+- num push direto, é o commit anterior;
+- no computador, sem `BASE_REF`, é o commit anterior (`HEAD~1`); use `BASE_REF=main node run.js versao-sw` para comparar
+  com o `origin/main`.
+
+Mudanças só em `tests/`, `.github/`, `cloudflare-worker/` ou `android/` não pedem versão nova. Fonte **substituída**
+(mesmo nome de arquivo, conteúdo diferente) pede também outro nome de cache em `const FONTS = 'rotina-fonts-N'`, porque
+esse cache nunca é refeito sozinho; fonte nova (arquivo novo) não pede.
+
+## No GitHub
+
+O workflow "Testes do site" roda em todo pull request e em todo push no `main` que mexa em arquivos do site ou dos
+testes. Se algo falhar, abra a execução na aba Actions: o log mostra as linhas `FALHA` com o valor medido e, no fim da
+página, o arquivo `testes-saida` guarda as capturas de tela da execução (por 7 dias).
+
+## Escrever um teste novo
+
+Crie `suites/nome-do-teste.js` (o `run.js` pega sozinho) e use os ajudantes de `lib.js`:
+
+```js
+const { SITE, abrirNavegador, novaPagina, abrir, resultados } = require('../lib');
+const R = resultados('Meu teste');
+(async () => {
+  const nav = await abrirNavegador();
+  const { ctx, pg, erros } = await novaPagina(nav);          // relógio em 23/12/2026, nuvem bloqueada, erros coletados
+  await abrir(pg, SITE);                                      // abre, espera a abertura e carrega os dados de exemplo
+  await pg.evaluate(() => ACT.tab({ dataset: { v: 'tarefas' } }));
+  R.ok('a aba Tarefas abriu', await pg.evaluate(() => UI.tab === 'tarefas'));
+  R.ok('sem erro de página', erros.length === 0, erros.join(' | '));
+  await ctx.close(); await nav.close();
+  R.resumo();                                                 // imprime o resumo e define o código de saída
+})().catch((e) => { console.error('FALHA o teste parou com erro:', e); process.exit(1); });
+```
+
+Dicas: `novaPagina` já deixa tudo igual em qualquer máquina: relógio, idioma e fuso fixos e a permissão de notificações
+como "ainda não decidida" (o Chromium sem tela do GitHub vem com "bloqueada", e aí o convite de avisos do Painel não
+aparece); `ok(nome, condição, detalhe)` mostra o `detalhe` quando falha, então ponha ali o valor medido; para testar o
+service worker use `novaPagina(nav, { serviceWorkers: 'allow' })` com uma cópia do site servida por `servidor(pasta)`
+(veja `suites/gravacao-e-fontes.js`); e cuide para o teste não depender do dia de hoje, só da data fixa.

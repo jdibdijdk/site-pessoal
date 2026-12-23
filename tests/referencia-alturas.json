@@ -1,0 +1,47 @@
+{
+ "aviso": "Altura (px) de #main por largura e aba, no tema claro, com os dados de exemplo e o relógio em 23/12/2026. Gerado por: node run.js --atualizar-alturas",
+ "alturas": {
+  "390": {
+   "painel": 1217,
+   "semana": 2425,
+   "tarefas": 1316,
+   "revisoes": 535,
+   "assuntos": 9317,
+   "artigos": 356,
+   "habitos": 195,
+   "habilidades": 195,
+   "docs": 1107,
+   "notas": 471,
+   "questoes": 297,
+   "metas": 608,
+   "datas": 422,
+   "links": 281,
+   "cul": 610,
+   "fin": 1579,
+   "lazer": 641,
+   "desejos": 563,
+   "ajustes": 2050
+  },
+  "1280": {
+   "painel": 795,
+   "semana": 719,
+   "tarefas": 900,
+   "revisoes": 367,
+   "assuntos": 9121,
+   "artigos": 337,
+   "habitos": 265,
+   "habilidades": 265,
+   "docs": 796,
+   "notas": 410,
+   "questoes": 242,
+   "metas": 333,
+   "datas": 424,
+   "links": 310,
+   "cul": 467,
+   "fin": 1232,
+   "lazer": 517,
+   "desejos": 516,
+   "ajustes": 1703
+  }
+ }
+}
