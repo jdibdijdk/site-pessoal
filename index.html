@@ -2627,12 +2627,6 @@ html[data-theme="dark"] .dp.dt{background:#232C52;color:#B8C7FF}
 .ftm.acc{color:var(--acc);font-weight:600}
 
 /* ===== Execução: capacidade, comparativo do foco, dependências ===== */
-.capbar{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px}
-.capbar-top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13px}
-.capbar-track{height:6px;border-radius:99px;background:var(--soft);margin-top:6px;overflow:hidden}
-.capbar-track i{display:block;height:100%;background:var(--acc);border-radius:99px}
-.capbar.over{border-color:#C62F2F}.capbar.over .capbar-track i{background:#C62F2F}
-.capbar-warn{color:#C62F2F;font-weight:600;font-size:12.5px}
 .pmcmp{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin:-2px 0 8px}.pmcmp b{color:var(--tx)}
 .pmbar{flex:1;min-width:80px;height:5px;border-radius:99px;background:var(--soft);overflow:hidden}.pmbar i{display:block;height:100%;background:var(--acc)}
 .mi.dep{color:#8F6422}
@@ -2867,7 +2861,7 @@ html[data-theme="dark"]{--acc:#FF8A4D;--accs:#33211A;--pbg:#4F2814;--pfg:#FFD9C6
 .dbtn.on,html[data-theme="dark"] .dbtn.on{background:var(--pbg);border-color:var(--pbd);color:var(--pfg)}
 .dbtn.on b,html[data-theme="dark"] .dbtn.on b{color:var(--pfg)}.dbtn.on i,html[data-theme="dark"] .dbtn.on i{background:var(--pfg)}
 .chip.on,.mcard.on,.kit.on .kck{background:var(--pbg);color:var(--pfg);border-color:var(--pbd)}
-.tsbar i,.masbar i,.capbar-track i,.pmbar i,.rseg .f,.fsfc i{background:var(--accf)}
+.tsbar i,.masbar i,.pmbar i,.rseg .f,.fsfc i{background:var(--accf)}
 .occr.act,.occt .act .q{background:var(--pbg);color:var(--pfg)}
 /* foco da questão */
 .mfqh{align-items:flex-start;gap:8px}.mfqt{min-width:0;flex:1}.mfqn{font-size:17px;font-weight:600;margin-right:8px}
@@ -3503,6 +3497,22 @@ h2.ptitle{display:flex}
 /* cartão da reunião mensal: relógio no cabeçalho, com ponto laranja enquanto não há dia marcado */
 .rmh1 .rmclk{margin-left:auto;flex:none;position:relative;color:var(--mut)}
 .rmh1 .rmclk.pend:after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--cad-laranja,var(--acc));box-shadow:0 0 0 2px var(--card)}
+/* ===== Painel enxuto: selo da carga no título, coluna lateral e Pomodoro compacto ===== */
+.painelhead{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:0 0 12px}
+.painelhead h2{margin:0}
+.capchip{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;border:1px solid var(--cad-borda,var(--line));background:var(--cad-apoio,var(--soft));color:var(--tx);font-size:12.5px;font-weight:600;line-height:1.3;cursor:pointer;white-space:nowrap}
+.capchip:hover,.capchip[aria-expanded="true"]{border-color:var(--cad-laranja,var(--acc))}
+.capchip.over{border-color:#C62F2F;color:#C62F2F;background:transparent}
+.psec{padding:14px 16px;margin-bottom:14px}
+.pmside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pmside>.card{margin:0}
+.pmgrid.solo{grid-template-columns:minmax(0,640px)}
+.pmfocus{margin:8px 0 0;text-align:center;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.pmfocus b{color:var(--tx);font-weight:600}
+.pmmore{margin-top:10px}
+.pmmore summary{padding:2px 0}
+.pmmore .pmsubs{margin-top:10px}
+.pmmore .pmcfgg{margin-top:12px}
 /* ===== Identidade Caderno: laranja forte, pêssego e apoio. As cores de dados (disciplinas, eventos, mídias, gráficos) continuam as mesmas ===== */
 :root{--cad-laranja:#FC4F00;--cad-pessego:#FFD3BF;--cad-apoio:#FFF1EA;--cad-borda:#E8A98A;--cad-texto:#1A1A1A}
 html[data-theme="dark"]{--cad-pessego:#4F2814;--cad-apoio:#2A1A12;--cad-borda:#7D4425;--cad-texto:#F2ECE7}
@@ -5873,7 +5883,7 @@ function renderTarefas(){
   const cmp=(a,b)=>(tDue(a)||'9999')<(tDue(b)||'9999')?-1:(tDue(a)||'9999')>(tDue(b)||'9999')?1:0;
   const allT=S.tasks.filter(passTask);
   if(UI.taskTab==='ver')return verTab(taskSegHTML(pend.length,done.length));
-  let h=capBarHTML(today)+'<div class="toolbar">'+taskSegHTML(pend.length,done.length)+
+  let h='<div class="toolbar">'+taskSegHTML(pend.length,done.length)+capChipHTML(today,'Hoje: ')+
     '<span class="sp"></span>'+(done.length?'<button class="btn sm ghost" data-a="tasks-clear-done">'+ic('trash',14)+' Excluir concluídas ('+done.length+')</button>':'')+'<button class="btn" data-a="paste-tasks" title="Colar várias tarefas de uma vez">'+ic('list',14)+' Colar lista</button><button class="btn '+(S.prefs.dens==='c'?'on':'')+'" data-a="dens" title="Densidade compacta" aria-pressed="'+(S.prefs.dens==='c')+'">'+ic('list',14)+' Compacto</button><button class="btn primary" data-a="new-task">'+ic('plus',15)+' Nova tarefa</button></div>'+
     '<div class="nfbar tfbar"><label class="nfsel"><span>Categoria</span><select id="tcatSel"><option value="">Todas</option>'+catTreeOpts(UI.tcat,id=>{const c=catDesc(id);return allT.filter(t=>!t.done&&c.indexOf(t.catId)>=0).length;})+'</select></label>'+
     '<label class="nfsel"><span>Agrupar por</span><select id="tgrpSel">'+T_GRPS.map(x=>'<option value="'+x[0]+'" '+(mode===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select></label></div>';
@@ -15885,9 +15895,11 @@ function capLoad(d){
   const rv=reviewList(d,d).filter(r=>!r.done).reduce((x,r)=>x+Math.max(0,r.min-(r.spent||0)),0);
   return {ev:ev,tk:tk,rv:rv,total:ev+tk+rv};
 }
-function capBarHTML(d){
-  const L=capLoad(d),cap=capMin(),over=L.total>cap,pct=Math.min(100,Math.round(L.total/cap*100));
-  return '<div class="capbar '+(over?'over':'')+'" title="Eventos '+hm(L.ev)+' | tarefas '+hm(L.tk)+' | revisões '+hm(L.rv)+'"><div class="capbar-top"><span class="muted small">Carga de '+(d===todayISO()?'hoje':fmtDM(d))+'</span><b>'+hm(L.total)+' / '+hm(cap)+' disponíveis</b>'+(over?'<span class="capbar-warn">Sobrecarga de '+hm(L.total-cap)+'</span>':'')+'</div><div class="capbar-track"><i style="width:'+pct+'%"></i></div></div>';
+// selo pequeno ao lado do título ("2h de 8h"); ao tocar mostra a divisão da carga no mesmo balão do "?"
+function capChipHTML(d,pre){
+  const L=capLoad(d),cap=capMin(),over=L.total>cap;
+  const tip='Carga de '+(d===todayISO()?'hoje':fmtDM(d))+': eventos '+hm(L.ev)+' | tarefas '+hm(L.tk)+' | revisões '+hm(L.rv)+'. Disponível: '+hm(cap)+(over?'. Sobrecarga de '+hm(L.total-cap)+'.':'.');
+  return '<button type="button" class="capchip'+(over?' over':'')+'" data-a="hint" data-t="'+esc(tip)+'" aria-expanded="false" aria-label="'+esc(tip)+'">'+(pre||'')+hm(L.total)+' de '+hm(cap)+(over?' | sobrecarga':'')+'</button>';
 }
 // tarefas recorrentes e dependências
 const REP_WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -15941,24 +15953,33 @@ function pmTick(){
 }
 setInterval(pmTick,1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pmTick();});
+function pmFocusName(c){
+  if(c.rvKey){const r=reviewList(addISO(todayISO(),-45),addISO(todayISO(),60)).find(x=>x.key===c.rvKey);if(r)return 'Revisão: '+r.theme;}
+  if(c.actId){const a=actById(c.actId);if(a)return aT(a);}
+  if(c.taskId){const t=taskById(c.taskId);if(t)return t.title;}
+  return c.title||'';
+}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('pmmore'))UI.pmMore=d.open;},true);
 function pmHTML(){
   const p=pmGet(),c=p.cur,flow=c.phase==='flow',left=flow?pmElapsed(c):pmLeft(p),tot=flow?3600:pmDur(p,c.phase),circ=2*Math.PI*54;
   const tasks=S.tasks.filter(t=>!t.done||t.id===c.taskId);
   const rvToday=reviewList(addISO(todayISO(),-6),todayISO()).filter(r=>!r.done&&r.kind==='rv');
   const subs=pmSubs(p),dn=subs.filter(s=>s.done).length;
   const today=p.log.filter(e=>e.d===todayISO()),mins=today.reduce((s,e)=>s+e.min,0);
-  const cur=c.taskId&&taskById(c.taskId);
-  return '<section class="card pmc" data-ph="'+c.phase+'"><div class="phead"><h3>'+ic('clock',17)+' Pomodoro</h3><span class="muted small">'+today.length+(today.length===1?' Ciclo':' Ciclos')+' Hoje | '+mins+' Min</span></div>'+
+  const cur=c.taskId&&taskById(c.taskId),fname=pmFocusName(c);
+  return '<section class="card pmc" data-ph="'+c.phase+'"><div class="phead"><h3>'+ic('clock',17)+' Pomodoro</h3>'+statSpan([[today.length,nPl(today.length,'ciclo','ciclos')+' hoje'],[mins,mins+' min']])+'</div>'+
     '<div class="seg pmseg">'+PM_PHASES.map(x=>'<button type="button" class="'+(c.phase===x[0]?'on':'')+'" data-a="pm-phase" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
     '<div class="pmdial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="bg"/><circle id="pmRing" cx="60" cy="60" r="54" class="fg" transform="rotate(-90 60 60)" style="stroke-dasharray:'+circ.toFixed(1)+';stroke-dashoffset:'+(circ*(1-(tot-left)/tot)).toFixed(1)+'"/></svg><div class="pmt"><b id="pmTime">'+pmFmt(left)+'</b><span>'+PM_PHASES.find(x=>x[0]===c.phase)[1]+'</span></div></div>'+
     '<div class="addrow pmbtns"><button class="btn primary" data-a="pm-toggle">'+(c.running?'Pausar':(flow?(pmElapsed(c)>0?'Continuar':'Iniciar'):(left<tot?'Continuar':'Iniciar')))+'</button><button class="btn" data-a="pm-reset">Reiniciar</button>'+(c.phase==='flow'?'<button class="btn" data-a="pm-flow-end">Encerrar e sugerir pausa</button>':'<button class="btn" data-a="pm-skip">Pular</button>')+'</div>'+
+    (fname?'<div class="pmfocus">Em foco: <b>'+esc(fname)+'</b></div>':'')+
+    '<details class="pmcfg pmmore"'+(UI.pmMore?' open':'')+'><summary>Foco, subtarefas e tempos'+(subs.length?' <span class="count">'+dn+'/'+subs.length+'</span>':'')+'</summary>'+
     pmSelectHTML(p)+
     (pmLinked(c)?'':'<label class="f"><input type="text" data-pm="title" value="'+esc(c.title)+'" placeholder="Foco livre" aria-label="Foco" autocomplete="off"></label>')+
     '<div class="pmsubs"><div class="sechead" style="margin:6px 0">Subtarefas <span class="count">'+dn+'/'+subs.length+'</span></div>'+
     subs.map(s=>'<div class="pmsub '+(s.done?'done':'')+'"><button class="chk sm '+(s.done?'on':'')+'" data-a="pm-sub" data-id="'+s.id+'" aria-label="Concluir subtarefa">'+ic('check',12)+'</button><span>'+esc(s.t)+'</span><button class="icon-btn sm" data-a="pm-subdel" data-id="'+s.id+'" aria-label="Remover subtarefa">'+ic('x',13)+'</button></div>').join('')+
     '<div class="addrow"><input type="text" id="pmSubNew" placeholder="Nova subtarefa" autocomplete="off"><button class="btn sm primary" data-a="pm-addsub">'+ic('plus',14)+' Adicionar</button></div>'+
     (cur&&subs.length&&dn===subs.length&&!cur.done?'<button class="btn sm" data-a="pm-finish-task">'+ic('check',14)+' Concluir a tarefa "'+esc(cur.title)+'"</button>':'')+'</div>'+
-    '<details class="pmcfg"><summary>Ajustar Tempos</summary><div class="pmcfgg">'+[['focus','Foco (min)'],['short','Pausa Curta (min)'],['long','Pausa Longa (min)'],['every','Pausa Longa a Cada (ciclos)']].map(x=>'<label class="f"><span>'+x[1]+'</span><input type="number" min="1" max="180" data-pmc="'+x[0]+'" value="'+p.cfg[x[0]]+'"></label>').join('')+'</div></details></section>';
+    '<div class="pmcfgg">'+[['focus','Foco (min)'],['short','Pausa Curta (min)'],['long','Pausa Longa (min)'],['every','Pausa Longa a Cada (ciclos)']].map(x=>'<label class="f"><span>'+x[1]+'</span><input type="number" min="1" max="180" data-pmc="'+x[0]+'" value="'+p.cfg[x[0]]+'"></label>').join('')+'</div></details></section>';
 }
 Object.assign(ACT,{
   'pm-flow-end'(){const p=pmGet(),c=p.cur;if(c.phase!=='flow')return;const mnt=Math.round(pmElapsed(c)/60);
@@ -16060,8 +16081,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 /* ----- Painel: revisões de hoje (no lugar da árvore) ----- */
 function rvWidgetHTML(){
   const T=todayISO(),l=reviewList(addISO(T,-6),T).filter(r=>!r.done&&r.kind==='rv'),mn=l.reduce((a,r)=>a+Math.max(0,r.min-r.spent),0);
-  return '<section class="card gmc"><div class="phead"><h3>'+ic('repeat',17)+' Revisões de hoje</h3><span class="muted small">'+(l.length?l.length+(l.length===1?' pendente | ':' pendentes | ')+mn+' min':'em dia')+'</span></div>'+
-    (l.length?l.slice(0,6).map(r=>'<div class="rwrow"><button class="chk sm" data-a="rv-done" data-k="'+esc(r.key)+'" aria-label="Marcar como feita">'+ic('check',12)+'</button><span class="rwn">D+'+r.n+'</span><b>'+esc(r.theme)+'</b><span class="muted small">'+r.min+' min</span></div>').join('')+(l.length>6?'<button class="btn sm ghost" data-a="tab" data-v="revisoes">Ver todas ('+l.length+')</button>':''):'<div class="muted small" style="padding:8px 0">Nenhuma revisão pendente.</div>')+'</section>';
+  if(!l.length)return '';
+  return '<section class="card gmc"><div class="phead"><h3>'+ic('repeat',17)+' Revisões de hoje</h3><span class="muted small">'+l.length+(l.length===1?' pendente | ':' pendentes | ')+mn+' min</span></div>'+
+    (l.length?l.slice(0,6).map(r=>'<div class="rwrow"><button class="chk sm" data-a="rv-done" data-k="'+esc(r.key)+'" aria-label="Marcar como feita">'+ic('check',12)+'</button><span class="rwn">D+'+r.n+'</span><b>'+esc(r.theme)+'</b><span class="muted small">'+r.min+' min</span></div>').join('')+(l.length>6?'<button class="btn sm ghost" data-a="tab" data-v="revisoes">Ver todas ('+l.length+')</button>':''):'')+'</section>';
 }
 
 function renderPainel(){
@@ -16070,22 +16092,23 @@ function renderPainel(){
   const meals=S.meals.filter(m=>m.date===t&&!(m.st==='eaten'||m.done)).sort(cmpMeal);
   const low=lowStock();
   const bills=finEvents(addISO(t,-30),end).filter(e=>e.kind==='out'&&!e.paid);
-  const sec=(ico,title,n,body)=>'<section class="card" style="padding:14px 16px;margin-bottom:14px"><div class="phead" style="margin-bottom:6px"><h3>'+ic(ico,17)+' '+title+'</h3><span class="mst s-buy">'+n+'</span></div>'+body+'</section>';
+  const side=[];
+  const sec=(ico,title,n,body)=>'<section class="card psec"><div class="phead" style="margin-bottom:6px"><h3>'+ic(ico,17)+' '+title+'</h3><span class="mst s-buy">'+n+'</span></div>'+body+'</section>';
   const paces=S.dates.map(d=>({d:d,p:paceFor(d)})).filter(x=>x.p&&x.p.days<=90).sort((a,b)=>a.d.date<b.d.date?-1:1);
   if(paces.length)H.push(sec('target','Ritmo para as provas',paces.length,paces.map(x=>'<div class="pacerow" data-a="view-date" data-id="'+x.d.id+'" role="button" tabindex="0"><b>'+esc(x.d.title)+'</b><span class="muted small">'+esc(x.p.text)+'</span></div>').join('')));
   const dTxt=diaryOf(t);
   H.push('<section class="card" style="padding:12px 16px;margin-bottom:14px">'+diaryBoxHTML(t)+'</section>');
   const bagCard=packHTML(t,occurrences(t,t).filter(o=>!o.done&&!o.act.shop));
-  if(bagCard)H.unshift(bagCard.replace('Para levar neste dia','Mochila de hoje'));
+  if(bagCard)side.push(bagCard.replace('Para levar neste dia','Mochila de hoje'));
   const mss=missList();
   if(mss.length)H.push(sec('clock','Eventos pendentes',mss.length,mss.slice(0,5).map(pendRowHTML).join('')+(mss.length>5?'<button class="btn sm ghost" data-a="pend-open">Ver todos ('+mss.length+')</button>':'')));
   if(tasks.length)H.push(sec('tasks','Tarefas de hoje',tasks.length,tasks.map(taskRow).join('')));
   if(meals.length)H.push(sec('chef','Refeição planejada para hoje',meals.length,meals.map(m=>'<div class="mrow2" data-a="ml-open" data-id="'+m.id+'" role="button" tabindex="0"><span class="muted small">'+esc(slotBy(m.slot).l)+' | '+esc(slotBy(m.slot).t)+'</span><b>'+esc(mealTitle(m))+'</b>'+mstChip(mealLabel(m))+mealNextBtn(m)+'</div>').join('')));
   if(low.length)H.push(sec('bag','Estoque crítico',low.length,low.map(x=>{const p=pantryOf(x.ing.id);return '<div class="crow tn" style="--tn:'+ingCol(x.ing)+'"><span class="lki">'+ic('bag',16)+'</span><div class="cprev"><b>'+esc(x.ing.name)+'</b><span class="muted small">restam '+fmtQty(x.qty,x.ing.unit)+' | mínimo '+fmtQty(x.min,x.ing.unit)+'</span></div>'+(p?'<button class="icon-btn sm" data-a="pa-use" data-id="'+p.id+'" aria-label="Registrar consumo" title="Registrar consumo">'+ic('minus',15)+'</button>':'')+'</div>';}).join('')+'<div style="margin-top:8px"><button class="btn sm primary" data-a="goto-mercado">'+ic('cart',14)+' Abrir lista de mercado</button></div>'));
-  if(bills.length)H.push(sec('wallet','Contas que vencem nesta semana',bills.length,bills.map(e=>finRow(e)).join('')));
-  const d=parseISO(t);
-  return '<div class="painel"><h2 class="vt" style="margin:0 0 4px">Hoje, '+WDL[d.getDay()]+' '+fmtDM(t)+'</h2>'+capBarHTML(t)+NC.cardHTML()+rmPainelHTML()+
-    '<div class="pmgrid">'+pmHTML()+rvWidgetHTML()+'</div>'+
+  if(bills.length)side.push(sec('wallet','Contas que vencem nesta semana',bills.length,bills.map(e=>finRow(e)).join('')));
+  const d=parseISO(t),sideH=[rvWidgetHTML()].concat(side).filter(Boolean);
+  return '<div class="painel"><div class="painelhead"><h2 class="vt">Hoje, '+WDL[d.getDay()]+' '+fmtDM(t)+'</h2>'+capChipHTML(t)+'</div>'+NC.cardHTML()+rmPainelHTML()+
+    '<div class="pmgrid'+(sideH.length?'':' solo')+'">'+pmHTML()+(sideH.length?'<div class="pmside">'+sideH.join('')+'</div>':'')+'</div>'+
     (H.length?H.join(''):'<div class="empty">Nada exige ação agora.<br><button class="btn" data-a="tab" data-v="semana">'+ic('calendar',15)+' Ver a semana</button></div>')+'</div>';
 }
 
@@ -16400,6 +16423,10 @@ const NC={
   // convite discreto no Painel para ativar os avisos (some ao ativar ou dispensar)
   cardHTML(){
     if(!window.Notification||Notification.permission!=='default'||S.prefs.ncAsk===false)return '';
+    // uma única vez neste aparelho (e durante esta visita); depois o convite fica no sino e em Ajustes > Notificações
+    if(this.askSeen==null)this.askSeen=LS.get('rotina_ncask')==='1';
+    if(this.askSeen&&!this.askNow)return '';
+    if(!this.askSeen){LS.set('rotina_ncask','1');this.askSeen=true;this.askNow=true;}
     return '<div class="card ncask">'+ic('bell',18)+'<div><b>Ative os avisos</b><div class="muted small">Lembretes de eventos, tarefas, hábitos e contas, inclusive com o app fechado.</div></div><button class="btn primary sm" data-a="nc-enable">Ativar</button><button class="icon-btn sm" data-a="nc-dismiss" aria-label="Dispensar">'+ic('x',14)+'</button></div>';
   }
 };
