@@ -4,17 +4,17 @@
 @font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/poppins-600.woff2) format('woff2')}
 
 /* claro (igual ao app) */
-:root{--bg:#F8FAFC;--soft:#EEF2F7;--card:#FFFFFF;--line:#E8ECF2;--line2:#F0F3F8;--line3:#D9DFE8;--tx:#18203A;--mut:#5B6478;--mut2:#8A93A6;
-  --acc:#3B57C9;--accs:#E8EDFB;--ink:#1E2A5A;--ok:#8FD0B0;--okd:#2F8F63;--r:18px;--tna:15%;
+:root{--bg:#FFF9F5;--soft:#F7F2EE;--card:#FFFFFF;--line:#EDE6E0;--line2:#F4EFEB;--line3:#DDD4CC;--tx:#1A1A1A;--mut:#5F5953;--mut2:#8C857E;
+  --acc:#C23D00;--accs:#FFF1EA;--ink:#1A1A1A;--ok:#8FD0B0;--okd:#2F8F63;--r:18px;--tna:15%;
   --sh:0 1px 2px rgba(24,32,58,.05),0 6px 18px rgba(24,32,58,.06);
   --due-bg:#F0F2F6;--due-tx:var(--mut);--late-bg:#FBE0E0;--late-tx:#A64448;--today-bg:#FFE4C7;--today-tx:#8A4A10;
   --font:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color-scheme:light}
 /* escuro (igual ao app): automático pelo sistema, ou o que estiver escolhido no app (data-theme) */
 :root[data-theme="dark"]{--bg:#0F1218;--soft:#181C25;--card:#171B24;--line:#242936;--line2:#1E2330;--line3:#323949;--tx:#E8EBF3;--mut:#A4ACBD;--mut2:#7C8599;
-  --acc:#93ABFF;--accs:#252E52;--ink:#E8EBF3;--ok:#3E8F6A;--okd:#5FD39D;--tna:26%;--sh:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.28);
+  --acc:#FF8A4D;--accs:#33211A;--ink:#E8EBF3;--ok:#3E8F6A;--okd:#5FD39D;--tna:26%;--sh:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.28);
   --due-bg:#262A34;--late-bg:#43211F;--late-tx:#FF9E9E;--today-bg:#4A3217;--today-tx:#FFC98F;color-scheme:dark}
 @media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0F1218;--soft:#181C25;--card:#171B24;--line:#242936;--line2:#1E2330;--line3:#323949;--tx:#E8EBF3;--mut:#A4ACBD;--mut2:#7C8599;
-  --acc:#93ABFF;--accs:#252E52;--ink:#E8EBF3;--ok:#3E8F6A;--okd:#5FD39D;--tna:26%;--sh:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.28);
+  --acc:#FF8A4D;--accs:#33211A;--ink:#E8EBF3;--ok:#3E8F6A;--okd:#5FD39D;--tna:26%;--sh:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.28);
   --due-bg:#262A34;--late-bg:#43211F;--late-tx:#FF9E9E;--today-bg:#4A3217;--today-tx:#FFC98F;color-scheme:dark}}
 
 *{box-sizing:border-box;margin:0}
