@@ -5,8 +5,14 @@ const API_KEY = 'AIzaSyBU4owCJwloUlcfTP-cOeHjEo5hyzMH2tU';
 const FB_KEY = 'hRM2z3YEF6yPtTwKQyFMIAQs551d6Jwh';
 const BASE = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/rotina/';
 
-const VERSION = 'v111';
+const VERSION = 'v112';
 const CACHE = 'rotina-app-' + VERSION;
+// Fontes (fonts/*.woff2): cache próprio que NÃO é recriado a cada versão do app, então uma atualização não baixa tudo de novo.
+// Se algum arquivo de fonte for substituído, troque o número abaixo.
+const FONTS = 'rotina-fonts-1';
+const FONT_BASE = new URL('fonts/', self.registration.scope).href; // só a pasta fonts/ do app (w/fonts/ dos widgets continua no cache versionado)
+// o que o site usa por padrão fica guardado já na instalação; o resto (Averia, Montserrat…) entra no cache na primeira vez que é usado
+const FONT_NOW = ['poppins-400', 'poppins-500', 'poppins-600', 'poppins-700', 'poppins-400i', 'poppins-700i'].map((n) => 'fonts/' + n + '.woff2');
 const META = 'rotina-meta'; // dados dos widgets e avisos recebidos com o app fechado
 const FRONTS = ['painel', 'semana', 'tarefas', 'habitos', 'notas', 'fin'];
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon.svg', 'icons/favicon-light.svg', 'icons/favicon-dark.svg', 'icons/favicon-32.png', 'icons/favicon-32-dark.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/badge-96.png',
@@ -15,11 +21,13 @@ const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon.svg', 'icons
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(CACHE);
   await Promise.all(SHELL.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+  const f = await caches.open(FONTS);
+  await Promise.all(FONT_NOW.map(async (u) => { if (!(await f.match(u))) await f.add(u).catch(() => {}); }));
   // na primeira instalação assume na hora; nas seguintes espera o usuário tocar em "Atualizar"
   if (!self.registration.active) self.skipWaiting();
 })()));
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k.startsWith('rotina-app-') && k !== CACHE) await caches.delete(k);
+  for (const k of await caches.keys()) if ((k.startsWith('rotina-app-') && k !== CACHE) || (k.startsWith('rotina-fonts-') && k !== FONTS)) await caches.delete(k);
   await self.clients.claim();
 })()));
 
@@ -33,6 +41,14 @@ async function networkFirst(req) {
   } catch (err) {
     return (await c.match(req, { ignoreSearch: true })) || (await c.match('index.html')) || Response.error();
   }
+}
+// fontes: o que está no cache não muda (o nome do arquivo é fixo), então não baixa de novo; se faltar, busca e guarda
+async function fontFirst(req) {
+  const c = await caches.open(FONTS), hit = (await c.match(req)) || (await caches.match(req));
+  if (hit) return hit;
+  const r = await fetch(req);
+  if (r && r.ok) c.put(req, r.clone());
+  return r;
 }
 async function cacheFirst(req) {
   const c = await caches.open(CACHE), hit = await c.match(req);
@@ -51,6 +67,7 @@ self.addEventListener('fetch', (e) => {
   const wd = u.origin === location.origin && u.pathname.match(/\/w\/data\/(\w+)\.json$/);
   if (wd) { e.respondWith(widgetData(wd[1]).then((d) => new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json' } }))); return; }
   if (u.origin === location.origin) {
+    if (req.url.startsWith(FONT_BASE) && /\.woff2$/.test(u.pathname)) { e.respondWith(fontFirst(req)); return; }
     if (req.mode === 'navigate' || /\.(html|webmanifest)$/.test(u.pathname) || u.pathname.endsWith('/')) e.respondWith(networkFirst(req));
     else e.respondWith(cacheFirst(req));
     return;
