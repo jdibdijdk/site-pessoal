@@ -1,15 +1,20 @@
-// Padrões do JS (itens 21, 22, 23, 25 e 26 do plano de limpeza). Não abre o navegador: lê o script do index.html e confere que
+// Padrões do JS (itens 21 a 27 do plano de limpeza). Não abre o navegador: lê o script do index.html e confere que
 //  1) todo cabeçalho de janela com título e botão de fechar vem de modalHead() (nada de <div class="fh"><h2> escrito à mão);
 //  2) todo estado vazio vem de emptyState() (nada de <div class="empty"> escrito à mão);
 //  3) só o objeto LS lê e grava no localStorage (a única exceção é a leitura do tema no <head>, que roda antes de o script carregar);
 //  4) todo texto de aviso (toast, toastUndo, avisa) vem do catálogo MSG, que tem um só tom de voz (ponto final, sem exclamação,
 //     aspas curvas, falha em primeira pessoa) e nenhuma mensagem sem uso;
 //  5) todo nome de ação (data-a) é ENTIDADE-VERBO em minúsculas com hífen (task-del, modal-close), cada nome vale para uma ação só,
-//     todo data-a escrito no código tem ação no ACT e nenhuma ação nova fica sem botão que a dispare.
+//     todo data-a escrito no código tem ação no ACT e nenhuma ação nova fica sem botão que a dispare;
+//  6) os ouvintes de click, keydown, input e change do document entram pelo despachante ON (ON.click(e=>{…})), na ordem do cadastro, e
+//     quem salva e redesenha chama commit() em vez de save(); renderMain(); (o despachante e o commit() têm o teste "despachantes").
 // Se um teste falhar, use a função existente em vez de escrever o trecho de novo; cabeçalho com outra estrutura (subtítulo, vários
 // botões, ícone) pode continuar escrito à mão, desde que não comece com <div class="fh"><h2>. Aviso novo: escreva a frase em MSG
 // (texto fixo = string; com partes que mudam = função) e chame toast(MSG.nome).
 // Ação nova: nome ENTIDADE-VERBO (nota-del, não del-nota), uma vez só no ACT, e um botão com data-a="esse-nome".
+// Ouvinte novo no document: ON.click(e=>{…}) (ou keydown, input, change), nunca document.addEventListener('click', …).
+// Salvou e a tela precisa mudar: commit() (miolo), commit('rerender') (abas, filtros e janela aberta), commit('closeModal') (fecha a janela
+// depois de salvar) ou commit('closeModal rerender').
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -274,5 +279,75 @@ const novosMortos = semDisparador.filter((k) => !SEM_DISPARADOR.includes(k));
 R.ok('toda ação nova tem quem a dispare (um data-a, um atalho ou uma chamada); sem isso é código morto', novosMortos.length === 0, uma(novosMortos, 8));
 const resolvidos = SEM_DISPARADOR.filter((k) => !definidas.has(k) || aparicoesFora(k) > 0);
 R.ok('a lista de ações sem disparador só encolhe (hoje ' + SEM_DISPARADOR.length + '): tire daqui o que ganhou botão ou foi apagado', resolvidos.length === 0, uma(resolvidos, 8));
+
+// ---- 6) EVENTOS E GRAVAÇÃO: um despachante por tipo de evento e commit() (itens 24 e 27)
+// Os ouvintes de click, keydown, input e change do document entram pelo despachante ON (ON.click(e=>{…}), seção 1 do script): rodam na
+// ordem do cadastro, um de cada vez, e um que falha não derruba os outros. Só ficam de fora os de captura (3º argumento true), que
+// precisam chegar antes de tudo. E quem salva e redesenha chama commit() em vez de save(); renderMain();, que sempre salva primeiro.
+// Nenhuma das duas trocas muda o que o app faz; o teste existe para ninguém voltar ao jeito solto sem perceber.
+const f6 = fichas(js);
+const eh = (k, t, v) => !!f6[k] && f6[k].t === t && (v === undefined || f6[k].v === v);
+const EVENTOS = ['click', 'keydown', 'input', 'change'];
+function contaArgs(k) { // k = posição do "(" de uma chamada: quantos argumentos ela tem (vírgulas do nível 1, mais um)
+  let d = 0, n = 1;
+  for (let j = k; j < f6.length; j++) {
+    const x = f6[j];
+    if (x.t !== 'p') continue;
+    if ('([{'.includes(x.v)) d++;
+    else if (')]}'.includes(x.v)) { d--; if (d === 0) return n; }
+    else if (x.v === ',' && d === 1) n++;
+  }
+  return 0;
+}
+const ouvintes = []; // document.addEventListener('click', …) e window.addEventListener('keydown', …), com o número de argumentos
+for (let k = 0; k + 4 < f6.length; k++) {
+  if ((eh(k, 'i', 'document') || eh(k, 'i', 'window')) && !eh(k - 1, 'p', '.') && eh(k + 1, 'p', '.') && (eh(k + 2, 'i', 'addEventListener') || eh(k + 2, 'i', 'removeEventListener')) && eh(k + 3, 'p', '(') && eh(k + 4, 's') && EVENTOS.includes(f6[k + 4].v)) {
+    ouvintes.push({ alvo: f6[k].v, acao: f6[k + 2].v === 'addEventListener' ? 'add' : 'rem', tipo: f6[k + 4].v, args: contaArgs(k + 3), pos: f6[k].i });
+  }
+}
+const soltos6 = ouvintes.filter((o) => o.args < 3);
+R.ok('nenhum ouvinte de click, keydown, input ou change ligado direto no document ou na window: use ON.click(…) e ON.off(…)', soltos6.length === 0, uma(soltos6.map((o) => o.alvo + ' ' + o.tipo + '@' + linhaDe(js, o.pos)), 8));
+const CAPTURAS = ['document add click', 'document add keydown', 'window add keydown'];
+const capturas = ouvintes.filter((o) => o.args >= 3).map((o) => o.alvo + ' ' + o.acao + ' ' + o.tipo).sort();
+R.ok('só ficam fora do ON os 3 ouvintes de captura de sempre (' + CAPTURAS.join(', ') + ')', JSON.stringify(capturas) === JSON.stringify(CAPTURAS), capturas.join(' | '));
+const usosON = []; // ON.nome(
+for (let k = 0; k + 3 < f6.length; k++) if (eh(k, 'i', 'ON') && !eh(k - 1, 'p', '.') && eh(k + 1, 'p', '.') && eh(k + 2, 'i') && eh(k + 3, 'p', '(')) usosON.push({ nome: f6[k + 2].v, pos: f6[k].i });
+const defON = js.indexOf('const ON=(function(){');
+R.ok('o despachante ON existe, com uma lista para click, keydown, input e change, antes do primeiro uso',
+  defON >= 0 && /const listas=\{click:\[\],keydown:\[\],input:\[\],change:\[\]\}/.test(js.slice(defON, defON + 400)) && usosON.every((u) => u.pos > defON));
+const registrosON = usosON.filter((u) => EVENTOS.includes(u.nome));
+const estranhosON = usosON.filter((u) => !EVENTOS.includes(u.nome) && u.nome !== 'off');
+R.ok('ON só tem click, keydown, input, change e off (nada de ON.outraCoisa)', estranhosON.length === 0, uma(estranhosON.map((u) => 'ON.' + u.nome + '@' + linhaDe(js, u.pos)), 8));
+R.ok('os ouvintes do document passam pelo ON (mais de 80 cadastros; hoje ' + registrosON.length + ')', registrosON.length > 80);
+R.ok('ninguém usa stopImmediatePropagation: o ON chama um ouvinte depois do outro e não o respeitaria', !f6.some((x) => x.t === 'i' && x.v === 'stopImmediatePropagation'));
+const defsCommit = [];
+for (let k = 0; k + 2 < f6.length; k++) if (eh(k, 'i', 'function') && eh(k + 1, 'i', 'commit') && eh(k + 2, 'p', '(')) defsCommit.push(k);
+R.ok('commit() existe, definido uma vez só', defsCommit.length === 1);
+const usosCommit = []; // commit(), commit('rerender'), … (batch.commit() do Firestore é outra coisa: vem depois de um ponto)
+for (let k = 0; k + 2 < f6.length; k++) {
+  if (eh(k, 'i', 'commit') && !eh(k - 1, 'p', '.') && !eh(k - 1, 'i', 'function') && eh(k + 1, 'p', '(')) {
+    usosCommit.push({ forma: eh(k + 2, 'p', ')') ? '' : eh(k + 2, 's') && eh(k + 3, 'p', ')') ? f6[k + 2].v : null, pos: f6[k].i });
+  }
+}
+const FORMAS_COMMIT = ['', 'rerender', 'closeModal', 'closeModal rerender'];
+const formaRuim = usosCommit.filter((u) => u.forma === null || !FORMAS_COMMIT.includes(u.forma));
+R.ok('toda chamada commit(…) usa uma das 4 formas (commit(), \'rerender\', \'closeModal\', \'closeModal rerender\'): ' + usosCommit.length + ' hoje, mais de 300',
+  usosCommit.length > 300 && formaRuim.length === 0, uma(formaRuim.map((u) => 'linha ' + linhaDe(js, u.pos)), 8));
+const escondem = []; // commit ou ON declarados de novo (parâmetro, const, let) esconderiam o de verdade dentro daquela função
+for (let k = 0; k < f6.length; k++) {
+  if (eh(k, 'i', 'commit') && !eh(k - 1, 'p', '.') && !eh(k + 1, 'p', '(')) escondem.push('commit@' + linhaDe(js, f6[k].i));
+  if (eh(k, 'i', 'ON') && !eh(k - 1, 'p', '.') && !(eh(k + 1, 'p', '.') || (eh(k - 1, 'i', 'const') && eh(k + 1, 'p', '=') && f6[k].i === defON + 6))) escondem.push('ON@' + linhaDe(js, f6[k].i));
+}
+R.ok('commit e ON não são declarados de novo como variável ou parâmetro (esconderiam o de verdade dentro da função)', escondem.length === 0, uma(escondem, 8));
+const casais = []; // save(); [closeModal();] renderMain()/rerender(); como instruções vizinhas
+for (let k = 0; k + 5 < f6.length; k++) {
+  if (!(eh(k, 'i', 'save') && eh(k + 1, 'p', '(') && eh(k + 2, 'p', ')') && eh(k + 3, 'p', ';')) || eh(k - 1, 'p', '.')) continue;
+  const antes = f6[k - 1];
+  if (antes && !(antes.t === 'p' && ';{}:'.includes(antes.v))) continue; // "if(x)save();" ou "else save();": o redesenho seguinte não é do mesmo bloco
+  let j = k + 4;
+  if (eh(j, 'i', 'closeModal') && eh(j + 1, 'p', '(') && eh(j + 2, 'p', ')') && eh(j + 3, 'p', ';')) j += 4;
+  if ((eh(j, 'i', 'renderMain') || eh(j, 'i', 'rerender')) && eh(j + 1, 'p', '(') && eh(j + 2, 'p', ')') && eh(j + 3, 'p', ';')) casais.push(f6[k].i);
+}
+R.ok('nenhum "save(); renderMain();" escrito à mão (nem com rerender, nem com closeModal no meio): use commit()', casais.length === 0, 'linhas: ' + uma(casais.map((p) => linhaDe(js, p)), 8));
 
 R.resumo();
