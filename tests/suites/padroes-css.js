@@ -1,8 +1,9 @@
-// Padrões do CSS (itens 14 a 18 do plano de limpeza). Não abre o navegador: lê o bloco <style> principal do index.html e confere que
+// Padrões do CSS (itens 13 a 18 do plano de limpeza). Não abre o navegador: lê o bloco <style> principal do index.html e confere que
 //  1) raios de borda, sombras de elevação e tempos de transição vêm dos tokens do :root (--r-*, --sh-*, --t*);
 //  2) z-index solto na página usa as camadas nomeadas (--z-*), em ordem crescente, e dentro de um componente só vale de -1 a 10;
 //  3) os pontos de quebra (@media de largura) são só os da lista abaixo;
-//  4) todo var(--r-*, --sh-*, --t*, --z-*) usado existe no :root (erro de digitação some sem avisar no CSS).
+//  4) todo var(--r-*, --sh-*, --t*, --z-*, --fs-*) usado existe no :root (erro de digitação some sem avisar no CSS);
+//  5) o tamanho do texto, em px, só vem da escala --fs-* (nada de font-size: 12.5px solto, nem no CSS nem no style="" do JS).
 // Se um teste falhar por um valor novo, use um token ou uma camada existente; se o valor novo for mesmo necessário, acrescente-o ao :root
 // (e ao comentário "PONTOS DE QUEBRA", no caso de @media) junto com a mudança.
 'use strict';
@@ -33,9 +34,9 @@ const camadas = [...raizes.matchAll(/(--z-[\w-]+)\s*:\s*(\d+)/g)].map((m) => ({ 
 
 // ---- 4) todo token da escala que é usado existe
 const usados = new Map();
-for (const m of css.matchAll(/var\(\s*(--(?:r|sh|t|z|ease)(?:-[\w-]+)?)\s*[,)]/g)) usados.set(m[1], (usados.get(m[1]) || 0) + 1);
+for (const m of css.matchAll(/var\(\s*(--(?:r|sh|t|z|ease)(?:-[\w-]+)?|--fs-\d+)\s*[,)]/g)) usados.set(m[1], (usados.get(m[1]) || 0) + 1); // --fs sozinho é a saturação das cores das disciplinas, outra coisa
 const faltam = [...usados.keys()].filter((t) => !declarados.has(t));
-R.ok('todo token de raio, sombra, tempo e camada usado está declarado no :root', faltam.length === 0, 'sem declaração: ' + faltam.join(', '));
+R.ok('todo token de raio, sombra, tempo, camada e tamanho de texto usado está declarado no :root', faltam.length === 0, 'sem declaração: ' + faltam.join(', '));
 
 // ---- 1) raios, sombras e transições
 const SO_LITERAL = /^(0|50%|25%|1px|1\.5px|inherit)$/;
@@ -78,5 +79,18 @@ for (const m of css.matchAll(/@media\s*([^{]+)\{/g)) {
 R.ok('@media de largura só usa 480, 600, 760 (761), 900, 1100 e 1000 (e 761 a 1500 nas abas)', ruins.length === 0, uma(ruins, 6));
 console.log('pontos de quebra em uso: ' + Object.entries(contagem).sort().map(([k, v]) => k + ' ×' + v).join(', '));
 R.ok('o comentário "PONTOS DE QUEBRA" está no começo do CSS', /PONTOS DE QUEBRA/.test(html.slice(0, fim)), '');
+
+// ---- 5) escala tipográfica
+const escala = [...raizes.matchAll(/(--fs-(\d+))\s*:\s*([\d.]+)px/g)].map((m) => ({ nome: m[1], n: +m[2], px: +m[3] }));
+R.ok('os degraus --fs-N valem N px e estão em ordem crescente (' + escala.length + ' degraus)', escala.length >= 10 && escala.every((e, i) => e.n === e.px && (!i || e.n > escala[i - 1].n)), escala.map((e) => e.nome + '=' + e.px).join(' '));
+// o style="" escrito no JS também conta: confere o arquivo inteiro (os pop-ups de impressão usam pt e vw)
+const fsSoltos = [];
+for (const m of html.matchAll(/font-size\s*:\s*([\d.]+)px/g)) fsSoltos.push('linha ' + html.slice(0, m.index).split('\n').length + ': ' + m[1] + 'px');
+R.ok('font-size em px só vem de var(--fs-N): nada de 12.5px ou 17px solto, no CSS ou no JS', fsSoltos.length === 0, uma(fsSoltos, 6));
+const fsUsados = new Set([...html.matchAll(/var\(\s*(--fs-\d+)\s*[,)]/g)].map((m) => m[1]));
+const fsSemUso = escala.filter((e) => !fsUsados.has(e.nome)).map((e) => e.nome);
+R.ok('todo degrau da escala é usado em algum lugar (degrau sem uso sai do :root)', fsSemUso.length === 0, 'sem uso: ' + fsSemUso.join(', '));
+const fsFaltam = [...fsUsados].filter((n) => !escala.some((e) => e.nome === n));
+R.ok('todo var(--fs-N) usado no CSS e no JS existe na escala', fsFaltam.length === 0, 'sem declaração: ' + fsFaltam.join(', '));
 
 R.resumo();
