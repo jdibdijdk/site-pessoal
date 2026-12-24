@@ -5,7 +5,7 @@ const API_KEY = 'AIzaSyBU4owCJwloUlcfTP-cOeHjEo5hyzMH2tU';
 const FB_KEY = 'hRM2z3YEF6yPtTwKQyFMIAQs551d6Jwh';
 const BASE = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/rotina/';
 
-const VERSION = 'v115';
+const VERSION = 'v116';
 const CACHE = 'rotina-app-' + VERSION;
 // Fontes (fonts/*.woff2): cache próprio que NÃO é recriado a cada versão do app, então uma atualização não baixa tudo de novo.
 // Se algum arquivo de fonte for substituído, troque o número abaixo.
@@ -67,6 +67,11 @@ self.addEventListener('fetch', (e) => {
   const wd = u.origin === location.origin && u.pathname.match(/\/w\/data\/(\w+)\.json$/);
   if (wd) { e.respondWith(widgetData(wd[1]).then((d) => new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json' } }))); return; }
   if (u.origin === location.origin) {
+    // volta do login do Spotify (?code=...&state=...): código de uso único, não pode ir para o cache
+    if (req.mode === 'navigate' && ((u.searchParams.has('code') && u.searchParams.has('state')) || u.searchParams.has('error'))) {
+      e.respondWith(fetch(req).catch(() => caches.match('index.html').then((r) => r || Response.error())));
+      return;
+    }
     if (req.url.startsWith(FONT_BASE) && /\.woff2$/.test(u.pathname)) { e.respondWith(fontFirst(req)); return; }
     if (req.mode === 'navigate' || /\.(html|webmanifest)$/.test(u.pathname) || u.pathname.endsWith('/')) e.respondWith(networkFirst(req));
     else e.respondWith(cacheFirst(req));

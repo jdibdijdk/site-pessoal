@@ -3590,6 +3590,186 @@ html[data-theme="dark"] .warn{background:var(--cad-apoio);color:var(--tx)}
 .prn .ned td,.prn .ned th{border-color:var(--line3)}
 .prn .ned th{background:var(--soft);color:inherit;font-weight:600}
 .prn .ned tr:nth-child(even)>td{background:transparent}
+/* ==========================================================================
+   VINIL: toca-discos do Spotify (aba Vinil, na barra lateral em Execução) e disco no cabeçalho.
+   O toca-discos, o disco e o armário são objetos: mantêm a cor própria nos dois temas. O resto usa os tokens do site.
+   O layout responde à largura da própria aba (@container), não da janela, porque a barra lateral muda o espaço útil.
+   ========================================================================== */
+.vn{container:vn/inline-size;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;--vn-sig:#FC4F00;--vn-lac:#ece7db;--vn-esc:#1b1512;--vn-tq:38px;--vn-sh:clamp(140px,22vh,184px);
+  --vn-parede:linear-gradient(180deg,#FFF3EC,#FFE0D0);
+  --vn-s-capa:0 10px 18px -6px rgba(0,0,0,.45);--vn-s-prev:0 10px 22px rgba(0,0,0,.32);--vn-s-dica:0 4px 12px rgba(0,0,0,.35);
+  --vn-s-arm:inset 0 2px 0 rgba(255,255,255,.16),0 14px 22px -12px rgba(0,0,0,.55);
+  --vn-s-nicho:inset 0 14px 22px rgba(0,0,0,.62),inset 0 -3px 8px rgba(0,0,0,.5),inset 9px 0 14px rgba(0,0,0,.34),inset -9px 0 14px rgba(0,0,0,.34);
+  --vn-s-piso:inset 0 2px 0 rgba(255,255,255,.28),0 7px 10px -3px rgba(0,0,0,.5)}
+html[data-theme="dark"] .vn{--vn-parede:linear-gradient(180deg,#262a37,#191c25)}
+.vn[hidden]{display:none}
+.vn button{font:inherit}
+.vn>.toolbar{margin-bottom:0}
+.vn-status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* palco: a parede, a capa, o toca-discos e as faixas */
+.vn-palco{position:relative;display:grid;grid-template-columns:minmax(150px,190px) minmax(0,1.5fr) minmax(220px,1fr);grid-template-areas:"info deck list";gap:8px 26px;padding:22px 22px 16px;background:var(--vn-parede);overflow:hidden}
+.vn-info{grid-area:info;align-self:end;padding-bottom:6px;position:relative;z-index:2}
+.vn-capa{width:100%;aspect-ratio:1;background:var(--soft);box-shadow:var(--vn-s-capa);position:relative;border-radius:var(--r-xs)}
+.vn-capa img{width:100%;height:100%;object-fit:contain;display:block;border-radius:var(--r-xs)}
+.vn-capa::after{content:"";position:absolute;inset:0;border-radius:var(--r-xs);pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,0) 38%,rgba(0,0,0,.1))}
+.vn-txt h3{margin:12px 0 0;font-size:18px;font-weight:700;line-height:1.18;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vn-txt p{margin:3px 0 0;color:var(--mut);font-size:14px;line-height:1.3}
+.vn-txt nav{display:flex;flex-wrap:wrap;gap:0 14px}
+.vn-txt nav>*{min-height:30px;display:inline-flex;align-items:center;font-size:13.5px;color:var(--acc);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
+.vn-col{grid-area:deck;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;min-height:0;position:relative;z-index:1}
+.vn-area{container-type:size;display:grid;place-items:center;min-height:0;height:clamp(280px,46vh,420px)}
+.vn-deck{position:relative;width:min(100cqw,128cqh);aspect-ratio:640/500;touch-action:pan-y}
+.vn-deck>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vn-prato,.vn-disco{position:absolute;aspect-ratio:1}
+.vn-prato{left:6.875%;top:8%;width:64.375%}
+.vn-disco{left:8.4375%;top:10%;width:61.25%;cursor:pointer;border-radius:50%}
+.vn-prato canvas,.vn-disco canvas{width:100%;height:100%;display:block;will-change:transform}
+.vn-brilho{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,#fff0 0 5%,#ffffff38 11%,#fff0 18% 30%,#ffffff12 36%,#fff0 42% 54%,#ffffff30 61%,#fff0 69% 82%,#ffffff10 88%,#fff0 95%);-webkit-mask:radial-gradient(closest-side,#0000 var(--vn-ri,33%),#000 calc(var(--vn-ri,33%) + .6%) var(--vn-ro,99%),#0000 calc(var(--vn-ro,99%) + .5%));mask:radial-gradient(closest-side,#0000 var(--vn-ri,33%),#000 calc(var(--vn-ri,33%) + .6%) var(--vn-ro,99%),#0000 calc(var(--vn-ro,99%) + .5%))}
+#vn-topo{pointer-events:none}
+#vn-braco{pointer-events:auto;cursor:grab;touch-action:none}
+#vn-braco.on{cursor:grabbing}
+#vn-liga{pointer-events:auto;cursor:pointer}
+.vn-dica{position:absolute;z-index:4;padding:5px 9px;border-radius:var(--r-sm);background:var(--vn-esc);color:#fff;font-size:13px;line-height:1.25;pointer-events:none;transform:translate(-50%,-130%);max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:var(--vn-s-dica)}
+.vn-dica b{color:#FFB38A}
+.vn-ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px}
+.vn-ctl .btn{min-height:var(--vn-tq);min-width:148px;justify-content:center}
+.vn-ctl .icon-btn svg{width:20px;height:20px;fill:currentColor}
+.vn-ib[aria-pressed=true]{background:var(--accs);color:var(--acc)}
+.vn-tempo{font-size:14px;color:var(--mut);min-width:104px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vn-tempo b{color:var(--tx);font-weight:700}
+.vn-vol{display:flex;align-items:center;color:var(--mut)}
+.vn-vol svg{width:18px;height:18px;fill:currentColor;flex:none}
+.vn-giron{min-width:5.6em;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.vn input[type=range]{-webkit-appearance:none;appearance:none;width:80px;height:var(--vn-tq);background:none;margin:0 4px;cursor:pointer}
+.vn input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:var(--r-xs);background:var(--line3)}
+.vn input[type=range]::-moz-range-track{height:4px;border-radius:var(--r-xs);background:var(--line3)}
+.vn input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:20px;margin-top:-8px;border-radius:var(--r-xs);background:var(--vn-sig);border:0}
+.vn input[type=range]::-moz-range-thumb{width:12px;height:20px;border:0;border-radius:var(--r-xs);background:var(--vn-sig)}
+.vn-lista{grid-area:list;margin:0;padding:0;list-style:none;overflow-y:auto;min-height:0;align-self:stretch;scrollbar-width:thin;scrollbar-color:var(--line3) transparent;display:flex;flex-direction:column}
+.vn-lista::before,.vn-lista::after{content:"";margin:auto}
+.vn-lista li{flex:none;content-visibility:auto;contain-intrinsic-size:auto 40px}
+.vn-lista button{display:grid;grid-template-columns:3.1em minmax(0,1fr) auto;gap:0 10px;align-items:baseline;width:100%;min-height:var(--vn-tq);padding:4px 10px;text-align:left;border-radius:var(--r-sm);border:0;background:none;color:var(--tx);align-content:center;line-height:1.25;cursor:pointer}
+.vn-lista.h button{grid-template-columns:4.2em minmax(0,1fr) auto}
+.vn-lista button:hover{background:rgba(26,26,26,.06)}
+html[data-theme="dark"] .vn-lista button:hover{background:rgba(255,255,255,.08)}
+.vn-lista time{font-weight:700;font-size:14px;color:var(--acc);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(194,61,0,.4);font-variant-numeric:tabular-nums}
+.vn-lista span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vn-lista small{grid-column:2;color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vn-lista i{font-style:normal;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.vn-lista [aria-current]{background:linear-gradient(90deg,var(--pbh) var(--vn-p,0%),var(--pbg) var(--vn-p,0%));color:var(--pfg)}
+.vn-lista [aria-current] time{color:var(--pfg);text-decoration-color:rgba(58,21,0,.4)}
+.vn-lista [aria-current] :is(small,i){color:var(--pfg);opacity:.8}
+.vn-lista .vn-aviso{padding:10px;color:var(--mut);font-size:14px}
+
+/* estante: a barra de controles é do site; o armário de madeira é o objeto */
+.vn-est{padding:14px 16px 12px}
+.vn-barra{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-bottom:12px}
+.vn-abas{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.vn-abas button{min-height:var(--vn-tq);padding:0 12px;border-radius:var(--r-sm);white-space:nowrap;color:var(--mut);background:none;border:0;cursor:pointer;font-weight:500;font-size:14px}
+.vn-abas button span{display:inline-block;font-weight:400;margin-left:6px;font-size:12.5px;color:var(--mut2)}
+.vn-abas button:hover:not(:disabled){background:var(--soft)}
+.vn-abas button:disabled{opacity:.45;cursor:default}
+.vn-abas [aria-current]{color:var(--tx);font-weight:700;box-shadow:inset 0 -2px 0 var(--acc);border-radius:0}
+.vn-in,.vn-barra input,.vn-barra select{height:var(--vn-tq);border-radius:var(--r-md);border:1px solid var(--line3);background:var(--card);color:var(--tx);padding:0 12px;font-size:14px;min-width:0}
+.vn-barra input{flex:0 1 220px}
+.vn-barra select{flex:0 0 auto}
+.vn-barra input::placeholder{color:var(--mut2)}
+.vn-arm{position:relative;padding:12px 12px 0;border-radius:var(--r-md) var(--r-md) 0 0;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,rgba(255,255,255,.035) 2px 5px,transparent 5px 11px),linear-gradient(180deg,#7b5436,#694529 55%,#5b3b22);box-shadow:var(--vn-s-arm)}
+html[data-theme="dark"] .vn-arm{background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,rgba(255,255,255,.025) 2px 5px,transparent 5px 11px),linear-gradient(180deg,#5f3f27,#4f3320 55%,#42291a)}
+.vn-nicho{position:relative;border-radius:var(--r-xs);background:linear-gradient(180deg,#26190f,#35241a 62%,#2b1d13);box-shadow:var(--vn-s-nicho);overflow:hidden}
+.vn-rolo{overflow-x:auto;overflow-y:hidden;height:calc(var(--vn-sh) + 24px);scrollbar-width:none;padding-top:0}
+.vn-rolo::-webkit-scrollbar{display:none}
+.vn-trilho{position:relative;height:100%}
+.vn-piso{height:14px;margin:0 -12px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 3px,rgba(255,255,255,.05) 3px 7px,transparent 7px 15px),linear-gradient(180deg,#cf9f6b,#ac7f50 55%,#86603a);box-shadow:var(--vn-s-piso);border-radius:0 0 var(--r-sm) var(--r-sm)}
+html[data-theme="dark"] .vn-piso{background:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 3px,rgba(255,255,255,.04) 3px 7px,transparent 7px 15px),linear-gradient(180deg,#a67e53,#876141 55%,#6b4a2d)}
+.lomb{position:absolute;bottom:0;transition:transform var(--t-fast) cubic-bezier(.2,.8,.3,1);background:var(--vn-c);color:var(--vn-t);border:0;padding:0;border-radius:1.5px 1.5px 0 0;overflow:hidden;transform-origin:0 100%;cursor:pointer;font-family:var(--font)}
+.lomb::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffffff42,#ffffff14 14%,#fff0 34% 72%,#0000002b 90%,#00000059)}
+.lomb div{position:absolute;inset:8px 0 6px;writing-mode:vertical-rl;display:flex;align-items:center;gap:.6em;font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden}
+.lomb b{font-weight:700;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto;max-height:calc(100% - 34px)}
+.lomb b:only-child{max-height:100%}
+.lomb div>span{opacity:.86;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;font-size:12px}
+.lomb em{font-style:normal;margin-top:auto;font-size:12px;opacity:.8;flex:none}
+.lomb:is(:hover,:focus-visible){transform:translateY(-14px);z-index:3}
+.lomb:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.lomb.incl{transform:rotate(-4.5deg)}.lomb.incl:is(:hover,:focus-visible){transform:rotate(-4.5deg) translateY(-12px)}
+.lomb.fora{visibility:hidden}
+.lomb.e0{font-family:var(--f-ave)}
+.lomb.e1 b{text-transform:uppercase;font-size:12px;letter-spacing:.02em}
+.lomb.e2{font-family:var(--serif)}
+.lomb.e3 b{font-family:var(--f-gru);font-weight:400;font-size:14px}
+.lomb.e4 b{font-weight:300;font-size:14px}
+.divi{position:absolute;bottom:0;width:20px;height:var(--vn-sh);pointer-events:none}
+.divi span{position:absolute;left:0;bottom:6px;writing-mode:vertical-rl;transform:rotate(180deg);font:400 14px/20px var(--serif);color:#e6d3b8;white-space:nowrap}
+.vn-vazio{position:absolute;inset:0;display:grid;place-items:center;padding:16px;margin:0;text-align:center;color:#e6d3b8;font-size:14px}
+.vn-amostra{margin:10px 0 0}
+.vn-amostra button,.vn-link{background:none;border:0;padding:0;color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:28px}
+.vn-prev{position:fixed;z-index:var(--z-fixo);width:148px;padding:6px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:var(--vn-s-prev);pointer-events:none;font-size:12.5px;line-height:1.3}
+.vn-prev img,.vn-prev i{display:block;width:134px;height:134px;object-fit:contain;margin-bottom:5px}
+.vn-prev b{display:block;font-size:13.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vn-prev span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.vn-voo{position:fixed;inset:0;z-index:var(--z-gaveta);perspective:1500px;pointer-events:none;overflow:hidden}
+.vn-voo>div{position:absolute;left:0;top:0;transform-style:preserve-3d;transform-origin:0 0}
+.vn-voo .f1,.vn-voo .f2{position:absolute;top:0;backface-visibility:hidden}
+.vn-voo .f2{left:0;transform-origin:0 50%;transform:rotateY(90deg);object-fit:contain}
+
+/* janela de conta e do Client ID */
+.vn-dlg h3{margin:16px 0 6px;font-size:15px}
+.vn-dlg p{margin:8px 0}
+.vn-dlg p:not(.small){font-size:14px}
+.vn-dlg ol{margin:8px 0;padding-left:22px}
+.vn-dlg li{margin:12px 0;padding-left:4px}
+.vn-dlg a{color:var(--acc);font-weight:600}
+.vn-dlg code{display:block;padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:var(--r-sm);font:13.5px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;flex:1}
+.vn-dlg .vn-in{width:100%;height:42px}
+.vn-lin{display:flex;gap:8px;align-items:stretch;margin-top:6px;flex-wrap:wrap}
+.vn-ck{display:flex;gap:10px;align-items:center;min-height:44px}
+.vn-ck input{width:20px;height:20px;accent-color:var(--vn-sig)}
+.vn-err{color:#B42318;font-weight:600}
+
+/* disco no cabeçalho: aparece em qualquer aba enquanto o vinil está tocando (ou pausado por ele) */
+.vnmini{display:flex;align-items:center;gap:8px;--vn-s-mini:0 0 0 2px var(--em),0 2px 6px rgba(0,0,0,.3)}
+.vnmini.pausado{--vn-s-mini:0 0 0 2px var(--line3),0 2px 6px rgba(0,0,0,.22)}
+.vnm-disc{position:relative;width:40px;height:40px;border-radius:50%;padding:0;border:0;background:none;cursor:pointer;flex:none;box-shadow:var(--vn-s-mini)}
+.vnm-rec{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#0000 0 5%,#ffffff30 11%,#0000 18% 30%,#ffffff12 36%,#0000 42% 54%,#ffffff2a 61%,#0000 69% 82%,#ffffff10 88%,#0000 95%),repeating-radial-gradient(circle,#161314 0 1.5px,#221e1f 1.5px 3px);will-change:transform;display:grid;place-items:center}
+.vnm-lab{width:44%;height:44%;border-radius:50%;background:var(--pbg) center/cover no-repeat;border:1.5px solid rgba(0,0,0,.45);box-sizing:border-box;position:relative}
+.vnm-lab::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#0b0909}
+.vnm-ico{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;opacity:0;transition:opacity var(--t-fast)}
+.vnm-ico svg{width:16px;height:16px;fill:currentColor}
+.vnm-ico .vnm-t{display:none}
+.vnm-disc:hover .vnm-ico,.vnm-disc:focus-visible .vnm-ico,.vnmini.pausado .vnm-ico{opacity:1}
+.vnmini.pausado .vnm-ico .vnm-p{display:none}
+.vnmini.pausado .vnm-ico .vnm-t{display:block}
+.vnm-go{padding:7px 12px;font-size:13px}
+/* com o disco no cabeçalho a barra fica mais apertada: a pesquisa encolhe sem quebrar linha e, em telas médias, os atalhos ficam só com o ícone */
+body.vn-mini .gsearch{min-width:0}
+body.vn-mini .gsearch kbd{display:none}
+body.vn-mini .gsearch .gst{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media (min-width:761px) and (max-width:1500px){body.vn-mini .actions .pillb .lbl{display:none}}
+@media (max-width:1100px){body.vn-mini .top .ctx{display:none}.vnm-go .lbl{display:none}.vnm-go{padding:8px}}
+@media (max-width:900px){body.vn-mini .actions .btn.primary .lbl{display:none}body.vn-mini .actions .btn.primary{padding:9px 12px}}
+@media (max-width:480px){.vnmini{gap:4px}.vnm-disc{width:clamp(30px,9vw,36px);height:clamp(30px,9vw,36px)}.vnm-go{padding:6px}body.vn-mini .top{gap:4px}body.vn-mini .actions{gap:0}body.vn-mini .actions .icon-btn{padding:6px}body.vn-mini .actions .pillb{padding:7px 9px}body.vn-mini .gsearch{padding-inline:11px;gap:6px}}
+
+@container vn (max-width:900px){
+  .vn-palco{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"deck info" "deck list";gap:8px 22px;padding-top:16px}
+  .vn-info{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:12px;align-items:center;padding:0}
+  .vn-txt h3{margin:0;font-size:16px}
+  .vn-lista::before,.vn-lista::after{content:none}
+  .vn-lista{max-height:300px}
+}
+@container vn (max-width:600px){
+  .vn-palco{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"deck" "info" "list";padding:14px 14px 12px;gap:10px}
+  .vn-area{container-type:inline-size;display:block;height:auto}
+  .vn-deck{width:100%}
+  .vn-lista{max-height:260px}
+  .vn-est{padding:12px 12px 10px}
+  .vn-abas{flex:1 0 100%}
+  .vn-barra .icon-btn{display:none}
+  .vn-barra input{flex:1 1 120px}
+  .vn-tempo{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){.vn *,.vnmini *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -3606,6 +3786,7 @@ html[data-theme="dark"] .warn{background:var(--cad-apoio);color:var(--tx)}
   <div class="ctx"><b>Site do Luís</b><span>| <span id="ctxYear"></span></span></div>
   <button class="gsearch" data-a="gs-open" aria-label="Pesquisar em todo o site"><span data-ic="search" data-s="16"></span><span class="gst">Faça uma pesquisa</span><kbd>Ctrl K</kbd></button>
   <div class="actions">
+    <div class="vnmini" id="vnMini" hidden><button class="vnm-disc" data-a="vn-mini" type="button" aria-label="Pausar o disco"><span class="vnm-rec"><span class="vnm-lab"></span></span><span class="vnm-ico" aria-hidden="true"><svg class="vnm-p" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="vnm-t" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button><button class="btn vnm-go" data-a="tab" data-v="vinil" type="button" title="Ir para o Vinil" hidden><span data-ic="disc" data-s="16"></span><span class="lbl">Vinil</span></button></div>
     <button class="pillb" data-a="tab" data-v="habitos" title="Trilha do dia"><span data-ic="sprout" data-s="15"></span><span class="lbl">Trilha do dia</span></button>
     <button class="pillb pgbtn" id="btnPg" data-a="pg-open" title="Pingado | Assistente (Ctrl J)" aria-label="Pingado, assistente"><span class="pgbi" id="pgBtnIco"></span><span class="lbl">Pingado</span></button>
     <button class="icon-btn" id="btnTheme" data-a="theme" title="Tema" aria-label="Tema"><span data-ic="moon"></span></button>
@@ -3727,6 +3908,7 @@ const ICONS={
  film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
  tv:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M12 18v3M9 3l3 3 3-3"/>',
  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+ disc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/><path d="M12 6.2a5.8 5.8 0 0 1 5.8 5.8"/>',
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M9 21h6"/>',
  gamepad:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5M15.5 11.5h.01M18 13.5h.01"/>',
  file:'<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
@@ -7228,7 +7410,7 @@ function renderAjustes(){
 /* ==========================================================================
    17. RENDERIZAÇÃO GERAL
    ========================================================================== */
-const TABS=[['painel','Painel','home'],['semana','Semana','calendar'],['tarefas','Tarefas','tasks'],['revisoes','Revisões','repeat'],['assuntos','Assuntos','tag'],['artigos','Artigos','flask'],['habitos','Hábitos','sprout'],['habilidades','Habilidades','hand'],['docs','Documentos','pastaMenos'],['notas','Notas','note'],['questoes','Questões','qsq'],['metas','Objetivos','target'],['datas','Datas','clock'],['links','Links','link'],['cul','Culinária','chef'],['fin','Finanças','wallet'],['lazer','Lazer','film'],['desejos','Desejos','gift'],['ajustes','Ajustes','settings']];
+const TABS=[['painel','Painel','home'],['semana','Semana','calendar'],['tarefas','Tarefas','tasks'],['vinil','Vinil','disc'],['revisoes','Revisões','repeat'],['assuntos','Assuntos','tag'],['artigos','Artigos','flask'],['habitos','Hábitos','sprout'],['habilidades','Habilidades','hand'],['docs','Documentos','pastaMenos'],['notas','Notas','note'],['questoes','Questões','qsq'],['metas','Objetivos','target'],['datas','Datas','clock'],['links','Links','link'],['cul','Culinária','chef'],['fin','Finanças','wallet'],['lazer','Lazer','film'],['desejos','Desejos','gift'],['ajustes','Ajustes','settings']];
 // Transição suave ao trocar de aba (o conteúdo entra deslizando de leve; sem movimento se o aparelho pedir)
 function tabAnim(dir){
   const m=$('#main');if(!m||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
@@ -7261,7 +7443,7 @@ applyAppMode();
     ACT.tab({dataset:{v:TABS[j][0]}});
   },{passive:true});
 })();
-const SB_GROUPS=[['Execução',['painel','semana','tarefas']],['Estudo',['revisoes','assuntos','notas','questoes','artigos','docs']],['Estratégia',['metas','habitos','habilidades','datas']],['Gestão',['fin','cul','lazer','desejos']],['Sistema',['links','ajustes']]];
+const SB_GROUPS=[['Execução',['painel','semana','tarefas','vinil']],['Estudo',['revisoes','assuntos','notas','questoes','artigos','docs']],['Estratégia',['metas','habitos','habilidades','datas']],['Gestão',['fin','cul','lazer','desejos']],['Sistema',['links','ajustes']]];
 function renderTabs(){
   const bar=$('#sbnav');if(!bar)return;
   const due=S.prefs.hideDueBadge?0:dueCardCount();
@@ -7467,9 +7649,9 @@ function renderMain(){
   fsrsSyncW();
   applyLook();
   const mn=$('#main');if(mn)mn.classList.toggle('wide',UI.tab==='semana'&&UI.view==='grade');
-  const map={painel:renderPainel,semana:renderSemana,tarefas:renderTarefas,revisoes:renderRevisoes,assuntos:renderAssuntos,artigos:renderArtigos,habilidades:renderHabilidades,habitos:renderHabitos,docs:renderDocs,notas:renderNotas,questoes:renderQuestoes,metas:renderMetas,datas:renderDatas,links:renderLinks,cul:renderCul,fin:renderFin,lazer:renderLazer,desejos:renderDesejos,ajustes:renderAjustes};
+  const map={painel:renderPainel,semana:renderSemana,tarefas:renderTarefas,revisoes:renderRevisoes,assuntos:renderAssuntos,artigos:renderArtigos,habilidades:renderHabilidades,habitos:renderHabitos,docs:renderDocs,notas:renderNotas,questoes:renderQuestoes,metas:renderMetas,datas:renderDatas,links:renderLinks,cul:renderCul,fin:renderFin,lazer:renderLazer,desejos:renderDesejos,ajustes:renderAjustes,vinil:renderVinil};
   computeAttention();
-  $('#main').innerHTML=map[UI.tab]();
+  if(!(UI.tab==='vinil'&&VN.keep()))$('#main').innerHTML=map[UI.tab]();
   if(HINT&&!HINT.btn.isConnected)hintClose();
   try{NC.badge();}catch(e){}
   updateBadge();afterRender();
@@ -7496,6 +7678,7 @@ function afterRender(){
   if(UI.tab==='metas'&&UI.rmOpen)rmGrow();
   nselPaint();
   QF.sync();
+  VN.after();
 }
 // Atualiza a tela sem destruir o que está sendo editado (nota aberta, PDF aberto)
 function rerender(){
@@ -22562,11 +22745,503 @@ Object.assign(ACT,{
 });
 
 /* ==========================================================================
+   34c. VINIL: toca-discos do Spotify (aba Vinil) e disco no cabeçalho
+   O toca-discos vive num elemento que persiste entre as abas, por isso a música continua ao sair da aba.
+   ========================================================================== */
+const VN=(function(){
+/* Gerado a partir do microaplicativo "Lado A" (lado-a.html). Física do disco e da agulha, desenho do disco, estante e integração com o Spotify vêm de lá; a montagem na aba, o disco do cabeçalho, as janelas de conta e o controle de giro são do site. */
+const AJ={voltasLP:12,voltasCompacto:16};
+let ROOT=null;const EL={};
+const E=i=>EL[i]||(EL[i]=(ROOT&&ROOT.querySelector('#vn-'+i))||document.getElementById('vn-'+i));
+const visivel=()=>!!ROOT&&ROOT.isConnected&&UI.tab==='vinil';
+const h=(t,p={},...k)=>{const e=document.createElement(t);for(const a in p){const v=p[a];if(v==null||v===false)continue;if(a in e&&a!=='list')e[a]=v;else e.setAttribute(a,v===true?'':v)}e.append(...k.filter(x=>x!=null));return e};
+const VL={g(k,d){try{const v=localStorage.getItem('vinil.'+k);return v==null?d:JSON.parse(v)}catch{return d}},s(k,v){try{localStorage.setItem('vinil.'+k,JSON.stringify(v))}catch{}},d(k){try{localStorage.removeItem('vinil.'+k)}catch{}}};
+const dorme=ms=>new Promise(r=>setTimeout(r,ms));
+const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const semNum=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const hash=s=>{let a=2166136261;for(const c of s)a=Math.imul(a^c.charCodeAt(0),16777619);return a>>>0};
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rel=(ms,horas)=>{const s=Math.max(0,Math.floor(ms/1000)),H=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return H||horas?`${H}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const avisa=(t,ms=6000)=>{toast(t);clearTimeout(toast.t);toast.t=setTimeout(()=>{const x=document.getElementById('toast');if(x)x.classList.remove('show')},ms)};
+
+/* ---------- guarda local (IndexedDB) ---------- */
+const DB={p:null,abre(){return this.p??=new Promise((ok,no)=>{const r=indexedDB.open('rotina_vinil',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
+  async g(k){try{const d=await this.abre();return await new Promise((ok,no)=>{const r=d.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=no})}catch{}},
+  async s(k,v){try{const d=await this.abre();d.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch{}}};
+
+/* ---------- estante de amostra ---------- */
+const PAL=[['#d8432b','#f3e7d3','#1d1a1a'],['#f0b429','#1d3a5f','#f7efe0'],['#1f6f78','#f5d9c0','#e4572e'],['#efe6d5','#151515','#e23a24'],['#2d3e8f','#f2c14e','#f7f3ea'],['#e98ca0','#7a1f2b','#fbeee6'],['#5a3a7e','#f49d6e','#f4ead8'],['#17191c','#e8e2d4','#FC4F00'],['#c96f3b','#2b1a12','#f4d9b0'],['#87b6c9','#1b2f44','#f6f0e1']];
+const DES=[
+  ([a,b,c],r)=>{let s='';const k=Math.floor(r()*36);for(let i=0;i<36;i++)s+=`<circle cx="${45+i%6*42}" cy="${45+(i/6|0)*42}" r="14" fill="${i===k?c:b}"/>`;return s},
+  ([a,b,c])=>`<circle cx="150" cy="168" r="92" fill="${c}"/>`+[0,1,2,3,4,5].map(i=>`<rect y="${176+i*17}" width="300" height="${3+i*2}" fill="${a}"/>`).join('')+`<rect y="272" width="300" height="28" fill="${b}"/>`,
+  ([a,b,c],r)=>{let s='';for(let i=0;i<9;i++){const x=i%3*100,y=(i/3|0)*100,q=r()*4|0;s+=`<path d="M0 0H100A100 100 0 0 1 0 100Z" transform="translate(${x+50} ${y+50}) rotate(${q*90}) translate(-50 -50)" fill="${i%2?b:c}"/>`}return s},
+  ([a,b,c])=>[0,1,2,3,4,5,6].map(i=>`<path d="M${-120+i*62} 300 ${20+i*62} 60h30l-140 240z" fill="${i===3?c:b}"/>`).join(''),
+  ([a,b,c])=>[130,108,86,64,42,20].map((q,i)=>`<circle cx="150" cy="300" r="${q*1.7}" fill="${[b,a,c][i%3]}"/>`).join(''),
+  ([a,b,c],r)=>[0,1,2,3,4].map(i=>`<path d="M0 ${120+i*36}Q75 ${80+i*36+r()*20} 150 ${120+i*36}T300 ${120+i*36}V300H0Z" fill="${[b,c,a,b,c][i]}"/>`).join(''),
+  ([a,b,c])=>`<path d="M40 260V120a110 110 0 0 1 220 0v140z" fill="${b}"/><path d="M95 260V140a55 55 0 0 1 110 0v120z" fill="${c}"/><circle cx="238" cy="70" r="22" fill="${c}"/>`];
+const capaSVG=(tit,art,pi,di,sd)=>{const p=PAL[pi%PAL.length];return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="600" height="600"><rect width="300" height="300" fill="${p[0]}"/>${DES[di%DES.length](p,rng(sd))}</svg>`)};
+function lum(c){const n=parseInt(c.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)}
+const amostra=()=>{
+  const F='Varanda acesa|Sal na janela|Trem das cinco|Paralelepípedo|Dona do meio-dia|Chuva de caju|Relógio parado|Barco de papel|Samba do elevador|Farol baixo|Pé de vento|Quintal de dentro|Último bonde|Maré de março|Sombra de mangueira|Vento geral|Onze e quarenta|Beira de rio|Lua minguante|Domingo sem pressa|Esquina molhada|Areia fina|Bilhete na geladeira|Cadeira de balanço|Passarinho no fio|Terça de sol|Caminho do poço|Noite de São Nunca|Cinco pra uma|Rádio de pilha|Porta encostada|Valsa do corredor'.split('|');
+  const A=[['Varanda Acesa','Trio Maré Cheia',1968],['Onze e Quarenta','Os Guarda-Chuvas',1974],['Telhado de Zinco','Conjunto Rua Quinze',1971],['Mormaço','Quarteto Jenipapo',1966],['Motor de Popa','Banda Meio-Fio',1979],['Terceiro Andar','Orquestra do Terraço',1964],['Pipa no Fio','Lua de Zinco',1982],['Passo de Garça','Trio Maré Cheia',1970],['Carta sem Selo','Coral das Três',1976],['Linha do Equador','Quarteto Jenipapo',1973],['Café Requentado','Os Guarda-Chuvas',1977],['Neblina','Lua de Zinco',1985],['Ladeira Acima','Banda Meio-Fio',1981],['Rede Armada','Conjunto Rua Quinze',1969],['Baile no Coreto','Orquestra do Terraço',1967],['Três da Tarde','Coral das Três',1978],['Lanterna','Lua de Zinco',1988],['Maré Vazante','Trio Maré Cheia',1975]];
+  const LIB=[];
+  A.forEach(([t,a,y],i)=>{const r=rng(hash(t)),n=7+(r()*5|0),fx=[...F].sort(()=>r()-.5).slice(0,n);fx[0]=t;const p=i*7%10;
+    LIB.push({id:'a'+i,kind:'album',title:t,artist:a,year:y,color:PAL[p][0],alt:PAL[p][1],img:capaSVG(t,a,p,i*3+1,i+5),n,added:1000-i,demo:1,tracks:fx.map((x,j)=>({uri:`d:${i}:${j}`,t:x,a,d:(95+(r()*135|0))*1000,pos:j}))})});
+  ['Domingo sem Pressa','Para Cozinhar','Estrada de Noite','Estudar em Silêncio','Festa na Laje','Chuva Lá Fora','Acordar Devagar','Só Instrumental'].forEach((t,i)=>{const r=rng(hash(t)),p=(i*3+4)%10,n=14+(r()*16|0),tr=[];for(let j=0;j<n;j++){const al=LIB[r()*A.length|0],x=al.tracks[r()*al.tracks.length|0];tr.push({...x,pos:j})}
+    LIB.push({id:'p'+i,kind:'playlist',title:t,artist:'Sua playlist',color:PAL[p][0],alt:PAL[p][1],img:capaSVG(t,n+' faixas',p,i*2+2,i+40),n,added:900-i,demo:1,tracks:tr})});
+  const r=rng(77);for(let i=0;i<30;i++){const al=LIB[(i*7)%A.length],x=al.tracks[1+(r()*(al.tracks.length-1)|0)];if(LIB.some(v=>v.id==='m'+x.uri))continue;LIB.push({id:'m'+x.uri,kind:'musica',title:x.t,artist:al.artist,year:al.year,color:al.color,alt:al.alt,img:al.img,n:1,added:800-i,demo:1,albumId:al.id,albumTitle:al.title,tracks:[{...x,pos:0}]})}
+  return LIB};
+
+/* ---------- cor da capa ---------- */
+const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
+let cores={};const reserva=r=>PAL[hash(r.id)%PAL.length][0];
+const filaCor=[];let nCor=0;
+function pedeCor(r,fim){if(r.color||!r.thumb)return;if(cores[r.thumb]){r.color=cores[r.thumb];return fim()}filaCor.push([r,fim]);andaCor()}
+function andaCor(){while(nCor<4&&filaCor.length){const [r,fim]=filaCor.pop();nCor++;const im=new Image();im.crossOrigin='anonymous';
+  const ok=c=>{nCor--;if(c){r.color=cores[r.thumb]=c;fim();clearTimeout(andaCor.t);andaCor.t=setTimeout(()=>DB.s('cores',cores),1500)}andaCor()};
+  im.onload=()=>{try{const c=h('canvas',{width:24,height:24}),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data,B={};
+    for(let i=0;i<d.length;i+=4){const [R,G,b]=[d[i],d[i+1],d[i+2]],mx=Math.max(R,G,b),mn=Math.min(R,G,b),k=(R>>5)+'_'+(G>>5)+'_'+(b>>5),q=B[k]??={n:0,R:0,G:0,b:0};const w=1+(mx-mn)/90;q.n+=w;q.R+=R*w;q.G+=G*w;q.b+=b*w}
+    const m=Object.values(B).sort((a,b)=>b.n-a.n)[0];ok(hex(m.R/m.n,m.G/m.n,m.b/m.n))}catch{ok(null)}};im.onerror=()=>ok(null);im.src=r.thumb}}
+
+/* ---------- estado ---------- */
+const V={lib:[],rec:null,idx:0,ms:0,t0:0,toca:false,agulha:'repouso',gira:false,fim:false,rep:VL.g('rep',true),vol:VL.g('vol',70),som:VL.g('som',true),giro:VL.g('giro',100),miniPausa:false,rolo:0,partiu:false,ini:[],total:0};
+let op=0;
+const agora=()=>performance.now();
+const noDisco=()=>{if(!V.rec?.tracks?.length)return 0;const d=V.rec.tracks[V.idx].d;return V.ini[V.idx]+Math.min(d,V.ms+(V.toca?agora()-V.t0:0))};
+const acha=abs=>{let i=0;while(i<V.ini.length-1&&V.ini[i+1]<=abs)i++;return [i,Math.max(0,abs-V.ini[i])]};
+const crava=(i,ms,toca)=>{V.idx=i;V.ms=ms;V.t0=agora();V.toca=toca};
+
+/* ---------- geometria do braço (unidades do desenho 640×500) ---------- */
+const P={x:530,y:112},C={x:250,y:246},L=325,D=Math.hypot(P.x-C.x,P.y-C.y),G=180/Math.PI,BASE=Math.atan2(C.y-P.y,C.x-P.x)*G,REPOUSO=BASE-44;
+const angDe=r=>BASE-Math.acos((L*L+D*D-r*r)/(2*L*D))*G,raioDe=a=>Math.sqrt(L*L+D*D-2*L*D*Math.cos((BASE-a)/G));
+const medidas=r=>r?.kind==='musica'?{R:114,o:108,i:68,l:58}:{R:196,o:188,i:80,l:66};
+const raioEm=abs=>{const m=medidas(V.rec);return m.o-(m.o-m.i)*Math.min(1,V.total?abs/V.total:0)};
+const tempoEm=r=>{const m=medidas(V.rec);return Math.max(0,Math.min(V.total-1500,(m.o-r)/(m.o-m.i)*V.total))};
+const poeApoio=()=>{const t=(REPOUSO)/G,x=P.x+Math.cos(t)*196,y=P.y+Math.sin(t)*196;E('apoio').innerHTML=`<g transform="translate(${x} ${y}) rotate(${REPOUSO})"><rect x="-7" y="-15" width="14" height="30" rx="4"/><rect x="-7" y="-15" width="14" height="5" rx="2.500" fill="#574f48"/></g>`}
+
+/* ---------- desenho do prato e do disco ---------- */
+function pintaPrato(){const x=E('cPrato').getContext('2d'),k=2;x.setTransform(k,0,0,k,412,412);x.clearRect(-206,-206,412,412);
+  const g=x.createLinearGradient(-206,-206,206,206);g.addColorStop(0,'#e9e9e6');g.addColorStop(.5,'#9d9f9d');g.addColorStop(1,'#dcdcd8');x.fillStyle=g;x.beginPath();x.arc(0,0,205,0,7);x.fill();
+  x.fillStyle='#3b3835';for(let i=0;i<120;i++){const a=i/120*6.28318;x.beginPath();x.arc(Math.cos(a)*201,Math.sin(a)*201,1.7,0,7);x.fill()}
+  x.fillStyle='#22201f';x.beginPath();x.arc(0,0,195,0,7);x.fill();
+  x.strokeStyle='#9c331f';x.lineWidth=2.4;for(let i=0;i<48;i++){const a=i/48*6.28318;x.beginPath();x.moveTo(Math.cos(a)*(i%4?158:128),Math.sin(a)*(i%4?158:128));x.lineTo(Math.cos(a)*180,Math.sin(a)*180);x.stroke()}
+  x.beginPath();x.arc(0,0,112,0,7);x.lineWidth=2;x.stroke()}
+const mistura=(c,d,q)=>{const a=parseInt(c.slice(1),16),b=parseInt(d.slice(1),16),f=s=>(a>>s&255)*(1-q)+(b>>s&255)*q;return hex(f(16),f(8),f(0))};
+function corta(x,t,w){if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t.trim()+'…'}
+function pintaDisco(r){const x=E('cDisco').getContext('2d'),m=medidas(r),k=1000/392,cor=r.color||reserva(r),q=rng(hash(r.id));
+  x.setTransform(k,0,0,k,500,500);x.clearRect(-196,-196,392,392);
+  const colorido=r.kind==='playlist',base=colorido?mistura(cor,'#000000',lum(cor)>.5?.22:.08):'#141213';
+  x.fillStyle=base;x.beginPath();x.arc(0,0,m.R-.5,0,7);x.fill();
+  x.lineWidth=.55;for(let a=m.o;a>m.i-1;a-=1.05){x.strokeStyle=colorido?`rgba(0,0,0,${.08+q()*.17})`:`rgba(255,255,255,${.03+q()*.075})`;x.beginPath();x.arc(0,0,a,0,7);x.stroke()}
+  for(let j=0;j<46;j++){const a=m.i+q()*(m.o-m.i),b=q()*6.3;x.strokeStyle=`rgba(255,255,255,${.04+q()*.1})`;x.beginPath();x.arc(0,0,a,b,b+.3+q()*1.1);x.stroke()}
+  const larg=(m.o-m.i)/Math.max(1,(r.tracks||[]).length);
+  if(larg>2.4){let s=0;const tot=r.tracks.reduce((a,t)=>a+t.d,0);r.tracks.forEach((t,i)=>{s+=t.d;if(i===r.tracks.length-1)return;const a=m.o-(m.o-m.i)*s/tot;x.strokeStyle=colorido?'#0000008c':'#000';x.lineWidth=2;x.beginPath();x.arc(0,0,a,0,7);x.stroke();x.strokeStyle='#ffffff47';x.lineWidth=.5;x.beginPath();x.arc(0,0,a-1.1,0,7);x.stroke()})}
+  x.strokeStyle='#ffffff3d';x.lineWidth=1;x.beginPath();x.arc(0,0,m.R-1.2,0,7);x.stroke();
+  x.fillStyle=colorido?mistura(base,'#000000',.25):'#1b1819';x.beginPath();x.arc(0,0,m.i-1.5,0,7);x.fill();
+  const rot=colorido?'#ece7db':cor,ti=lum(rot)>.3?'#181311':'#ffffff';
+  x.fillStyle=rot;x.beginPath();x.arc(0,0,m.l,0,7);x.fill();
+  x.strokeStyle=ti;x.globalAlpha=.45;x.lineWidth=.7;x.beginPath();x.arc(0,0,m.l-3.5,0,7);x.stroke();x.globalAlpha=1;
+  x.fillStyle=ti;x.textAlign='center';const ft=(p,w)=>x.font=`${p>500?700:400} ${w*1.06}px "Averia Sans Libre",sans-serif`;
+  if(r.kind==='musica'){ft(800,8.5);x.fillText(corta(x,r.title,72),0,-34);ft(500,6.8);x.fillText(corta(x,r.artist,84),0,-25);ft(800,11);x.fillText('45',-38,4);ft(600,6.5);x.fillText(rel(r.tracks?.[0]?.d||0),38,2.5);ft(500,6);x.fillText(corta(x,r.albumTitle||'',72),0,34);
+    x.fillStyle='#141213';x.beginPath();x.arc(0,0,21,0,7);x.fill();x.fillStyle='#FC4F00';for(let i=0;i<3;i++){x.save();x.rotate(i*2.0944);x.beginPath();x.arc(0,0,19.500,-.62,.62);x.lineTo(5,3);x.lineTo(5,-3);x.fill();x.restore()}x.beginPath();x.arc(0,0,8.500,0,7);x.fill()}
+  else{ft(800,10.5);const pal=r.title.split(' ');let l1='',l2='';for(const w of pal){if(!l2&&x.measureText(l1+' '+w).width<94)l1=(l1+' '+w).trim();else l2=(l2+' '+w).trim()}x.fillText(corta(x,l1||r.title,96),0,l2?-32:-27);if(l2)x.fillText(corta(x,l2,104),0,-20.500);
+    ft(500,7.6);x.fillText(corta(x,r.artist,108),0,22);ft(500,6.6);x.fillText([r.year,r.n+(r.n===1?' faixa':' faixas')].filter(Boolean).join('  ·  '),0,33);ft(800,8.5);x.fillText('33⅓',-46,3);x.fillText('A',47,3);if(colorido){x.fillStyle=cor;x.beginPath();x.rect(-13,41,26,8);x.fill()}}
+  x.fillStyle='#0b0909';x.beginPath();x.arc(0,0,3.2,0,7);x.fill();
+  E('brilho').style.setProperty('--vn-ri',(m.i-2)/1.96+'%');E('brilho').style.setProperty('--vn-ro',(m.R-1)/1.96+'%')}
+
+/* ---------- laço de animação ---------- */
+let ang=0,vel=0,braco=REPOUSO,alt=1,tw=null,arrasto=null,laco=0,ult=0,ultUI=0;
+const acorda=()=>{if(!laco){ult=agora();laco=requestAnimationFrame(quadro)}};
+const suave=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+function moveBraco(a,ms,pousa){return new Promise(ok=>{tw?.ok(false);tw={de:braco,a,ini:agora(),ms:calmo?60:ms,pousa,alt0:alt,ok};acorda()})}
+function quadro(n){const dt=Math.min(.1,(n-ult)/1000);ult=n;laco=0;
+  const alvo=V.gira?(V.rec?.kind==='musica'?AJ.voltasCompacto:AJ.voltasLP)*6*(V.giro/100):0;vel+=(alvo-vel)*(1-Math.exp(-dt/(V.gira?.32:.55)));if(!V.gira&&vel<1.5)vel=0;
+  if(vel){ang=(ang+vel*dt)%360;const tr=`rotate(${ang}deg)`;if(MINI.rec)MINI.rec.style.transform=tr;if(visivel())E('cDisco').style.transform=E('cPrato').style.transform=tr}
+  if(arrasto){braco=arrasto.a;alt+=(1-alt)*Math.min(1,dt*14)}
+  else if(tw){const p=Math.min(1,(n-tw.ini)/tw.ms);if(p<.18)alt=Math.max(alt,p/.18);braco=tw.de+(tw.a-tw.de)*suave(Math.max(0,Math.min(1,(p-.12)/.7)));if(p>.82)alt=tw.pousa?1-(p-.82)/.18:1;if(p>=1){const t=tw;tw=null;braco=t.a;alt=t.pousa?0:1;t.ok(true)}}
+  else if(V.agulha==='disco'){const a=V.fim?angDe(medidas(V.rec).i-5+Math.sin(ang/G)*.6):angDe(raioEm(noDisco()));if(Math.abs(a-braco)>2.5)moveBraco(a,900,true);else braco=a}
+  if(visivel())poeBraco();
+  if(n-ultUI>200){ultUI=n;relogio()}
+  if(vel||tw||arrasto||V.agulha==='disco')laco=requestAnimationFrame(quadro)}
+function poeBraco(){E('braco').setAttribute('transform',`translate(${P.x} ${P.y-alt*2.5}) rotate(${braco})`);E('sombra').setAttribute('transform',`translate(${P.x+3+alt*7} ${P.y+4+alt*10}) rotate(${braco})`)}
+const horas=()=>V.total>=36e5;
+let linhaAtual=null;
+function relogio(){miniPaint();if(!visivel())return;const r=V.rec;if(!r?.tracks?.length){E('tempo').textContent='';return}
+  const p=noDisco();E('tempo').replaceChildren(h('b',{textContent:rel(p,horas())}),' de '+rel(V.total,horas()));
+  const b=E('lista').children[V.idx]?.querySelector('button');if(b!==linhaAtual){linhaAtual?.removeAttribute('aria-current');linhaAtual=b;if(b){b.setAttribute('aria-current','true');const l=E('lista');if(l.scrollHeight>l.clientHeight+4){const li=b.parentNode,y=li.offsetTop-l.offsetTop;if(y<l.scrollTop||y+li.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTo({top:y-l.clientHeight/3,behavior:calmo?'auto':'smooth'})}}}
+  b?.style.setProperty('--vn-p',((p-V.ini[V.idx])/r.tracks[V.idx].d*100).toFixed(1)+'%');
+  const s=E('braco');s.setAttribute('aria-valuenow',Math.round(p/V.total*100)||0);s.setAttribute('aria-valuetext',`${r.tracks[V.idx].t}, ${rel(p,horas())}`)}
+function botoes(){const on=!['repouso','voltando'].includes(V.agulha),m=V.rec?.kind==='musica';E('agulha').textContent=on?'Tirar a agulha':'Colocar a agulha';E('led').setAttribute('fill',on?'#FC4F00':'#6d2a1e');E('l33').setAttribute('fill',V.gira&&!m?'#FC4F00':'#b7ae9c');E('l45').setAttribute('fill',V.gira&&m?'#FC4F00':'#b7ae9c');E('rep').setAttribute('aria-pressed',V.rep);E('agulha').disabled=!V.rec;relogio()}
+
+/* ---------- som: agulha, sulco final e conjunto de amostra ---------- */
+let AC,saida;const audio=()=>{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();saida=AC.createGain();saida.connect(AC.destination);saida.gain.value=(V.vol/100)**1.6}if(AC.state==='suspended')AC.resume();return AC};
+let ruido;const bufRuido=()=>{if(ruido)return ruido;const a=audio(),b=a.createBuffer(1,a.sampleRate*3.6,a.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<d.length;i++){y=.96*y+.04*(Math.random()*2-1);d[i]=y*.1+(Math.random()<.00022?(Math.random()-.5)*.8:0)}return ruido=b};
+function pousoSom(){if(!V.som)return;const a=audio(),s=a.createBufferSource(),g=a.createGain(),o=a.createOscillator(),og=a.createGain(),t=a.currentTime;s.buffer=bufRuido();g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.01,t+.7);s.connect(g).connect(saida);s.start(t,Math.random()*2,motor===Spot?.3:.75);o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(38,t+.12);og.gain.setValueAtTime(.35,t);og.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(og).connect(saida);o.start(t);o.stop(t+.2)}
+let chiado;function sulcoFinal(on){if(chiado){try{chiado.stop()}catch{}chiado=null}if(on&&V.som){const a=audio();chiado=a.createBufferSource();chiado.buffer=bufRuido();chiado.loop=true;chiado.connect(saida);chiado.start()}}
+const Amostra={nome:'amostra',bus:null,t:0,
+  async play(rec,i,ms){this.pause();const a=audio(),tr=rec.tracks[i],r=rng(hash(tr.uri)),bus=this.bus=a.createGain();bus.gain.value=.5;bus.connect(saida);
+    const bpm=78+r()*44,st=15/bpm,tom=43+(r()*8|0),PR=[[[0,1],[9,0],[2,0],[7,2]],[[0,1],[5,1],[4,0],[9,0]],[[2,0],[7,2],[0,1],[9,2]],[[9,0],[2,0],[7,2],[0,1]]][r()*4|0],AC4=[[0,3,7,10,14],[0,4,7,11,14],[0,4,7,10,14]],clave=[0,3,6,10,12],sem=hash(tr.uri),t0=a.currentTime+.06-ms/1000,fim=t0+tr.d/1000;let k=Math.ceil(ms/1000/st);
+    const nota=(m,t,d,tipo,g)=>{const o=a.createOscillator(),e=a.createGain();o.type=tipo;o.frequency.value=440*2**((m-69)/12);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.008);e.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(e).connect(bus);o.start(t);o.stop(t+d+.02)};
+    const poe=()=>{if(this.bus!==bus)return;for(;t0+k*st<a.currentTime+1.3&&t0+k*st<fim-.1;k++){const t=t0+k*st+(k%2?st*.12:0),p=k%16,q=rng(sem+k*7919),[g,q7]=PR[(k>>4)%4],ac=AC4[q7],ff=Math.min(1,(fim-t)/3);
+      if(clave.includes(p))ac.slice(1).forEach((n,j)=>nota(tom+12+g%12+n,t+j*.006,.55,'triangle',.07*ff));
+      if(p===0||p===8)nota(tom-7+(p?7:0)+g%12,t,.5,'sine',.32*ff);else if(p===6||p===14)nota(tom-7+(p===6?7:0)+g%12,t,.25,'sine',.2*ff);
+      if(k%2===0){const s=a.createBufferSource(),e=a.createGain(),f=a.createBiquadFilter();s.buffer=bufRuido();f.type='highpass';f.frequency.value=6500;e.gain.setValueAtTime((p%4?.5:.9)*ff,t);e.gain.exponentialRampToValueAtTime(.01,t+.05);s.connect(f).connect(e).connect(bus);s.start(t,q()*3,.06)}
+      if((k>>5)%4&&q()<(p%4?.2:.5)){const n=ac[q()*5|0]+(q()<.3?12:0);nota(tom+24+g%12+n,t,.35+q()*.6,'sine',.13*ff);}}
+      this.t=setTimeout(poe,300)};poe()},
+  async pause(){clearTimeout(this.t);const b=this.bus;this.bus=null;if(b){b.gain.setTargetAtTime(0,AC.currentTime,.03);setTimeout(()=>b.disconnect(),300)}},
+  volume(){},rep(){}};
+let motor=Amostra;
+
+/* ---------- agulha ---------- */
+async function poeAgulha(abs){const r=V.rec;if(!r?.tracks?.length)return;V.miniPausa=false;audio();const my=++op;const [i,ms]=acha(abs);
+  const soava=V.toca||V.agulha==='disco';crava(i,ms,false);V.fim=false;V.agulha='indo';V.cmd=agora();sulcoFinal(false);if(soava)motor.pause().catch(()=>{});V.gira=true;botoes();acorda();
+  if(!await moveBraco(angDe(raioEm(abs)),V.rec.kind==='musica'?900:1000,true)||my!==op)return;
+  V.agulha='disco';pousoSom();botoes();acorda();V.cmd=agora();
+  try{await motor.play(r,i,ms);if(my!==op){return}if(!V.toca)crava(i,ms,true);V.cmd=agora();guarda()}
+  catch(e){if(my===op){falha(e);tiraAgulha(true)}}}
+async function tiraAgulha(mudo){const my=++op;if(!visivel())V.miniPausa=true;const p=V.fim?0:noDisco(),[i,ms]=V.rec?.tracks?.length?acha(p):[0,0];crava(i,ms,false);V.fim=false;V.agulha='voltando';V.cmd=agora();sulcoFinal(false);if(!mudo)motor.pause().catch(falha);V.gira=false;E('agulha').textContent='Colocar a agulha';
+  await moveBraco(REPOUSO,850,false);if(my!==op)return;V.agulha='repouso';botoes();guarda()}
+const alterna=()=>{if(V.agulha==='repouso'||V.agulha==='voltando')poeAgulha(noDisco());else tiraAgulha()};
+function acabou(){if(V.rep)return poeAgulha(0);V.toca=false;V.fim=true;motor.pause().catch(()=>{});if(!visivel()){tiraAgulha(true);return}sulcoFinal(true);acorda()}
+const pula=d=>{if(!V.rec?.tracks)return;let i=V.idx+d;if(d<0&&noDisco()-V.ini[V.idx]>3000)i=V.idx;const n=V.rec.tracks.length;poeAgulha(V.ini[(i+n)%n])};
+const tiqueAmostra=()=>{if(motor!==Amostra||!V.toca||V.agulha!=='disco')return;const d=V.rec.tracks[V.idx].d;if(V.ms+agora()-V.t0>=d){if(V.idx<V.rec.tracks.length-1){crava(V.idx+1,0,true);motor.play(V.rec,V.idx,0)}else acabou()}};
+const guarda=()=>{if(V.rec)VL.s('ultimo',{id:V.rec.id,p:Math.round(noDisco()),d:!!V.rec.demo})};
+
+/* arrastar o braço, clicar no disco */
+const noSvg=e=>{const b=E('deck').getBoundingClientRect();return{x:(e.clientX-b.left)/b.width*640,y:(e.clientY-b.top)/b.height*500}};
+function dica(r,x,y){const m=medidas(V.rec),d=E('dica');if(r==null||!V.total||r>m.R+2||r<m.l){d.hidden=true;return}const abs=tempoEm(r),[i]=acha(abs);d.replaceChildren(h('b',{textContent:rel(abs,horas())}),'  '+V.rec.tracks[i].t);d.style.left=x/6.4+'%';d.style.top=y/5+'%';d.hidden=false}
+
+/* ---------- pôr um disco no prato ---------- */
+function somaTempos(r){let s=0;V.ini=r.tracks.map(t=>{const v=s;s+=t.d;return v});V.total=s}
+function mostraFaixas(r){const l=E('lista');linhaAtual=null;l.classList.toggle('h',horas());l.scrollTop=0;const varios=r.kind==='playlist'||r.tracks.some(t=>t.a!==r.artist);
+  l.replaceChildren(...r.tracks.map((t,i)=>h('li',{},h('button',{onclick:()=>poeAgulha(V.ini[i]),'aria-label':`Tocar ${t.t} a partir de ${rel(V.ini[i],horas())}`},h('time',{textContent:rel(V.ini[i],horas())}),h('span',{textContent:t.t}),h('i',{textContent:rel(t.d)}),varios?h('small',{textContent:t.a}):null))))}
+function mostraInfo(r){const im=E('capaImg');im.hidden=!r.img;if(r.img)im.src=r.img;im.alt=`Capa de ${r.title}`;E('capa').style.background=r.img?'':r.color||reserva(r);mostraTexto(r)}
+function mostraTexto(r){E('tit').textContent=r.title;
+  E('art').textContent=[r.artist,r.kind==='musica'?r.albumTitle:null,r.year].filter(Boolean).join(' · ');
+  const n=[];if(r.kind==='musica'&&r.albumId)n.push(h('button',{textContent:'Ouvir o álbum inteiro',onclick:()=>abreAlbum(r.albumId)}));if(r.link)n.push(h('a',{href:r.link,target:'_blank',rel:'noopener',textContent:'Abrir no Spotify'}));E('links').replaceChildren(...n)}
+const anima=(el,q,o)=>{const a=el.animate(q,{fill:'both',easing:'cubic-bezier(.45,.05,.2,1)',...o,duration:calmo?1:o.duration});return a.finished.then(()=>a,()=>a)};
+function doEnvelope(){const c=E('capa').getBoundingClientRect(),d=E('disco').getBoundingClientRect(),m=medidas(V.rec),k=c.width*.96/d.width*(196/m.R);return{x:c.left+c.width/2-d.left-d.width/2,y:c.top+c.height/2-d.top-d.height/2,k,w:c.width}}
+async function voa(r,no){const v=no.getBoundingClientRect(),c=E('capa').getBoundingClientRect(),w=v.width,a=v.height,cx=h('div',{id:'vn-voo',className:'vn-voo'}),bx=h('div');
+  const f1=no.cloneNode(true);f1.className=no.className.replace(/incl|fora/g,'')+' f1';f1.removeAttribute('id');f1.style.cssText+=`;left:${-w}px;bottom:auto;width:${w}px;height:${a}px;transform:none;transition:none`;
+  const f2=r.img?h('img',{className:'f2',src:r.img,alt:''}):h('div',{className:'f2'});f2.style.cssText=`width:${a}px;height:${a}px;background:${r.color||reserva(r)}`;bx.append(f1,f2);cx.append(bx);document.body.append(cx);no.classList.add('fora');
+  const x0=v.left+w,y0=v.top,e=c.width/a;
+  await anima(bx,[{transform:`translate(${x0}px,${y0}px) rotateY(0deg) scale(1)`},{transform:`translate(${x0}px,${y0-a*.42}px) rotateY(-8deg) scale(1)`,offset:.34},{transform:`translate(${c.left}px,${c.top}px) rotateY(-90deg) scale(${e})`}],{duration:950,easing:'cubic-bezier(.5,0,.2,1)'});return cx}
+let pondo=0;
+async function abre(r,{direto,abs=0}={}){
+  if(V.rec?.id===r.id&&!direto){if(V.agulha==='repouso'||V.agulha==='voltando')poeAgulha(noDisco());return}
+  const my=++op;pondo=my;V.miniPausa=false;E('prev').hidden=true;if(!direto)audio();motor.ativa?.();
+  const faixas=carregaFaixas(r);faixas.catch(()=>{});
+  const velho=V.rec;
+  if(!direto&&velho){const soava=V.toca||V.fim;V.toca=false;V.fim=false;V.agulha='voltando';V.gira=false;V.cmd=agora();sulcoFinal(false);if(soava)motor.pause().catch(()=>{});botoes();
+    if(Math.abs(braco-REPOUSO)>1)await moveBraco(REPOUSO,480,false);if(my!==op&&pondo!==my)return;
+    const q=doEnvelope();E('disco').style.cursor='default';await anima(E('disco'),[{transform:'none'},{transform:`translate(${q.x}px,${q.y}px) scale(${q.k})`}],{duration:460});if(pondo!==my)return;E('disco').style.visibility='hidden';
+    await anima(E('capa'),[{transform:'none',opacity:1},{transform:'translateY(46px) scale(.86)',opacity:0}],{duration:240});if(pondo!==my)return}
+  V.agulha='repouso';V.rec=r;V.idx=0;V.ms=0;V.toca=false;marcaFora();
+  if(direto){try{r.tracks=await faixas}catch{V.rec=null;marcaFora();return}if(my!==op)return;somaTempos(r);crava(...acha(Math.min(abs,V.total-1500)),false);mostraInfo(r);mostraFaixas(r);pintaDisco(r);E('disco').style.visibility='';poeBraco();botoes();return}
+  const no=nos.get(r.id);let v;mostraTexto(r);E('lista').replaceChildren(h('li',{className:'vn-aviso',textContent:'Tirando o disco da capa…'}));
+  if(no&&!calmo){no.classList.remove('fora');v=await voa(r,no);no.classList.add('fora')}
+  if(pondo!==my){v?.remove();return}
+  mostraInfo(r);for(const a of E('capa').getAnimations())a.cancel();if(r.img)await Promise.race([E('capaImg').decode().catch(()=>{}),dorme(500)]);v?.remove();
+  let erro;try{r.tracks=await faixas;if(!r.tracks.length)throw Error('Esse disco está vazio no Spotify.')}catch(e){erro=e}
+  if(pondo!==my)return;
+  if(erro){falha(erro);E('lista').replaceChildren(h('li',{className:'vn-aviso',textContent:erro.message}));V.total=0;V.ini=[];r.tracks=null;V.rec=null;marcaFora();E('tempo').textContent='';botoes();return}
+  somaTempos(r);mostraFaixas(r);botoes();pintaDisco(r);ang=0;E('cDisco').style.transform='';const q=doEnvelope();for(const a of E('disco').getAnimations())a.cancel();E('disco').style.visibility='';
+  const fimAnim=await anima(E('disco'),[{transform:`translate(${q.x}px,${q.y}px) scale(${q.k})`},{transform:`translate(${q.x+q.w*.55}px,${q.y-10}px) scale(${q.k})`,offset:.42},{transform:'none'}],{duration:980});fimAnim.cancel();E('disco').style.cursor='';
+  if(pondo!==my||op!==my)return;poeAgulha(0)}
+async function abreAlbum(id){try{let a=V.lib.find(r=>r.id===id);if(!a){a=mkAlbum(await api('/albums/'+id.slice(1)))}else irPara(a);abre(a)}catch(e){falha(e)}}
+const carregaFaixas=async r=>r.tracks||(r.demo?[]:faixasDe(r));
+
+/* ---------- estante (só as lombadas à vista existem na página) ---------- */
+const SEC=[['album','Álbuns'],['playlist','Playlists'],['musica','Músicas']],nos=new Map();
+let pecas=[],marcos={},largT=0;
+const largDe=r=>r.kind==='musica'?20:r.kind==='playlist'?Math.round(22+Math.min(12,Math.log2(1+r.n)*1.5)):Math.round(20+Math.min(7,r.n*.35));
+function arruma(){const q=semNum(E('busca').value.trim()),o=E('ordem').value,cmp={rec:(a,b)=>b.added-a.added,art:(a,b)=>a.artist.localeCompare(b.artist,'pt')||(a.year||0)-(b.year||0),tit:(a,b)=>a.title.localeCompare(b.title,'pt'),ano:(a,b)=>(a.year||9999)-(b.year||9999)}[o];
+  pecas=[];marcos={};let x=0;const cont={};
+  for(const [k,nome] of SEC){let l=V.lib.filter(r=>r.kind===k);cont[k]=l.length;if(q)l=l.filter(r=>semNum(r.title+' '+r.artist+' '+(r.albumTitle||'')).includes(q));if(!l.length)continue;l.sort(cmp);marcos[k]=x;pecas.push({div:nome,id:'#'+k,x,w:20});x+=23;
+    l.forEach((r,i)=>{const w=largDe(r),inc=i===l.length-1&&l.length>3;if(inc)x+=k==='musica'?10:15;pecas.push({r,id:r.id,x,w,inc});x+=w+1});x+=22}
+  largT=x;E('trilho').style.width=x+'px';for(const n of nos.values())n.remove();nos.clear();
+  E('abas').replaceChildren(...SEC.map(([k,n])=>h('button',{onclick:()=>vaiSec(k),disabled:marcos[k]==null,'data-k':k},n,h('span',{textContent:cont[k].toLocaleString('pt-BR')}))));
+  const vz=E('vazio');vz.hidden=pecas.length>0;vz.textContent=q?`Nenhum disco com “${E('busca').value.trim()}”.`:sincro?'Buscando seus discos no Spotify…':'Sua biblioteca do Spotify está vazia. Salve álbuns ou curta músicas lá e sincronize.';
+  desenha()}
+function desenha(){const el=E('rolo');if(!el)return;const a=el.scrollLeft-300,b=el.scrollLeft+el.clientWidth+300;let lo=0,hi=pecas.length;while(lo<hi){const m=lo+hi>>1;pecas[m].x+pecas[m].w<a?lo=m+1:hi=m}
+  const viu=new Set();for(let i=lo;i<pecas.length&&pecas[i].x<b;i++){const p=pecas[i];viu.add(p.id);if(!nos.has(p.id)){const n=p.div?h('div',{className:'divi'},h('span',{textContent:p.div})):lombada(p,i);n.style.left=p.x+'px';nos.set(p.id,n);E('trilho').append(n)}}
+  for(const [k,n] of nos)if(!viu.has(k)&&n!==document.activeElement){n.remove();nos.delete(k)}
+  const meio=el.scrollLeft+el.clientWidth*.3;let s;for(const k in marcos)if(marcos[k]<=meio||!s)s=k;for(const b of E('abas').children)b.dataset.k===s?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}
+function veste(n,r){const c=r.color||reserva(r);n.style.setProperty('--vn-c',c);n.style.setProperty('--vn-t',lum(c)>.3?'#1a1412':'#fffaf0')}
+function lombada(p,i){const r=p.r,e=r.kind==='musica'?[1,0,2][hash(r.id)%3]:hash(r.id)%5;
+  const n=h('button',{className:`lomb e${e}`+(p.inc?' incl':'')+(V.rec?.id===r.id?' fora':''),'aria-label':`${r.title}, ${r.artist}`},h('div',{},h('b',{textContent:r.title}),r.kind==='album'&&r.title.length<=12?h('span',{textContent:r.artist}):null,r.kind==='musica'?null:h('em',{textContent:r.kind==='playlist'?r.n:r.year?String(r.year).slice(2):''})));
+  n.style.width=p.w+'px';n.style.height=`calc(var(--vn-sh)*${r.kind==='musica'?.66:r.kind==='playlist'?1:.97+hash(r.title)%4/100})`;veste(n,r);pedeCor(r,()=>{veste(n,r);if(V.rec?.id===r.id){V.rec.color=r.color;pintaDisco(V.rec)}});
+  n.onclick=()=>{const a=E('area').getBoundingClientRect();if(a.top<56||a.bottom>innerHeight)E('area').scrollIntoView({behavior:'auto',block:'center'});abre(r)};
+  n.onpointerenter=ev=>{if(ev.pointerType!=='touch')espia(n,r)};n.onfocus=()=>{if(n.matches(':focus-visible'))espia(n,r)};n.onpointerleave=n.onblur=()=>E('prev').hidden=true;
+  n.onkeydown=ev=>{const d={ArrowRight:1,ArrowLeft:-1}[ev.key];if(!d)return;ev.preventDefault();let j=i+d;while(pecas[j]?.div||V.rec&&pecas[j]?.id===V.rec.id)j+=d;const q=pecas[j];if(!q)return;const el=E('rolo');if(q.x<el.scrollLeft+40||q.x+q.w>el.scrollLeft+el.clientWidth-40)el.scrollLeft=q.x-el.clientWidth/2;desenha();nos.get(q.id)?.focus()};
+  return n}
+function espia(n,r){const p=E('prev'),b=n.getBoundingClientRect(),im=r.img?h('img',{src:r.img,alt:''}):h('i');if(!r.img)im.style.background=r.color||reserva(r);p.replaceChildren(im,h('b',{textContent:r.title}),h('span',{textContent:r.artist}),h('span',{textContent:r.kind==='musica'?rel(r.tracks[0].d):r.n+(r.n===1?' faixa':' faixas')}));p.hidden=false;p.style.left=Math.max(8,Math.min(innerWidth-180,b.left+b.width/2-86))+'px';p.style.top=Math.max(8,b.top-p.offsetHeight-14)+'px'}
+const marcaFora=()=>{for(const p of pecas)if(p.r)nos.get(p.id)?.classList.toggle('fora',p.id===V.rec?.id)};
+const vaiSec=k=>E('rolo').scrollTo({left:marcos[k]-16,behavior:calmo?'auto':'smooth'});
+const irPara=r=>{const p=pecas.find(p=>p.r===r);if(p){E('rolo').scrollLeft=p.x-E('rolo').clientWidth/2;desenha()}};
+
+/* ---------- Spotify: entrada (PKCE) ---------- */
+const LOCAL=location.protocol==='file:',VOLTA=location.origin+location.pathname.replace(/index\.html$/,'');
+const ESC='user-library-read playlist-read-private playlist-read-collaborative streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+let tk=VL.g('token',null),renova=null;
+const cidSalvo=()=>(S.prefs&&S.prefs.vnCid)||VL.g('cid','');
+async function entra(id){const v=b64(crypto.getRandomValues(new Uint8Array(48))),st=b64(crypto.getRandomValues(new Uint8Array(12)));VL.s('cid',id);VL.s('pkce',{v,st});
+  try{if(S.prefs&&S.prefs.vnCid!==id){S.prefs.vnCid=id;save();Cloud.flush()}}catch(e){}
+  location.assign('https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:VOLTA,scope:ESC,state:st,code_challenge_method:'S256',code_challenge:b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))}))}
+let OAUTH=null;
+/* volta do login do Spotify: o endereço chega com ?code=...&state=... e a troca pelo token acontece antes de a aba abrir */
+function oauth(){return OAUTH=(async()=>{
+  const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error'))return;
+  const k=VL.g('pkce',null),cod=q.get('code'),est=q.get('state'),erro=q.has('error');
+  ['code','state','error','error_description'].forEach(x=>q.delete(x));
+  try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch{}
+  VL.d('pkce');
+  if(erro){setTimeout(()=>avisa('O login no Spotify foi cancelado.'),600);return}
+  if(!k||k.st!==est)return;
+  try{await pedeToken({grant_type:'authorization_code',code:cod,redirect_uri:VOLTA,code_verifier:k.v})}catch(e){falha(e);return}
+  setTimeout(()=>avisa('Spotify conectado.',3500),600);
+  if(UI.tab!=='vinil')ACT.tab({dataset:{v:'vinil'}})
+})()}
+async function pedeToken(c){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:VL.g('cid',''),...c})}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error_description||j.error||'O Spotify recusou o login.'),{auth:r.status===400||r.status===401});
+  tk={a:j.access_token,r:j.refresh_token||tk?.r,f:Date.now()+(j.expires_in-60)*1000};VL.s('token',tk);return tk.a}
+async function token(){if(!tk)throw Error('Conecte o Spotify primeiro.');if(Date.now()<tk.f)return tk.a;renova??=pedeToken({grant_type:'refresh_token',refresh_token:tk.r}).catch(e=>{if(e.auth){tk=null;VL.d('token');conta();throw Error('Sua sessão do Spotify venceu. Conecte de novo.')}throw e}).finally(()=>renova=null);return renova}
+async function api(c,o={},tent=0){const r=await fetch(c.startsWith('http')?c:'https://api.spotify.com/v1'+c,{method:o.method||'GET',headers:{Authorization:'Bearer '+await token(),...(o.body?{'Content-Type':'application/json'}:{})},body:o.body?JSON.stringify(o.body):undefined});
+  if(r.status===401&&!tent){if(tk)tk.f=0;return api(c,o,1)}
+  if(r.status===429&&tent<4){const s=+(r.headers.get('Retry-After')||2);if(s<=30){await dorme(s*1000+200);return api(c,o,tent+1)}throw Error('O Spotify pediu uma pausa nas consultas. Tente de novo mais tarde.')}
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw Object.assign(Error(j.error?.message||'O Spotify respondeu com erro '+r.status+'.'),{status:r.status,motivo:j.error?.reason})}
+  const t=await r.text();try{return t?JSON.parse(t):null}catch{return null}}
+function falha(e){console.warn(e);const m=e?.motivo==='PREMIUM_REQUIRED'?'Tocar por aqui exige Spotify Premium.':e?.status===403&&/register|allow/i.test(e.message)?'Essa conta ainda não foi liberada no seu app do Spotify (User Management).':e instanceof TypeError?'Não consegui falar com o Spotify. Confira a internet.':e?.message;if(m)avisa(m)}
+
+/* ---------- Spotify: biblioteca ---------- */
+const maior=a=>a?.[0]?.url||'',menor=a=>a?.at?.(-1)?.url||maior(a),nomes=a=>(a||[]).map(x=>x.name).join(', ');
+const mkFaixa=(t,pos)=>({uri:t.uri,t:t.name,a:nomes(t.artists)||t.show?.name||'',d:t.duration_ms||1,pos});
+const mkAlbum=(a,ad)=>{const it=a.tracks?.items;return{id:'a'+a.id,kind:'album',uri:a.uri,title:a.name,artist:nomes(a.artists),year:+(a.release_date||'').slice(0,4)||null,img:maior(a.images),thumb:menor(a.images),n:a.total_tracks||a.tracks?.total||0,added:ad?+new Date(ad):0,link:a.external_urls?.spotify,tracks:it&&it.length>=(a.tracks.total??it.length)?it.map(mkFaixa):null}};
+const mkLista=(p,i)=>({id:'p'+p.id,kind:'playlist',uri:p.uri,title:p.name||'Sem nome',artist:p.owner?.display_name||'',img:maior(p.images),thumb:menor(p.images),n:(p.items||p.tracks)?.total||0,added:1e6-i,link:p.external_urls?.spotify,snap:p.snapshot_id});
+const mkMusica=(x)=>{const t=x.track||x.item;return t&&{id:'m'+t.id,kind:'musica',uri:t.uri,title:t.name,artist:nomes(t.artists),year:+(t.album?.release_date||'').slice(0,4)||null,img:maior(t.album?.images),thumb:menor(t.album?.images),n:1,added:+new Date(x.added_at),link:t.external_urls?.spotify,albumId:t.album?.id&&'a'+t.album.id,albumTitle:t.album?.name,tracks:[mkFaixa(t,0)]}};
+async function faixasDe(r){const id=r.id.slice(1),base=r.kind==='album'?`/albums/${id}/tracks`:`/playlists/${id}/items`;let p;
+  try{p=await api(base+'?limit=50')}catch(e){if([403,404].includes(e.status))throw Error('O Spotify não libera a lista de faixas dessa playlist para apps de fora.');throw e}
+  const pg=[p.items],n=Math.ceil(p.total/50),resto=Array.from({length:Math.max(0,n-1)},(_,i)=>i+1);
+  await Promise.all([0,1,2,3].map(async()=>{while(resto.length){const i=resto.shift();pg[i]=(await api(`${base}?limit=50&offset=${i*50}`)).items}}));
+  return pg.flat().map((x,i)=>{const t=r.kind==='album'?x:x?.item||x?.track;return t&&t.uri&&!t.is_local&&!x.is_local?mkFaixa(t,i):null}).filter(Boolean)}
+let sincro=false;
+async function sincroniza(){if(sincro||!tk)return;sincro=true;conta();const novo={album:[],playlist:[],musica:[]},tot={};
+  const diz=()=>{const n=k=>novo[k].length;E('status').textContent=`Sincronizando: ${n('album')} álbuns, ${n('playlist')} playlists, ${n('musica')} músicas`};
+  const velhos=new Map(V.lib.filter(r=>!r.demo).map(r=>[r.id,r])),vazia=!velhos.size;let ut=0;
+  const junta=fim=>{const l=Object.values(novo).flat();V.lib=l.map(r=>{const at=V.rec&&V.rec.id===r.id&&!V.rec.demo,v=at?V.rec:velhos.get(r.id);if(!v)return r;if(!r.tracks&&v.tracks&&(r.kind==='album'||v.snap===r.snap))r.tracks=v.tracks;if(at){Object.assign(v,r,{tracks:v.tracks||r.tracks,color:v.color});return v}r.color=v.color;return r});if(fim||agora()-ut>1200){ut=agora();arruma()}};
+  const pega=async(k,c,f)=>{let u=c;while(u){const p=await api(u);(p.items||[]).forEach(x=>{const r=x&&f(x,novo[k].length);if(r&&!novo[k].some(y=>y.id===r.id&&k!=='musica'))novo[k].push(r)});diz();if(vazia)junta();u=p.next}};
+  try{const eu=await api('/me');VL.s('eu',{n:eu.display_name||eu.id});
+    await Promise.all([pega('album','/me/albums?limit=50',x=>mkAlbum(x.album,x.added_at)),pega('playlist','/me/playlists?limit=50',mkLista),pega('musica','/me/tracks?limit=50',mkMusica)]);
+    const v=new Set();novo.musica=novo.musica.filter(r=>!v.has(r.id)&&v.add(r.id));sincro=false;junta(true);VL.s('sinc',Date.now());DB.s('lib',V.lib.map(r=>r.kind==='playlist'&&r.tracks?.length>400?{...r,tracks:null}:r))}
+  catch(e){falha(e)}sincro=false;arruma();conta()}
+
+/* ---------- Spotify: tocar ---------- */
+const Spot={nome:'spotify',pl:null,meu:null,dev:VL.g('dev',''),pronto:null,erro:null,
+  alvo(){return this.dev||this.meu},
+  liga(){return this.pronto??=new Promise((ok,no)=>{const to=setTimeout(()=>no(Error('O player do Spotify não respondeu. Em “Conta”, escolha outro aparelho para tocar.')),20000);
+    window.onSpotifyWebPlaybackSDKReady=()=>{const p=this.pl=new Spotify.Player({name:'Lado A',getOAuthToken:f=>token().then(f,falha),volume:Math.max(.0001,V.vol/100)});
+      p.addListener('ready',({device_id})=>{this.meu=device_id;clearTimeout(to);ok(device_id)});p.addListener('not_ready',()=>{this.meu=null});
+      const ruim=m=>()=>{clearTimeout(to);const e=Error(m);this.erro=m;no(e)};
+      p.addListener('initialization_error',ruim('Este navegador não toca o Spotify. Use Chrome, Edge ou Firefox, ou escolha outro aparelho em “Conta”.'));p.addListener('authentication_error',ruim('O Spotify não aceitou o login. Conecte de novo.'));p.addListener('account_error',ruim('Tocar por aqui exige Spotify Premium.'));
+      p.addListener('playback_error',({message})=>console.warn(message));p.addListener('autoplay_failed',()=>{avisa('O navegador bloqueou o som. Coloque a agulha de novo.');tiraAgulha(true)});
+      p.addListener('player_state_changed',s=>{if(!s||this.dev)return;const c=s.track_window.current_track;this.estado(c&&[c.uri,c.linked_from?.uri],c?.name,s.position,s.paused)});p.connect()};
+    const s=h('script',{src:'https://sdk.scdn.co/spotify-player.js',onerror:()=>{clearTimeout(to);this.pronto=null;s.remove();no(Error('Não consegui carregar o player do Spotify. Confira a internet.'))}});document.head.append(s)})},
+  ativa(){try{this.pl?.activateElement()}catch{}},
+  async play(r,i,ms){this.ativa();const id=this.dev||await this.liga();const t=r.tracks[i],body=r.kind==='musica'?{uris:[t.uri],position_ms:ms|0}:{context_uri:r.uri,offset:{position:t.pos},position_ms:ms|0};this.esp={uri:t.uri,ate:agora()+4000};
+    const vai=()=>api('/me/player/play?device_id='+encodeURIComponent(id),{method:'PUT',body});
+    try{await vai()}catch(e){if(e.status!==404&&e.status<500)throw e;await api('/me/player',{method:'PUT',body:{device_ids:[id],play:false}}).catch(()=>{});await dorme(900);await vai()}
+    api('/me/player/shuffle?state=false&device_id='+encodeURIComponent(id),{method:'PUT'}).catch(()=>{});this.rep();if(this.dev)this.ronda()},
+  rep(){const id=this.alvo();if(!id||!V.rec)return;api(`/me/player/repeat?state=${V.rep?V.rec.kind==='musica'?'track':'context':'off'}&device_id=${encodeURIComponent(id)}`,{method:'PUT'}).catch(()=>{})},
+  async pause(){clearTimeout(this.rt);if(this.dev)return api('/me/player/pause?device_id='+encodeURIComponent(this.dev),{method:'PUT'}).catch(e=>{if(e.status!==403&&e.status!==404)throw e});return this.pl?.pause()},
+  volume(v){clearTimeout(this.vt);this.vt=setTimeout(()=>this.dev?api(`/me/player/volume?volume_percent=${v}&device_id=${encodeURIComponent(this.dev)}`,{method:'PUT'}).catch(()=>{}):this.pl?.setVolume(Math.max(.0001,v/100)),120)},
+  ronda(){clearTimeout(this.rt);this.rt=setTimeout(async()=>{if(!this.dev||V.agulha!=='disco'||V.fim)return;try{const s=await api('/me/player');if(s?.item)this.estado([s.item.uri,s.item.linked_from?.uri],s.item.name,s.progress_ms,!s.is_playing)}catch{}this.ronda()},4000)},
+  estado(uris,nome,ms,pausado){const r=V.rec;if(!uris||!r||r.demo)return;const tr=r.tracks;let i=-1,m=1e9;for(const eh of [t=>uris.includes(t.uri),t=>t.t===nome]){tr.forEach((t,j)=>{if(eh(t)&&Math.abs(j-V.idx)<m){m=Math.abs(j-V.idx);i=j}});if(i>=0)break}
+    if(i<0&&tr.length===1&&V.rep)i=0;
+    if(V.agulha==='repouso'){if(!pausado&&i>=0&&agora()-V.cmd>2500){op++;crava(i,ms,true);V.agulha='disco';V.gira=true;botoes();acorda()}return}
+    if(V.agulha!=='disco'||V.fim)return;
+    if(this.esp&&agora()<this.esp.ate&&!(uris.includes(this.esp.uri)&&!pausado))return;this.esp=null;
+    const ult=V.idx===tr.length-1,quase=V.total-noDisco()<4000;
+    if(!V.rep&&ult&&quase&&(pausado||i<0)){acabou();return}
+    if(i<0)return;
+    if(pausado){if(agora()-V.cmd>1500){crava(i,ms,false);tiraAgulha(true)}return}
+    crava(i,ms,true)}};
+V.cmd=0;
+
+/* ---------- conta ---------- */
+function conta(){const on=!!tk;E('btnConta').textContent=on?'Conta':'Conectar Spotify';E('amostra').hidden=on;if(!sincro){const e=VL.g('eu',null),d=VL.g('sinc',0);E('status').textContent=on&&e?`Estante de ${e.n}`+(d?`, sincronizada ${new Date(d).toLocaleString('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:''):''}}
+/* ---------- conta e ajustes (janelas do site) ---------- */
+const ck=()=>h('label',{className:'vn-ck'},h('input',{type:'checkbox',checked:V.som,onchange:e=>{V.som=e.target.checked;VL.s('som',V.som);if(!V.som)sulcoFinal(false)}}),'Barulhinho da agulha ao pousar e no fim do disco');
+const fechaBtn=()=>h('button',{className:'btn',type:'button','data-a':'close',textContent:'Fechar'});
+const cabeca=t=>h('div',{className:'fh'},h('h2',{textContent:t}),h('button',{className:'icon-btn',type:'button','data-a':'close','aria-label':'Fechar',innerHTML:ic('x')}));
+function janela(f){f.classList.add('form','vn-dlg');openModal('<div id="vn-dlghost"></div>');document.getElementById('vn-dlghost').replaceWith(f);return f}
+function sai(){if(V.agulha!=='repouso')motor.pause().catch(()=>{});for(const k of ['token','eu','sinc','dev','ultimo'])VL.d(k);DB.s('lib',null).then(()=>setTimeout(()=>location.replace(VOLTA+'?tab=vinil'),150))}
+async function abreConta(){
+  if(tk){const sel=h('select',{className:'vn-in','aria-label':'Aparelho'},h('option',{value:'',textContent:'Este navegador'}));sel.onchange=()=>{if(V.agulha!=='repouso')tiraAgulha();Spot.dev=sel.value;VL.s('dev',Spot.dev)};
+    janela(h('div',{},cabeca('Conta do Spotify'),h('p',{className:'muted',textContent:E('status').textContent}),h('h3',{textContent:'Tocar em'}),sel,h('p',{className:'muted small',textContent:'Para usar o celular ou uma caixa de som, abra o Spotify no aparelho e volte aqui.'}),h('h3',{textContent:'Som'}),ck(),
+      h('div',{className:'ff'},h('button',{className:'btn primary',type:'button',textContent:'Sincronizar agora',disabled:sincro,onclick:()=>{closeModal();sincroniza()}}),h('button',{className:'btn',type:'button',textContent:'Sair da conta',onclick:sai}),h('span',{className:'sp'}),fechaBtn())));
+    try{const l=(await api('/me/player/devices')).devices||[];l.filter(x=>x.id&&x.id!==Spot.meu).forEach(x=>sel.append(h('option',{value:x.id,textContent:x.name})));if(Spot.dev&&!l.some(x=>x.id===Spot.dev)){Spot.dev='';VL.s('dev','')}sel.value=Spot.dev}catch(e){falha(e)}return}
+  if(LOCAL){janela(h('div',{},cabeca('Falta um endereço na internet'),h('p',{textContent:'O Spotify não aceita login de um arquivo aberto direto do computador, por isso a estante mostra discos de amostra.'}),h('p',{textContent:'Abra o site pelo endereço https dele, o mesmo do celular, e conecte por lá.'}),ck(),h('div',{className:'ff'},h('span',{className:'sp'}),fechaBtn())));return}
+  const inp=h('input',{className:'vn-in',value:cidSalvo(),autocomplete:'off',spellcheck:false,'aria-label':'Client ID',placeholder:'Client ID do app (32 letras e números)'}),er=h('p',{className:'vn-err',hidden:true}),cp=h('button',{className:'btn',type:'button',textContent:'Copiar',onclick:()=>navigator.clipboard.writeText(VOLTA).then(()=>cp.textContent='Copiado',()=>avisa('Selecione o endereço e copie à mão.'))});
+  janela(h('form',{onsubmit:e=>{e.preventDefault();const v=inp.value.trim();if(!/^[0-9a-f]{32}$/i.test(v)){er.textContent='O Client ID tem 32 letras e números. Confira se copiou inteiro (não é o Client Secret).';er.hidden=false;inp.focus();return}entra(v)}},
+    cabeca('Conectar o seu Spotify'),h('p',{className:'muted',textContent:'Leva uns 3 minutos e só precisa ser feito uma vez. É necessário ter Spotify Premium.'}),
+    h('ol',{},h('li',{},'Entre no ',h('a',{href:'https://developer.spotify.com/dashboard',target:'_blank',rel:'noopener',textContent:'painel do Spotify'}),' com a sua conta e clique em “Create app”. Nome e descrição podem ser qualquer coisa.'),
+      h('li',{},'Em “Redirect URIs”, adicione este endereço, igualzinho:',h('div',{className:'vn-lin'},h('code',{textContent:VOLTA}),cp)),
+      h('li',{},'Marque “Web API” e “Web Playback SDK”, aceite os termos e salve.'),
+      h('li',{},'Copie o “Client ID” do app e cole aqui:',h('div',{className:'vn-lin'},inp))),er,
+    h('div',{className:'ff'},h('button',{className:'btn primary',type:'submit',textContent:'Entrar com o Spotify'}),h('span',{className:'sp'}),h('button',{className:'btn',type:'button','data-a':'close',textContent:'Agora não'}))));
+  setTimeout(()=>inp.focus(),50)}
+
+/* ---------- disco no cabeçalho ---------- */
+const MINI={box:null,rec:null,lab:null,btn:null,go:null,id:null};
+function miniPaint(){
+  const b=MINI.box||(MINI.box=document.getElementById('vnMini'));if(!b)return;
+  if(!MINI.rec){MINI.rec=b.querySelector('.vnm-rec');MINI.lab=b.querySelector('.vnm-lab');MINI.btn=b.querySelector('.vnm-disc');MINI.go=b.querySelector('.vnm-go')}
+  const r=V.rec,on=!!r&&(V.agulha!=='repouso'||V.miniPausa)&&!visivel();
+  b.hidden=!on;document.body.classList.toggle('vn-mini',on);if(!on)return;
+  const toca=V.gira;b.classList.toggle('pausado',!toca);MINI.go.hidden=toca;
+  if(MINI.id!==r.id){MINI.id=r.id;MINI.lab.style.backgroundImage=r.img?'url("'+r.img.replace(/"/g,'%22')+'")':'';MINI.lab.style.backgroundColor=r.color||reserva(r)}
+  const t=(toca?'Pausar “':'Continuar “')+r.title+'”';MINI.btn.setAttribute('aria-label',t);MINI.btn.title=t}
+function mini(){if(!V.rec)return;motor.ativa?.();if(V.gira)tiraAgulha();else poeAgulha(noDisco())}
+
+const marcacao=()=>`
+<div class="toolbar vn-bar"><div class="ptitle"><b style="font-size:17px">Vinil</b>${helpBtn('Toca álbuns, playlists e músicas do seu Spotify num toca-discos. Ao sair desta aba o disco continua tocando e aparece girando no canto superior: toque nele para pausar.')}</div><span class="vn-status muted small" id="vn-status" role="status"></span><span class="sp"></span><button class="btn primary" id="vn-btnConta" type="button">Conectar Spotify</button></div>
+<section class="card vn-palco" aria-label="Disco no prato">
+  <div class="vn-info">
+    <div class="vn-capa" id="vn-capa"><img id="vn-capaImg" alt="" hidden></div>
+    <div class="vn-txt"><h3 id="vn-tit"></h3><p id="vn-art"></p><nav id="vn-links"></nav></div>
+  </div>
+  <div class="vn-col">
+    <div class="vn-area" id="vn-area"><div class="vn-deck" id="vn-deck">
+            <svg viewBox="0 0 640 500" aria-hidden="true">
+        <defs>
+          <linearGradient id="vn-gl" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#f8f5ed"/><stop offset="1" stop-color="#d9d2c3"/></linearGradient>
+          <linearGradient id="vn-gm" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbfbf9"/><stop offset=".45" stop-color="#a9aba9"/><stop offset="1" stop-color="#e2e2de"/></linearGradient>
+        </defs>
+        <rect x="14" y="26" width="620" height="474" rx="16" fill="#00000052"/>
+        <rect x="8" y="14" width="624" height="476" rx="14" fill="#8f8674"/>
+        <rect x="8" y="6" width="624" height="474" rx="14" fill="url(#vn-gl)"/>
+        <rect x="9.5" y="7.5" width="621" height="471" rx="12.5" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/>
+        <circle cx="254" cy="252" r="211" fill="#00000030"/>
+        <circle cx="250" cy="246" r="211" fill="#b3aa98"/>
+        <circle cx="250" cy="246" r="208.5" fill="#2b2622"/>
+        <circle cx="535" cy="119" r="52" fill="#00000026"/>
+        <circle cx="530" cy="112" r="52" fill="#cfc8b8"/>
+        <circle cx="530" cy="112" r="51" fill="none" stroke="#fff" opacity=".7"/>
+        <circle cx="530" cy="112" r="38" fill="url(#vn-gm)"/>
+        <circle cx="530" cy="112" r="38" fill="none" stroke="#7d7a72"/>
+        <circle cx="596" cy="196" r="15" fill="#00000022"/><circle cx="594" cy="193" r="15" fill="url(#vn-gm)" stroke="#8a867b"/><path d="M594 193V181" stroke="#1b1512" stroke-width="2"/>
+      </svg>
+      <div class="vn-prato" id="vn-prato"><canvas id="vn-cPrato" width="824" height="824"></canvas></div>
+      <div class="vn-disco" id="vn-disco"><canvas id="vn-cDisco" width="1000" height="1000"></canvas><div class="vn-brilho" id="vn-brilho"></div></div>
+            <svg id="vn-topo" viewBox="0 0 640 500">
+        <circle cx="251.500" cy="248" r="5.500" fill="#0006"/><circle cx="250" cy="246" r="5" fill="url(#vn-gm)"/><circle cx="249" cy="245" r="1.800" fill="#fff"/>
+        <g id="vn-liga" aria-hidden="true"><rect x="28" y="424" width="58" height="40" rx="5" fill="#00000030"/><rect x="26" y="420" width="58" height="40" rx="5" fill="url(#vn-gm)" stroke="#8a867b"/><circle id="vn-led" cx="55" cy="440" r="5" fill="#6d2a1e"/></g>
+        <g font-size="16" font-weight="700" fill="#1b1512" aria-hidden="true"><circle id="vn-l33" cx="528" cy="451" r="4.500" fill="#b7ae9c"/><text x="538" y="456.500">33</text><circle id="vn-l45" cx="576" cy="451" r="4.500" fill="#b7ae9c"/><text x="586" y="456.500">45</text></g>
+        <g id="vn-apoio" fill="#1b1512"></g>
+        <g id="vn-sombra" opacity=".3" fill="none" stroke="#000" stroke-linecap="round"><path d="M-52 0H20" stroke-width="26"/><path d="M0 0 286-9" stroke-width="9"/><path d="M288-9 322 3" stroke-width="20" stroke-linecap="butt"/></g>
+        <g id="vn-braco" role="slider" tabindex="0" aria-label="Braço da agulha" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <path d="M60-2 330 0" stroke="#0000" stroke-width="58" stroke-linecap="round" fill="none"/>
+          <rect x="-66" y="-15" width="38" height="30" rx="4" fill="#26211d"/><rect x="-66" y="-15" width="38" height="9" rx="4" fill="#5a524b"/><path d="M-57-15V15M-49-15V15M-41-15V15" stroke="#000" opacity=".5"/>
+          <path d="M-30 0 286-9" stroke="#83817b" stroke-width="10"/><path d="M-30-1.500 286-10.500" stroke="#dededa" stroke-width="6"/><path d="M-30-3 286-12" stroke="#fff" stroke-width="1.800"/>
+          <circle r="21" fill="url(#vn-gm)" stroke="#77736a"/><circle r="9" fill="#26211d"/><circle r="3" fill="#a9a59b"/>
+          <g transform="translate(286 -9) rotate(18)"><path d="M0-9H36L41-6V8L36 11H0Z" fill="#26211d"/><path d="M0-9H36L41-6V-4H0Z" fill="#574f48"/><rect x="18" y="-9" width="20" height="20" fill="#FC4F00"/><rect x="18" y="-9" width="20" height="5" fill="#FF9A62"/><path d="M34 11V22" stroke="#26211d" stroke-width="3.500" stroke-linecap="round"/></g>
+        </g>
+      </svg>
+      <div class="vn-dica" id="vn-dica" hidden></div>
+    </div></div>
+    <div class="vn-ctl">
+      <button class="icon-btn" id="vn-ant" type="button" aria-label="Faixa anterior" title="Faixa anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.500v14H5zM20 5v14L9 12z"/></svg></button>
+      <button class="btn primary" id="vn-agulha" type="button">Colocar a agulha</button>
+      <button class="icon-btn" id="vn-prox" type="button" aria-label="Próxima faixa" title="Próxima faixa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.500 5H19v14h-2.500zM4 5l11 7L4 19z"/></svg></button>
+      <span class="vn-tempo" id="vn-tempo"></span>
+      <button class="icon-btn vn-ib" id="vn-rep" type="button" aria-label="Repetir o disco até tirar a agulha" title="Repetir o disco até tirar a agulha" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h9v3l5-4-5-4v3H5v7h2zm10 10H8v-3l-5 4 5 4v-3h11v-7h-2z"/></svg></button>
+      <label class="vn-vol" title="Volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9zm13-1.500v9a5 5 0 0 0 0-9z"/></svg><input type="range" id="vn-vol" min="0" max="100" value="70" aria-label="Volume"></label>
+      <label class="vn-vol" title="Velocidade do giro do disco (só o visual; o som não muda)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg><input type="range" id="vn-giro" min="20" max="150" step="5" value="100" aria-label="Velocidade do giro do disco"><span class="vn-giron" id="vn-giroN">Giro 100%</span></label>
+    </div>
+  </div>
+  <ol class="vn-lista" id="vn-lista" aria-label="Faixas do disco"></ol>
+</section>
+<section class="card vn-est" aria-label="Estante">
+  <div class="vn-barra">
+    <div class="vn-abas" id="vn-abas"></div>
+    <input type="search" id="vn-busca" placeholder="Buscar disco ou artista" aria-label="Buscar disco ou artista" autocomplete="off">
+    <select id="vn-ordem" aria-label="Ordem na estante"><option value="rec">Mais recentes</option><option value="art">Por artista</option><option value="tit">Por título</option><option value="ano">Por ano</option></select>
+    <button class="icon-btn" id="vn-esq" type="button" aria-label="Andar para a esquerda na estante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 4 7 12l8.500 8 1.800-2L11 12l6.300-6z"/></svg></button>
+    <button class="icon-btn" id="vn-dir" type="button" aria-label="Andar para a direita na estante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4 17 12l-8.500 8-1.800-2L13 12 6.700 6z"/></svg></button>
+  </div>
+  <div class="vn-arm"><div class="vn-nicho" id="vn-nicho"><div class="vn-rolo" id="vn-rolo"><div class="vn-trilho" id="vn-trilho"></div></div><p class="vn-vazio" id="vn-vazio" hidden></p></div><div class="vn-piso"></div></div>
+  <p class="vn-amostra muted small" id="vn-amostra" hidden>Discos de amostra, de bandas inventadas. <button type="button" id="vn-btnAmostra">Trazer os meus do Spotify</button></p>
+</section>`;
+
+/* ---------- ligações dos elementos (uma vez, quando a aba é montada pela primeira vez) ---------- */
+function ligaTudo(){
+  pintaPrato();poeApoio();poeBraco();
+  document.body.append(h('div',{id:'vn-prev',className:'vn-prev',hidden:true}));
+E('braco').addEventListener('pointerdown',e=>{if(!V.rec?.tracks)return;e.preventDefault();audio();const p=noSvg(e),a0=Math.atan2(p.y-P.y,p.x-P.x)*G;E('braco').setPointerCapture(e.pointerId);arrasto={a:braco,dif:braco-a0,x:e.clientX,y:e.clientY,moveu:false};E('braco').classList.add('on');tw?.ok(false);tw=null;acorda()});
+E('braco').addEventListener('pointermove',e=>{if(!arrasto)return;if(!arrasto.moveu&&Math.hypot(e.clientX-arrasto.x,e.clientY-arrasto.y)<5)return;
+  if(!arrasto.moveu){arrasto.moveu=true;op++;const p=noDisco(),[i,ms]=acha(p);const soava=V.toca||V.fim;V.fim=false;crava(i,ms,false);V.agulha='mao';V.cmd=agora();sulcoFinal(false);if(soava)motor.pause().catch(()=>{})}
+  const p=noSvg(e),a=Math.atan2(p.y-P.y,p.x-P.x)*G+arrasto.dif;arrasto.a=Math.max(REPOUSO-3,Math.min(angDe(medidas(V.rec).l+4),a));const q=raioDe(arrasto.a),t=arrasto.a/G;dica(q,P.x+Math.cos(t)*L,P.y+Math.sin(t)*L-16)});
+const solta=()=>{if(!arrasto)return;const a=arrasto;arrasto=null;E('braco').classList.remove('on');E('dica').hidden=true;braco=a.a;if(!a.moveu)return alterna();const q=raioDe(a.a);if(q<=medidas(V.rec).R+3)poeAgulha(tempoEm(q));else tiraAgulha(true)};
+E('braco').addEventListener('pointerup',solta);E('braco').addEventListener('pointercancel',solta);
+E('braco').addEventListener('keydown',e=>{const k={ArrowRight:1e4,ArrowUp:1e4,ArrowLeft:-1e4,ArrowDown:-1e4}[e.key];if(k){e.preventDefault();e.stopPropagation();poeAgulha(Math.max(0,Math.min(V.total-1500,noDisco()+k)))}else if(e.key==='Enter'){e.preventDefault();alterna()}});
+E('disco').addEventListener('pointermove',e=>{if(e.pointerType==='touch'||arrasto)return;const p=noSvg(e);dica(Math.hypot(p.x-C.x,p.y-C.y),p.x,p.y)});
+E('disco').addEventListener('pointerleave',()=>{if(!arrasto)E('dica').hidden=true});
+E('disco').addEventListener('click',e=>{const p=noSvg(e),q=Math.hypot(p.x-C.x,p.y-C.y),m=medidas(V.rec);if(V.rec&&q<=m.R&&q>m.l)poeAgulha(tempoEm(q))});
+E('liga').addEventListener('click',alterna);E('agulha').onclick=alterna;E('ant').onclick=()=>pula(-1);E('prox').onclick=()=>pula(1);
+E('rep').onclick=()=>{V.rep=!V.rep;VL.s('rep',V.rep);botoes();motor.rep();avisa(V.rep?'O disco recomeça sozinho até você tirar a agulha.':'No fim do disco, a agulha fica no sulco final, girando.',3500)};
+E('vol').value=V.vol;E('vol').oninput=e=>{V.vol=+e.target.value;VL.s('vol',V.vol);if(saida)saida.gain.value=(V.vol/100)**1.6;motor.volume(V.vol)};
+  const giroTxt=()=>{E('giroN').textContent='Giro '+V.giro+'%'};
+  E('giro').value=V.giro;giroTxt();E('giro').oninput=e=>{V.giro=+e.target.value;VL.s('giro',V.giro);giroTxt();acorda()};
+  document.addEventListener('keydown',e=>{if(e.code==='Space'&&visivel()&&document.getElementById('modal').hidden&&!e.target.closest('input,select,textarea,button,a,[contenteditable]')){e.preventDefault();alterna()}});
+let qd;E('rolo').addEventListener('scroll',()=>{V.rolo=E('rolo').scrollLeft;E('prev').hidden=true;qd??=requestAnimationFrame(()=>{qd=null;desenha()})},{passive:true});
+E('rolo').addEventListener('wheel',e=>{const l=E('rolo');if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&innerWidth>=640&&(e.deltaY<0?l.scrollLeft>0:l.scrollLeft+l.clientWidth<l.scrollWidth-1)){e.preventDefault();l.scrollLeft+=e.deltaY}},{passive:false});
+E('esq').onclick=()=>E('rolo').scrollBy({left:-E('rolo').clientWidth*.8,behavior:'smooth'});E('dir').onclick=()=>E('rolo').scrollBy({left:E('rolo').clientWidth*.8,behavior:'smooth'});
+let bt;E('busca').oninput=()=>{clearTimeout(bt);bt=setTimeout(()=>{arruma();E('rolo').scrollLeft=0},120)};
+E('ordem').value=VL.g('ordem','rec');E('ordem').onchange=e=>{VL.s('ordem',e.target.value);arruma()};
+  new ResizeObserver(()=>desenha()).observe(E('rolo'));
+  E('btnConta').onclick=E('btnAmostra').onclick=abreConta;
+}
+
+/* ---------- montagem na aba e partida ---------- */
+const fontes=()=>Promise.all(['400 14px "Averia Sans Libre"','700 14px "Averia Sans Libre"'].map(f=>document.fonts?document.fonts.load(f).catch(()=>{}):0));
+async function partida(){
+  setInterval(tiqueAmostra,200);setInterval(()=>V.toca&&guarda(),10000);
+  await OAUTH;
+  cores=await DB.g('cores')||{};
+  if(tk){motor=Spot;V.lib=await DB.g('lib')||[]}else V.lib=amostra();
+  conta();
+  if(tk&&!V.lib.length)sincro=true;arruma();sincro=false;
+  await Promise.race([fontes(),dorme(1500)]);
+  const u=VL.g('ultimo',null),r=V.lib.find(r=>r.id===u?.id&&!!r.demo===!!u.d)||V.lib.filter(r=>r.kind==='album')[tk?0:2];
+  if(r)await abre(r,{direto:true,abs:V.lib.some(x=>x===r&&x.id===u?.id)?u.p:0});else{E('disco').style.visibility='hidden';botoes()}
+  if(tk){Spot.liga().catch(falha);await sincroniza();if(!V.rec&&V.lib[0]&&V.agulha==='repouso'){const p=V.lib.find(r=>r.kind==='album')||V.lib[0];abre(p,{direto:true})}}
+}
+function constroi(){ROOT=h('div',{className:'vn noswipe'});ROOT.innerHTML=marcacao();ligaTudo()}
+function monta(){
+  const host=document.getElementById('vnHost');if(!host)return;
+  if(!ROOT)constroi();
+  host.replaceWith(ROOT);
+  E('rolo').scrollLeft=V.rolo||0;linhaAtual=null;E('cDisco').style.transform=E('cPrato').style.transform=`rotate(${ang}deg)`;
+  if(!V.partiu){V.partiu=true;partida()}else desenha();
+  relogio();poeBraco()}
+
+return{
+  render(){return '<div id="vnHost"></div>'},
+  after(){if(UI.tab==='vinil')monta();else{miniPaint();const p=document.getElementById('vn-prev');if(p)p.hidden=true}},
+  keep(){return visivel()},
+  mini,oauth,
+  get estado(){return V}
+}
+})();
+function renderVinil(){return VN.render();}
+Object.assign(ACT,{'vn-mini'(){VN.mini();}});
+
+/* ==========================================================================
    35. INICIALIZAÇÃO
    ========================================================================== */
 $$('[data-ic]').forEach(e=>{e.innerHTML=ic(e.dataset.ic,Number(e.dataset.s)||18);});
 try{rmSync();}catch(e){}
-ROUTE.read();renderTabs();renderFilters();renderMain();NC.badge();WG.drain();WG.soon();Media.load().catch(()=>{}).then(()=>Cloud.init());
+VN.oauth();ROUTE.read();renderTabs();renderFilters();renderMain();NC.badge();WG.drain();WG.soon();Media.load().catch(()=>{}).then(()=>Cloud.init());
 if(ATTN.length){ATTN.forEach(x=>{UI.notified[x.t.id]=1;});toast(ATTN.length+(ATTN.length===1?' pendência em destaque':' pendências em destaque'));}
 </script>
 </body>
