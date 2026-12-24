@@ -2150,15 +2150,8 @@ html[data-theme="dark"] .sumhead{background:linear-gradient(180deg,#1C2540 0%,#1
 .sumhead.col{padding:4px 16px 18px;background:none}
 .sumhead .focus{background:transparent;border:0;box-shadow:none}
 .sumtog{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);border-radius:var(--r-pill);padding:3px 12px;font-size:12px;color:var(--mut);box-shadow:var(--sh-1)}
-.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .mcard{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid rgba(15,23,42,.05);background:var(--card);border-radius:var(--r-lg);padding:14px 16px 12px;box-shadow:var(--sh-1);min-height:104px;color:var(--tx)}
-.mcard>svg{color:var(--mut);margin-bottom:6px}
 .mcard b{font-weight:600;font-size:14.5px}
-.mcard .mcs{font-size:12px;color:var(--mut)}
-.mcard .mcn{margin-top:auto;font-size:20px;font-weight:700;padding-top:6px}
-.mcard.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.mcard.on>svg,.mcard.on .mcs{color:rgba(255,255,255,.8)}
-html[data-theme="dark"] .mcard.on{background:var(--pbg)}
 /* campos limpos e compactos: sem caixa preenchida, só a linha de baixo */
 .form input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),.form select,.form textarea,.addrow input,.addrow select,.gform input,.gform select{background:transparent;border:0;border-bottom:1.5px solid var(--line3);border-radius:0;padding:7px 2px;box-shadow:none}
 .form input:focus,.form select:focus,.form textarea:focus,.addrow input:focus,.gform input:focus{outline:0;border-bottom-color:var(--em)}
@@ -2269,9 +2262,6 @@ html[data-theme="dark"] .ruler{background-color:rgba(230,235,245,.5)}
 .lrow:hover,.ncard:hover,.dcard:hover,.gtile:hover{box-shadow:none;transform:none;background:var(--soft)}
 .sumhead,.sumhead.col{background:none;border-radius:0;padding:4px 0 24px;border-bottom:1px solid var(--line)}
 html[data-theme="dark"] .sumhead{background:none}
-.mcard.on{background:var(--card);color:var(--acc);border:1.5px solid var(--acc)}
-.mcard.on>svg{color:var(--acc)}.mcard.on .mcs{color:var(--mut)}
-html[data-theme="dark"] .mcard.on{background:var(--card)}
 .tag{background:transparent!important;border:0;padding:2px 6px 2px 0;color:var(--tx);font-weight:500}
 html[data-theme="dark"] .tag{background:transparent!important;color:var(--tx)}
 .tag.outline{border:1px solid var(--line3);padding:2px 9px}
@@ -2879,7 +2869,7 @@ html[data-theme="dark"]{--acc:#FF8A4D;--accs:#33211A;--pbg:#4F2814;--pfg:#FFD9C6
 .pillc,.icon-btn .badge,.gh.today span.dn,.daysec h4.today:after,html[data-theme="dark"] .pillc,html[data-theme="dark"] .icon-btn .badge,html[data-theme="dark"] .gh.today span.dn,html[data-theme="dark"] .daysec h4.today:after{background:var(--pbg);color:var(--pfg)}
 .dbtn.on,html[data-theme="dark"] .dbtn.on{background:var(--pbg);border-color:var(--pbd);color:var(--pfg)}
 .dbtn.on b,html[data-theme="dark"] .dbtn.on b{color:var(--pfg)}.dbtn.on i,html[data-theme="dark"] .dbtn.on i{background:var(--pfg)}
-.chip.on,.mcard.on,.kit.on .kck{background:var(--pbg);color:var(--pfg);border-color:var(--pbd)}
+.chip.on,.kit.on .kck{background:var(--pbg);color:var(--pfg);border-color:var(--pbd)}
 .tsbar i,.masbar i,.pmbar i,.rseg .f,.fsfc i{background:var(--accf)}
 .occr.act,.occt .act .q{background:var(--pbg);color:var(--pfg)}
 /* foco da questão */
@@ -2933,6 +2923,8 @@ html[data-contrast="high"] :focus-visible{outline-width:3px}
 .dsk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:var(--r-sm);border:1.5px solid var(--line3);background:var(--card);color:#fff;flex:none}.dsk.on{background:var(--accf);border-color:var(--accf)}
 .dskp{position:absolute;top:8px;left:8px}.gtile.sel,.lrow.sel,.dcard.sel{outline:2px solid var(--accf);outline-offset:-2px;background:var(--accs)}
 .dcard .dh .dsk{margin-right:8px}
+.dstchips{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.dstchips .chip{cursor:pointer;min-height:32px}.dstchips .n{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}.dstchips .chip.on .n{opacity:.9}.dtb>.btn.primary:last-child{margin-left:auto}
+@media(max-width:600px){.dtb .dstchips{flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px}.dtb .dstchips::-webkit-scrollbar{display:none}.dtb .dstchips .chip{flex:none}}
 .toolbar .btn.on{background:var(--pbg);border-color:var(--pbd);color:var(--pfg)}.crow[role=checkbox]{cursor:pointer}.crow.sel{outline:2px solid var(--accf);outline-offset:-2px;background:var(--accs)}.crow .dsk{margin-right:2px}
 .psdlg .pslist{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:var(--r-md);padding:6px 10px;font-size:13px}.psdlg .pslist div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.psdlg .pslist small{color:var(--mut)}
 .qbar{display:flex;height:8px;border-radius:var(--r-pill);overflow:hidden;background:var(--line2);margin:0 0 4px}.qbar i{display:block;height:100%}
@@ -5445,10 +5437,6 @@ function sumWrap(key,html){
   if(!html)return '';const c=(S.prefs.sumC||{})[key];
   return '<section class="sumhead'+(c?' col':'')+'">'+(c?'':html)+'<button class="sumtog" data-a="sum-toggle" data-k="'+key+'">'+(c?'Expandir':'Recolher')+' '+ic(c?'chevD':'chevU',13)+'</button></section>';
 }
-// cards de modo: ícone, rótulo, subtítulo e contador; o selecionado fica em azul sólido
-function modeCards(list,cur,act,key){
-  return '<div class="mcards">'+list.map(m=>'<button class="mcard '+(cur===m[0]?'on':'')+'" data-a="'+act+'" data-k="'+key+'" data-v="'+m[0]+'">'+ic(m[3]||'layers',18)+'<b>'+esc(m[1])+'</b><span class="mcs">'+esc(m[4]||'')+'</span><span class="mcn">'+m[2]+'</span></button>').join('')+'</div>';
-}
 function focusHTML(occ){
   const shorts=S.goals.filter(g=>g.horizon==='curto'&&!g.done);
   if(!shorts.length)return '';
@@ -6372,6 +6360,8 @@ function renderDocs(){
   const inF=d=>UI.df==='__none'?docNoFolder(d):fl?(cur?d.folderId===cur.id:docNoFolder(d)):(ids?ids.indexOf(d.folderId)>=0:true);
   const all=S.docs.filter(d=>passDoc(d)&&inF(d)&&!(hideCh&&bkOfDoc(d))),pend=all.filter(d=>docPending(d)>0),ok=all.filter(d=>docPending(d)===0);
   const tabv=inBook?'all':UI.docTab;
+  const stN=x=>S.docs.filter(d=>(x?d.status===x:true)&&(!hideCh||!bkOfDoc(d))).length;
+  const stSeg='<div class="dstchips" role="group" aria-label="Status do documento">'+[['','Todos']].concat(DST).map(x=>'<button type="button" class="chip '+((UI.dstat||'')===x[0]?'on':'')+'" data-a="set" data-k="dstat" data-v="'+x[0]+'" aria-pressed="'+((UI.dstat||'')===x[0])+'">'+x[1]+' <span class="n">'+stN(x[0])+'</span></button>').join('')+'</div>';
   const list0=tabv==='todo'?pend:tabv==='ok'?ok:all,list=UI.dstat?list0.filter(d=>d.status===UI.dstat):list0;
   if(cur&&(cur.book||ids&&ids.some(i=>bkOf(i))))list.sort((a,b)=>(a.bookOrder||0)-(b.bookOrder||0));
   const crumbs=cur?'<nav class="crumbs" aria-label="Caminho da pasta"><button class="crumb" data-a="df-folder" data-id="">Todos</button>'+dfolderChain(cur.id).map(f=>'<span class="sep">›</span><button class="crumb '+(f.id===cur.id?'on':'')+'" data-a="df-folder" data-id="'+f.id+'">'+esc(f.name)+'</button>').join('')+
@@ -6388,10 +6378,10 @@ function renderDocs(){
     dfolderTreeHTML('',0)+
     '<div class="fo" data-a="doc-sub" data-v="aulas" role="button" tabindex="0" style="margin-top:8px;border-top:1px solid var(--line);padding-top:10px"><span class="fnm">'+ic('pastaMenos',16)+'Cursos e aulas</span><span class="count">'+crsList().length+'</span></div>'+
     '<button class="btn sm ghost" data-a="df-new" style="margin-top:8px;width:100%;justify-content:center">'+ic('folderPlus',15)+' Nova pasta</button></aside>';
-  const main='<div class="toolbar">'+docSubSeg('docs')+'<div class="seg">'+[['todo','A fazer ('+pend.length+')'],['ok','Em dia ('+ok.length+')'],['all','Todos']].map(v=>'<button class="'+(tabv===v[0]?'on':'')+'" data-a="set" data-k="docTab" data-v="'+v[0]+'">'+v[1]+'</button>').join('')+'</div>'+
-    '<span class="sp"></span>'+flatBtn('docs')+treeBtn('docs')+'<div class="seg vseg" aria-label="Modo de exibição">'+[['grade','Grade'],['cartoes','Cartões'],['lista','Lista']].map(v=>'<button class="'+(dv===v[0]?'on':'')+'" data-a="dview" data-v="'+v[0]+'" title="'+v[1]+'">'+v[1]+'</button>').join('')+'</div>'+
+  const main='<div class="toolbar dtb">'+docSubSeg('docs')+'<div class="seg">'+[['todo','A fazer ('+pend.length+')'],['ok','Em dia ('+ok.length+')'],['all','Todos']].map(v=>'<button class="'+(tabv===v[0]?'on':'')+'" data-a="set" data-k="docTab" data-v="'+v[0]+'">'+v[1]+'</button>').join('')+'</div>'+
+    '<span class="sp"></span>'+flatBtn('docs')+treeBtn('docs')+'<div class="seg vseg" aria-label="Modo de exibição">'+[['grade','Grade'],['cartoes','Cartões'],['lista','Lista']].map(v=>'<button class="'+(dv===v[0]?'on':'')+'" data-a="dview" data-v="'+v[0]+'" title="'+v[1]+'">'+v[1]+'</button>').join('')+'</div>'+stSeg+
     '<button class="btn" data-a="book-new" title="Um livro dividido em vários PDFs de uma pasta do Drive">'+ic('book',14)+' Adicionar livro</button><button class="btn '+(UI.dsel?'on':'')+'" data-a="dsel-toggle" aria-pressed="'+!!UI.dsel+'">'+ic('check',14)+' Selecionar</button><button class="btn" data-a="paste-docs" title="Colar vários links ou ler uma pasta do Drive">'+ic('list',14)+' Colar em lote</button><button class="btn '+(S.prefs.dens==='c'?'on':'')+'" data-a="dens" title="Densidade compacta" aria-pressed="'+(S.prefs.dens==='c')+'">'+ic('list',14)+' Compacto</button><button class="btn primary" data-a="new-doc">'+ic('plus',15)+' Novo documento</button></div>'+(UI.dsel?dselBar():'')+
-    sumWrap('docs',modeCards([['','Todos',S.docs.filter(d=>!hideCh||!bkOfDoc(d)).length,'layers','Todos os documentos']].concat(DST.map(x=>[x[0],x[1],S.docs.filter(d=>d.status===x[0]&&(!hideCh||!bkOfDoc(d))).length,{iniciar:'play',andamento:'clock',finalizado:'check'}[x[0]]||'file',{iniciar:'Ainda não comecei',andamento:'Em produção',finalizado:'Prontos'}[x[0]]||''])),UI.dstat||'','set','dstat'))+tplBarHTML()+crumbs+(cur&&cur.book?bkHeaderHTML(cur):'')+subRow+
+    tplBarHTML()+crumbs+(cur&&cur.book?bkHeaderHTML(cur):'')+subRow+
     (list.length?(dv==='grade'?'<div class="gtiles'+(UI.dsel?' dselmode':'')+'">'+list.map(d=>docTile(d,showPath)).join('')+'</div>':dv==='lista'?'<div class="llist'+(UI.dsel?' dselmode':'')+'">'+list.map(docRow).join('')+'</div>':'<div class="dgrid'+(UI.dsel?' dselmode':'')+'">'+list.map(docCard).join('')+'</div>'):'<div class="empty">'+(cur?'Nenhum documento nesta pasta.':'Nenhum documento aqui.')+'<br><button class="btn primary" data-a="new-doc">'+ic('plus',15)+' Adicionar documento</button></div>');
   return '<div class="nlay'+(UI.ftoff.docs?' nofo':'')+'">'+tree+'<section>'+main+'</section></div>';
 }

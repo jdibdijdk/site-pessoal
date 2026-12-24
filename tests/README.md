@@ -47,6 +47,7 @@ de versão; veja abaixo).
 | `menu-tarefas-financas`, `menu-tarefas-semana` | Menu "⋯" (Semana, Tarefas, Finanças), teclado e foco, linha de tarefa enxuta. |
 | `financas-filtros` | Finanças sem repetição e barras de busca/filtro só quando há itens suficientes. |
 | `semana-impressao-grade` | Grade da semana: horas na tela, "N Atividades \| horas" na impressão. |
+| `documentos-status` | Documentos sem os quadrados grandes nem o "Recolher": filtros de status (Todos, Iniciar, Em andamento, Finalizado) compactos na barra inicial, com contagem. |
 | `impressao-janela` | Janela de impressão de reserva: espera as fontes (no máximo 2,5 s) antes de imprimir. |
 
 ## Alturas de referência (passeio)
