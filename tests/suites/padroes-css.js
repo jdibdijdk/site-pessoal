@@ -1,9 +1,11 @@
-// Padrões do CSS (itens 13 a 18 do plano de limpeza). Não abre o navegador: lê o bloco <style> principal do index.html e confere que
+// Padrões do CSS (itens 13 a 19 do plano de limpeza). Não abre o navegador: lê o bloco <style> principal do index.html e confere que
 //  1) raios de borda, sombras de elevação e tempos de transição vêm dos tokens do :root (--r-*, --sh-*, --t*);
 //  2) z-index solto na página usa as camadas nomeadas (--z-*), em ordem crescente, e dentro de um componente só vale de -1 a 10;
 //  3) os pontos de quebra (@media de largura) são só os da lista abaixo;
 //  4) todo var(--r-*, --sh-*, --t*, --z-*, --fs-*) usado existe no :root (erro de digitação some sem avisar no CSS);
 //  5) o tamanho do texto, em px, só vem da escala --fs-* (nada de font-size: 12.5px solto, nem no CSS nem no style="" do JS).
+//  6) as variáveis do tema ficam numa só camada (um :root e no máximo dois blocos do tema escuro) e as cores fixas que se repetem
+//     são variáveis --c-* (a cor que já tem nome não volta escrita à mão; a lista de cores soltas só pode diminuir).
 // Se um teste falhar por um valor novo, use um token ou uma camada existente; se o valor novo for mesmo necessário, acrescente-o ao :root
 // (e ao comentário "PONTOS DE QUEBRA", no caso de @media) junto com a mudança.
 'use strict';
@@ -92,5 +94,41 @@ const fsSemUso = escala.filter((e) => !fsUsados.has(e.nome)).map((e) => e.nome);
 R.ok('todo degrau da escala é usado em algum lugar (degrau sem uso sai do :root)', fsSemUso.length === 0, 'sem uso: ' + fsSemUso.join(', '));
 const fsFaltam = [...fsUsados].filter((n) => !escala.some((e) => e.nome === n));
 R.ok('todo var(--fs-N) usado no CSS e no JS existe na escala', fsFaltam.length === 0, 'sem declaração: ' + fsFaltam.join(', '));
+
+// ---- 6) uma só camada de variáveis e cores fixas (item 19)
+const nRaizes = [...css.matchAll(/:root\s*\{/g)].length;
+R.ok('o CSS tem um único bloco :root (variável nova entra nele, não num :root novo)', nRaizes === 1, nRaizes + ' blocos :root');
+const blocosEscuros = [...css.matchAll(/html\[data-theme="dark"\]\s*\{([^}]*)\}/g)].filter((m) => m[1].split(';').filter((x) => x.trim()).every((x) => /^\s*(--[\w-]+|color-scheme)\s*:/.test(x)));
+R.ok('o tema escuro redeclara variáveis em no máximo 2 blocos (o geral e o que vale só na tela)', blocosEscuros.length >= 1 && blocosEscuros.length <= 2, blocosEscuros.length + ' blocos, nas linhas ' + blocosEscuros.map((m) => linha(m.index)).join(', '));
+
+const paleta = [...raizes.matchAll(/(--c-[\w-]+)\s*:\s*(#[0-9A-Fa-f]{6})\s*;/g)].map((m) => ({ nome: m[1], hex: m[2].toUpperCase() }));
+const cUsados = new Map();
+for (const m of css.matchAll(/var\(\s*(--c-[\w-]+)\s*[,)]/g)) cUsados.set(m[1], (cUsados.get(m[1]) || 0) + 1);
+R.ok('as cores fixas --c-* são hex de 6 dígitos, sem repetir a mesma cor (' + paleta.length + ' cores)', paleta.length >= 20 && new Set(paleta.map((p) => p.hex)).size === paleta.length, paleta.length + ' cores, ' + new Set(paleta.map((p) => p.hex)).size + ' distintas');
+const cSemUso = paleta.filter((p) => !cUsados.has(p.nome)).map((p) => p.nome);
+R.ok('toda cor --c-* declarada é usada em alguma regra (cor sem uso sai do :root)', cSemUso.length === 0, 'sem uso: ' + cSemUso.join(', '));
+const cFaltam = [...cUsados.keys()].filter((n) => !paleta.some((p) => p.nome === n));
+R.ok('todo var(--c-*) usado está declarado no :root', cFaltam.length === 0, 'sem declaração: ' + cFaltam.join(', '));
+
+// cores escritas no lugar, nas regras (fora das variáveis, das máscaras, dos transparentes e do valor de reserva de var(--x, #hex))
+const soltas = new Map();
+const comNome = [];
+for (const d of css.matchAll(/(?<![\w-])([a-z][a-z-]*)\s*:\s*([^;{}]+)/g)) {
+  if (/mask|^content$/.test(d[1])) continue;
+  for (const h of d[2].matchAll(/#([0-9a-fA-F]{3,8})\b/g)) {
+    if (/var\(--[\w-]+\s*,\s*$/.test(d[2].slice(0, h.index))) continue;
+    let x = h[1].toUpperCase();
+    if (x.length <= 4) x = x.split('').map((c) => c + c).join('');
+    if (x.length === 8 && x.endsWith('00')) continue;
+    const cor = '#' + x;
+    const nome = paleta.find((p) => p.hex === cor);
+    if (nome) comNome.push('linha ' + linha(d.index) + ': ' + cor + ' é ' + nome.nome);
+    else soltas.set(cor, (soltas.get(cor) || 0) + 1);
+  }
+}
+R.ok('a cor que já tem variável --c-* usa a variável (nada de #C62F2F escrito à mão)', comNome.length === 0, uma(comNome, 6));
+// o número só pode cair: cor de dado (disciplina, evento, mídia, gráfico) fica na regra do componente, cor de estado vira --c-*
+const TETO_CORES_SOLTAS = 216;
+R.ok('cores escritas no lugar, nas regras, não passam de ' + TETO_CORES_SOLTAS + ' valores diferentes; hoje ' + soltas.size, soltas.size <= TETO_CORES_SOLTAS, 'cor nova: use uma variável --c-* (ou var(--acc), --em…); para baixar este limite, troque cores soltas por variáveis');
 
 R.resumo();
