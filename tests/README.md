@@ -49,6 +49,7 @@ de versão; veja abaixo).
 | `semana-impressao-grade` | Grade da semana: horas na tela, "N Atividades \| horas" na impressão. |
 | `documentos-status` | Documentos sem os quadrados grandes nem o "Recolher": filtros de status (Todos, Iniciar, Em andamento, Finalizado) compactos na barra inicial, com contagem. |
 | `vinil` | Aba Vinil (grupo Execução, depois de Tarefas) com o toca-discos: agulha, giro, trocar de faixa pela posição da agulha, tirar o disco da estante. A música continua ao sair da aba e o disco girando aparece no cabeçalho (tocar nele pausa e mostra o botão que volta para a aba). A conexão com o Spotify (login, estante, player) é simulada, sem conta e sem internet. |
+| `padroes-css` | Não abre o navegador: lê o CSS e confere os padrões do visual. Raios, sombras e tempos de transição vêm dos tokens (`--r-*`, `--sh-*`, `--t*`); camadas de `z-index` são as nomeadas (`--z-*`); pontos de quebra só os da lista; o tamanho do texto em px só vem da escala `--fs-N`. Todo token usado existe, e todo degrau declarado é usado. |
 | `impressao-janela` | Janela de impressão de reserva: espera as fontes (no máximo 2,5 s) antes de imprimir. |
 
 ## Alturas de referência (passeio)
