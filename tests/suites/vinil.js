@@ -75,7 +75,7 @@ async function velocidade(pg, sel) {
 const naAba = (pg) => pg.evaluate(() => UI.tab === 'vinil' && !!document.querySelector('#main .vn'));
 const tocando = (pg) => pg.waitForFunction(() => VN.estado.agulha === 'disco' && VN.estado.gira, null, { timeout: 9000 });
 const pronto = (pg) => pg.waitForFunction(() => VN.estado.rec && VN.estado.total > 0 && document.getElementById('vn-tit') && document.getElementById('vn-tit').textContent, null, { timeout: 9000 });
-const irPara = (pg, aba) => pg.evaluate((a) => { ACT.tab({ dataset: { v: a } }); }, aba);
+const irPara = (pg, aba) => pg.evaluate((a) => { ACT['tab-go']({ dataset: { v: a } }); }, aba);
 
 (async () => {
   const nav = await abrirNavegador();
@@ -345,7 +345,7 @@ const irPara = (pg, aba) => pg.evaluate((a) => { ACT.tab({ dataset: { v: a } });
     await pg.waitForFunction(() => document.querySelectorAll('#sheet select option').length >= 2, null, { timeout: 4000 });
     const op = await pg.evaluate(() => [...document.querySelectorAll('#sheet select option')].map((o) => o.textContent));
     R.ok('com a conta ligada, a janela deixa escolher o aparelho (este navegador ou outro) e sincronizar', op[0] === 'Este navegador' && op.includes('Celular Teste') && !op.includes('Lado A') && (await pg.locator('#sheet button:has-text("Sincronizar agora")').count()) === 1 && (await pg.locator('#sheet button:has-text("Sair da conta")').count()) === 1, op.join('|'));
-    await pg.click('#sheet [data-a="close"]');
+    await pg.click('#sheet [data-a="modal-close"]');
     R.ok('sem erros de página', erros.length === 0, erros.join(' | '));
 
     // state diferente do enviado = ignorado (proteção contra login forjado)
@@ -391,7 +391,7 @@ const irPara = (pg, aba) => pg.evaluate((a) => { ACT.tab({ dataset: { v: a } });
     R.ok('ao voltar do Spotify sem entrar, a janela abre sozinha com o aviso e o quadro de ajuda aberto', /redirect_uri: Not matching configuration/.test(v.aviso) && v.aberto && v.aba === 'vinil', JSON.stringify(v));
     R.ok('o Client ID digitado já vem preenchido (só falta acertar o painel e entrar de novo)', v.cid === CLIENT_ID, v.cid);
     R.ok('o registro de "saiu para o Spotify" é usado uma vez só', v.tentou === null, String(v.tentou));
-    await pg.click('#sheet [data-a="close"]');
+    await pg.click('#sheet [data-a="modal-close"]');
     await pg.reload({ waitUntil: 'load' });
     await pg.waitForFunction(() => !document.documentElement.classList.contains('boot'), null, { timeout: 15000 }).catch(() => {});
     await pg.waitForFunction(() => UI.tab === 'vinil' && VN.estado.rec, null, { timeout: 15000 });
@@ -405,7 +405,7 @@ const irPara = (pg, aba) => pg.evaluate((a) => { ACT.tab({ dataset: { v: a } });
     await pg.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
     await pg.waitForSelector('#sheet .vn-dlg .vn-volta', { timeout: 4000 });
     R.ok('voltando pelo botão "Voltar" do navegador (página restaurada do cache) a janela de ajuda abre sozinha, aberta no quadro', await pg.evaluate(() => document.querySelector('#sheet details.vn-ajuda').open && localStorage.getItem('vinil.tentou') === null));
-    await pg.click('#sheet [data-a="close"]');
+    await pg.click('#sheet [data-a="modal-close"]');
 
     // "Cancelar" no Spotify: avisa que foi cancelado e não abre a janela de ajuda
     reg.recusa = false;

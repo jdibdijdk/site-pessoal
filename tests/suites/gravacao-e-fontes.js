@@ -128,14 +128,14 @@ const ESVAZIAR = () => { Storage.prototype.setItem = window.__setItem; };
     R.ok('o aviso usa o laranja do Caderno com texto branco e fica fixo dentro da tela', s1.bg === 'rgb(252, 79, 0)' && s1.color === 'rgb(255, 255, 255)' && s1.pos === 'fixed' && s1.left >= 0 && s1.right <= s1.vw && s1.bottom <= s1.vh && s1.top > 0, JSON.stringify([s1.bg, s1.color, s1.pos, s1.left, s1.right, s1.bottom]));
     R.ok('o texto explica o problema e o que fazer', /Não deu para salvar/.test(s1.text) && /Baixe uma cópia/.test(s1.text), s1.text);
     await pg.screenshot({ path: path.join(SAIDA, 'gravacao', 'aviso_desktop.png') });
-    for (const t of ['tarefas', 'fin', 'notas']) { await pg.evaluate((t) => { ACT.tab({ dataset: { v: t } }); }, t); await pg.waitForTimeout(250); }
+    for (const t of ['tarefas', 'fin', 'notas']) { await pg.evaluate((t) => { ACT['tab-go']({ dataset: { v: t } }); }, t); await pg.waitForTimeout(250); }
     const s2 = await st();
     R.ok('o aviso continua visível ao trocar de aba', !s2.hidden && s2.bottom <= s2.vh);
-    const [dl] = await Promise.all([pg.waitForEvent('download', { timeout: 8000 }).catch(() => null), pg.click('#storeWarn [data-a="export"]')]);
+    const [dl] = await Promise.all([pg.waitForEvent('download', { timeout: 8000 }).catch(() => null), pg.click('#storeWarn [data-a="data-export"]')]);
     let dj = null;
     if (dl) { try { dj = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); } catch (e) {} }
     R.ok('"Baixar cópia" baixa o backup em JSON com os dados atuais', dl && /^rotina-backup-\d{4}-\d{2}-\d{2}\.json$/.test(dl.suggestedFilename()) && dj && Array.isArray(dj.tasks) && /\(editada\)/.test(JSON.stringify(dj.tasks)), dl && dl.suggestedFilename());
-    await pg.evaluate(() => { UI.ajTab = 'dados'; ACT.tab({ dataset: { v: 'ajustes' } }); }); await pg.waitForTimeout(400);
+    await pg.evaluate(() => { UI.ajTab = 'dados'; ACT['tab-go']({ dataset: { v: 'ajustes' } }); }); await pg.waitForTimeout(400);
     R.ok('Ajustes › Dados mantém o aviso antigo', await pg.evaluate(() => /bloqueou o armazenamento local/.test(document.getElementById('main').innerText)));
     await pg.click('#storeWarn [data-a="store-warn-x"]'); await pg.waitForTimeout(200);
     const s3 = await st();

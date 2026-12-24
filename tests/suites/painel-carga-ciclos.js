@@ -16,7 +16,7 @@ const errs = [];
   await pg.waitForFunction(() => !document.documentElement.classList.contains('boot'), null, { timeout: 15000 }).catch(() => {});
   await pg.evaluate(() => { loadSample(); });
   await pg.waitForTimeout(800);
-  const go = async (t) => { await pg.evaluate((t) => { ACT.tab({ dataset: { v: t } }); }, t); await pg.waitForTimeout(350); };
+  const go = async (t) => { await pg.evaluate((t) => { ACT['tab-go']({ dataset: { v: t } }); }, t); await pg.waitForTimeout(350); };
   const txt = (s) => pg.evaluate((s) => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, s);
 
   // 1) ciclos do Pomodoro hoje
