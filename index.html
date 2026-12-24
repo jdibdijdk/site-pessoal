@@ -3729,6 +3729,13 @@ html[data-theme="dark"] .vn-piso{background:repeating-linear-gradient(90deg,rgba
 .vn-ck{display:flex;gap:10px;align-items:center;min-height:44px}
 .vn-ck input{width:20px;height:20px;accent-color:var(--vn-sig)}
 .vn-err{color:#B42318;font-weight:600}
+.vn-volta{padding:10px 12px;border-left:3px solid var(--acc);border-radius:var(--r-sm);background:var(--accs)}
+.vn-ajuda{margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--soft)}
+.vn-ajuda summary{cursor:pointer;font-weight:600;font-size:var(--fs-14)}
+.vn-dlg .vn-ajuda p{margin:10px 0 6px}
+.vn-ajuda code{background:var(--card)}
+.vn-ajuda ul{margin:10px 0 0;padding-left:20px}
+.vn-ajuda li{margin:6px 0;font-size:var(--fs-13)}
 
 /* disco no cabeçalho: aparece em qualquer aba enquanto o vinil está tocando (ou pausado por ele) */
 .vnmini{display:flex;align-items:center;gap:8px;--vn-s-mini:0 0 0 2px var(--em),0 2px 6px rgba(0,0,0,.3)}
@@ -22988,7 +22995,7 @@ const ESC='user-library-read playlist-read-private playlist-read-collaborative s
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 let tk=VL.g('token',null),renova=null;
 const cidSalvo=()=>(S.prefs&&S.prefs.vnCid)||VL.g('cid','');
-async function entra(id){const v=b64(crypto.getRandomValues(new Uint8Array(48))),st=b64(crypto.getRandomValues(new Uint8Array(12)));VL.s('cid',id);VL.s('pkce',{v,st});
+async function entra(id){const v=b64(crypto.getRandomValues(new Uint8Array(48))),st=b64(crypto.getRandomValues(new Uint8Array(12)));VL.s('cid',id);VL.s('pkce',{v,st});VL.s('tentou',Date.now());
   try{if(S.prefs&&S.prefs.vnCid!==id){S.prefs.vnCid=id;save();Cloud.flush()}}catch(e){}
   location.assign('https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:VOLTA,scope:ESC,state:st,code_challenge_method:'S256',code_challenge:b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))}))}
 let OAUTH=null;
@@ -22998,7 +23005,7 @@ function oauth(){return OAUTH=(async()=>{
   const k=VL.g('pkce',null),cod=q.get('code'),est=q.get('state'),erro=q.has('error');
   ['code','state','error','error_description'].forEach(x=>q.delete(x));
   try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch{}
-  VL.d('pkce');
+  VL.d('pkce');VL.d('tentou');
   if(erro){setTimeout(()=>avisa('O login no Spotify foi cancelado.'),600);return}
   if(!k||k.st!==est)return;
   try{await pedeToken({grant_type:'authorization_code',code:cod,redirect_uri:VOLTA,code_verifier:k.v})}catch(e){falha(e);return}
@@ -23077,7 +23084,7 @@ const fechaBtn=()=>h('button',{className:'btn',type:'button','data-a':'close',te
 const cabeca=t=>h('div',{className:'fh'},h('h2',{textContent:t}),h('button',{className:'icon-btn',type:'button','data-a':'close','aria-label':'Fechar',innerHTML:ic('x')}));
 function janela(f){f.classList.add('form','vn-dlg');openModal('<div id="vn-dlghost"></div>');document.getElementById('vn-dlghost').replaceWith(f);return f}
 function sai(){if(V.agulha!=='repouso')motor.pause().catch(()=>{});for(const k of ['token','eu','sinc','dev','ultimo'])VL.d(k);DB.s('lib',null).then(()=>setTimeout(()=>location.replace(VOLTA+'?tab=vinil'),150))}
-async function abreConta(){
+async function abreConta(voltou){
   if(tk){const sel=h('select',{className:'vn-in','aria-label':'Aparelho'},h('option',{value:'',textContent:'Este navegador'}));sel.onchange=()=>{if(V.agulha!=='repouso')tiraAgulha();Spot.dev=sel.value;VL.s('dev',Spot.dev)};
     janela(h('div',{},cabeca('Conta do Spotify'),h('p',{className:'muted',textContent:E('status').textContent}),h('h3',{textContent:'Tocar em'}),sel,h('p',{className:'muted small',textContent:'Para usar o celular ou uma caixa de som, abra o Spotify no aparelho e volte aqui.'}),h('h3',{textContent:'Som'}),ck(),
       h('div',{className:'ff'},h('button',{className:'btn primary',type:'button',textContent:'Sincronizar agora',disabled:sincro,onclick:()=>{closeModal();sincroniza()}}),h('button',{className:'btn',type:'button',textContent:'Sair da conta',onclick:sai}),h('span',{className:'sp'}),fechaBtn())));
@@ -23085,11 +23092,21 @@ async function abreConta(){
   if(LOCAL){janela(h('div',{},cabeca('Falta um endereço na internet'),h('p',{textContent:'O Spotify não aceita login de um arquivo aberto direto do computador, por isso a estante mostra discos de amostra.'}),h('p',{textContent:'Abra o site pelo endereço https dele, o mesmo do celular, e conecte por lá.'}),ck(),h('div',{className:'ff'},h('span',{className:'sp'}),fechaBtn())));return}
   const inp=h('input',{className:'vn-in',value:cidSalvo(),autocomplete:'off',spellcheck:false,'aria-label':'Client ID',placeholder:'Client ID do app (32 letras e números)'}),er=h('p',{className:'vn-err',hidden:true}),cp=h('button',{className:'btn',type:'button',textContent:'Copiar',onclick:()=>navigator.clipboard.writeText(VOLTA).then(()=>cp.textContent='Copiado',()=>avisa('Selecione o endereço e copie à mão.'))});
   janela(h('form',{onsubmit:e=>{e.preventDefault();const v=inp.value.trim();if(!/^[0-9a-f]{32}$/i.test(v)){er.textContent='O Client ID tem 32 letras e números. Confira se copiou inteiro (não é o Client Secret).';er.hidden=false;inp.focus();return}entra(v)}},
-    cabeca('Conectar o seu Spotify'),h('p',{className:'muted',textContent:'Leva uns 3 minutos e só precisa ser feito uma vez. É necessário ter Spotify Premium.'}),
+    cabeca('Conectar o seu Spotify'),
+    voltou===true?h('p',{className:'vn-volta',role:'status',textContent:'Voltou do Spotify sem entrar? Se ele mostrou “redirect_uri: Not matching configuration”, o endereço do passo 2 ainda não está igualzinho no painel do Spotify. O quadro no fim desta janela mostra como acertar.'}):null,
+    h('p',{className:'muted',textContent:'Leva uns 3 minutos e só precisa ser feito uma vez. É necessário ter Spotify Premium.'}),
     h('ol',{},h('li',{},'Entre no ',h('a',{href:'https://developer.spotify.com/dashboard',target:'_blank',rel:'noopener',textContent:'painel do Spotify'}),' com a sua conta e clique em “Create app”. Nome e descrição podem ser qualquer coisa.'),
-      h('li',{},'Em “Redirect URIs”, adicione este endereço, igualzinho:',h('div',{className:'vn-lin'},h('code',{textContent:VOLTA}),cp)),
-      h('li',{},'Marque “Web API” e “Web Playback SDK”, aceite os termos e salve.'),
+      h('li',{},'Em “Redirect URIs”, cole este endereço, igualzinho, e clique em “Add” (ele tem que aparecer na lista logo abaixo do campo):',h('div',{className:'vn-lin'},h('code',{textContent:VOLTA}),cp)),
+      h('li',{},'Marque “Web API” e “Web Playback SDK”, aceite os termos e clique em “Save”.'),
       h('li',{},'Copie o “Client ID” do app e cole aqui:',h('div',{className:'vn-lin'},inp))),er,
+    h('details',{className:'vn-ajuda',open:voltou===true},h('summary',{textContent:'O Spotify mostrou “redirect_uri: Not matching configuration”?'}),
+      h('p',{className:'small',textContent:'É o Spotify avisando que este endereço não está na lista “Redirect URIs” do app que tem o Client ID que você colou:'}),
+      h('code',{textContent:VOLTA}),
+      h('ul',{},
+        h('li',{textContent:'No painel do Spotify, abra o app, clique em “Settings”, cole o endereço em “Redirect URIs”, clique em “Add” e, no fim da página, em “Save”.'}),
+        h('li',{textContent:'O endereço precisa ser idêntico, letra por letra, inclusive a barra no final e sem espaço sobrando. O botão “Copiar” evita erro de digitação.'}),
+        h('li',{textContent:'Confira se o Client ID é do mesmo app. Se você usa o site em outro endereço (o app instalado, por exemplo), cadastre também esse endereço.'}),
+        h('li',{textContent:'O Spotify só aceita endereços que começam com https (ou http://127.0.0.1). Se o endereço acima não for assim, abra o site pelo endereço https dele.'}))),
     h('div',{className:'ff'},h('button',{className:'btn primary',type:'submit',textContent:'Entrar com o Spotify'}),h('span',{className:'sp'}),h('button',{className:'btn',type:'button','data-a':'close',textContent:'Agora não'}))));
   setTimeout(()=>inp.focus(),50)}
 
@@ -23208,10 +23225,12 @@ E('ordem').value=VL.g('ordem','rec');E('ordem').onchange=e=>{VL.s('ordem',e.targ
 const fontes=()=>Promise.all(['400 14px "Averia Sans Libre"','700 14px "Averia Sans Libre"'].map(f=>document.fonts?document.fonts.load(f).catch(()=>{}):0));
 async function partida(){
   setInterval(tiqueAmostra,200);setInterval(()=>V.toca&&guarda(),10000);
+  addEventListener('pageshow',e=>{if(e.persisted&&!tk&&visivel()&&VL.g('tentou',0)){VL.d('tentou');abreConta(true)}});
   await OAUTH;
   cores=await DB.g('cores')||{};
   if(tk){motor=Spot;V.lib=await DB.g('lib')||[]}else V.lib=amostra();
   conta();
+  const t0=VL.g('tentou',0);if(t0){VL.d('tentou');if(!tk&&Date.now()-t0<30*60e3)setTimeout(()=>{if(!tk&&visivel())abreConta(true)},900)}
   if(tk&&!V.lib.length)sincro=true;arruma();sincro=false;
   await Promise.race([fontes(),dorme(1500)]);
   const u=VL.g('ultimo',null),r=V.lib.find(r=>r.id===u?.id&&!!r.demo===!!u.d)||V.lib.filter(r=>r.kind==='album')[tk?0:2];
