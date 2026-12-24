@@ -17,7 +17,7 @@ async function boot(pg, sample) {
   await pg.waitForTimeout(900);
   await pg.addStyleTag({ content: '#toast,#sync{display:none!important}' });
 }
-const tab = async (pg, t) => { await pg.evaluate((t) => { ACT.tab({ dataset: { v: t } }); }, t); await pg.waitForTimeout(400); };
+const tab = async (pg, t) => { await pg.evaluate((t) => { ACT['tab-go']({ dataset: { v: t } }); }, t); await pg.waitForTimeout(400); };
 const txt = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
 const cnt = (pg, sel) => pg.evaluate((s) => document.querySelectorAll(s).length, sel);
 const hgt = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().height) : -1; }, sel);

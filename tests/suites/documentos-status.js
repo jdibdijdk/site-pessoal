@@ -23,7 +23,7 @@ const visiveis = (pg) => pg.evaluate(() => document.querySelectorAll('#main .gti
       ds[0].status = 'iniciar'; ds[1].status = 'andamento'; ds[2].status = 'andamento'; ds[3].status = 'finalizado';
       S.prefs.flat = Object.assign({}, S.prefs.flat, { docs: false });
       UI.docTab = 'all'; UI.df = ''; UI.dstat = ''; UI.docSub = 'docs';
-      ACT.tab({ dataset: { v: 'docs' } });
+      ACT['tab-go']({ dataset: { v: 'docs' } });
       return ds.length;
     });
     await pg.waitForTimeout(400);
@@ -34,7 +34,7 @@ const visiveis = (pg) => pg.evaluate(() => document.querySelectorAll('#main .gti
     R.ok('o "Recolher" da Semana continua existindo', await pg.evaluate(() => typeof sumWrap === 'function' && sumWrap('semana', '<p>x</p>').indexOf('sum-toggle') > 0));
 
     R.ok('os filtros ficam dentro da barra inicial', (await pg.locator('#main .toolbar .dstchips').count()) === 1);
-    R.ok('o botão Compacto continua na barra inicial', (await pg.locator('#main .toolbar [data-a="dens"]').count()) === 1);
+    R.ok('o botão Compacto continua na barra inicial', (await pg.locator('#main .toolbar [data-a="dens-toggle"]').count()) === 1);
     let c = await chips(pg);
     R.ok('quatro filtros, na ordem Todos, Iniciar, Em andamento, Finalizado', c.map((x) => x.rotulo).join('|') === 'Todos|Iniciar|Em andamento|Finalizado', c.map((x) => x.rotulo).join('|'));
     R.ok('contagens: ' + total + ' no total, 1 / 2 / 1 por status', c.map((x) => x.n).join(',') === [total, 1, 2, 1].join(','), c.map((x) => x.n).join(','));
@@ -69,7 +69,7 @@ const visiveis = (pg) => pg.evaluate(() => document.querySelectorAll('#main .gti
   {
     const { ctx, pg, erros } = await novaPagina(nav, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await abrir(pg, SITE);
-    await pg.evaluate(() => { UI.docTab = 'all'; ACT.tab({ dataset: { v: 'docs' } }); });
+    await pg.evaluate(() => { UI.docTab = 'all'; ACT['tab-go']({ dataset: { v: 'docs' } }); });
     await pg.waitForTimeout(400);
     const m = await pg.evaluate(() => {
       const g = document.querySelector('#main .dstchips'), t = document.querySelector('#main .toolbar');

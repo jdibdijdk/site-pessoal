@@ -39,7 +39,7 @@ de versão; veja abaixo).
 
 | Arquivo | O que verifica |
 | --- | --- |
-| `passeio` | Abre todas as abas (computador 1280 px e celular 390 px, tema claro e escuro): a aba abre, tem conteúdo, não mostra `undefined`/`NaN`/`[object Object]`, não dá erro de página, não rola para o lado no celular e não ficou muito mais alta ou mais baixa do que antes. Guarda uma captura de cada tela em `saida/passeio/`. |
+| `passeio` | Abre todas as abas (computador 1280 px e celular 390 px, tema claro e escuro): a aba abre, tem conteúdo, não mostra `undefined`/`NaN`/`[object Object]`, não dá erro de página, todo botão com `data-a` tem uma função no `ACT`, não rola para o lado no celular e não ficou muito mais alta ou mais baixa do que antes. Guarda uma captura de cada tela em `saida/passeio/`. |
 | `versao-sw` | Se algo do aplicativo mudou (`index.html`, `fonts/`, `w/`, `icons/`…), a `VERSION` do `sw.js` precisa ter subido; se uma fonte foi trocada, o nome do cache de fontes também. Confere ainda se todos os arquivos que o `sw.js` guarda existem. |
 | `gravacao-e-fontes` | Fontes em arquivos `.woff2` (pré-carga, cache próprio, funcionando sem internet e sem baixar tudo de novo a cada versão) e o aviso fixo de quando o navegador não deixa gravar neste aparelho. |
 | `ajuda-contadores-vazios`, `ajuda-teclado-habilidades` | Balões do "?", contadores sem zeros, estados vazios de uma linha, Radar recolhido. |
@@ -49,8 +49,9 @@ de versão; veja abaixo).
 | `semana-impressao-grade` | Grade da semana: horas na tela, "N Atividades \| horas" na impressão. |
 | `documentos-status` | Documentos sem os quadrados grandes nem o "Recolher": filtros de status (Todos, Iniciar, Em andamento, Finalizado) compactos na barra inicial, com contagem. |
 | `vinil` | Aba Vinil (grupo Execução, depois de Tarefas) com o toca-discos: agulha, giro, trocar de faixa pela posição da agulha, tirar o disco da estante. A música continua ao sair da aba e o disco girando aparece no cabeçalho (tocar nele pausa e mostra o botão que volta para a aba). A conexão com o Spotify (login, estante, player) é simulada, sem conta e sem internet. |
+| `modelos` | Modelos de Documentos (botão fixado, Gerenciar, Editar, Excluir) e de Atividades (linha "Modelos:" do formulário): cada família tem os seus nomes de ação, o botão de modelo fixado abre a cópia no Google e o formulário do documento, Excluir apaga da lista certa, e salvar ou apagar um modelo de atividade não faz o seletor "Tipo de atividade" sumir. |
 | `padroes-css` | Não abre o navegador: lê o CSS e confere os padrões do visual. Raios, sombras e tempos de transição vêm dos tokens (`--r-*`, `--sh-*`, `--t*`); camadas de `z-index` são as nomeadas (`--z-*`); pontos de quebra só os da lista; o tamanho do texto em px só vem da escala `--fs-N`; as variáveis do tema ficam numa só camada (um `:root`) e as cores fixas repetidas são variáveis `--c-*` (cor que já tem nome não volta escrita à mão; as cores soltas só podem diminuir). Todo token usado existe, e todo degrau declarado é usado. Higiene: toda classe de um seletor existe na marcação ou no JS (ou é montada lá, como `'fx-'+tipo`), todo `@keyframes` e toda variável `--x` declarada são usados, nenhuma declaração fica sobrescrita por outra regra do mesmo seletor mais abaixo, e os números de seletores repetidos, de `!important` e de `style=""` escritos no JS só podem diminuir. |
-| `padroes-js` | Não abre o navegador: lê o script do `index.html` e confere os padrões do código. Todo cabeçalho de janela vem de `modalHead()` e todo estado vazio de `emptyState()` (nada escrito à mão); só o objeto `LS` lê e grava no `localStorage` (a única exceção é a leitura do tema no `<head>`, que roda antes do script); todo texto de aviso (`toast`, `toastUndo`, `avisa`) vem do catálogo `MSG` — que é lido e testado: ponto final, sem exclamação, aspas curvas, falha em “Não consegui …”, nenhum texto repetido nem mensagem sem uso. |
+| `padroes-js` | Não abre o navegador: lê o script do `index.html` e confere os padrões do código. Todo cabeçalho de janela vem de `modalHead()` e todo estado vazio de `emptyState()` (nada escrito à mão); só o objeto `LS` lê e grava no `localStorage` (a única exceção é a leitura do tema no `<head>`, que roda antes do script); todo texto de aviso (`toast`, `toastUndo`, `avisa`) vem do catálogo `MSG` — que é lido e testado: ponto final, sem exclamação, aspas curvas, falha em “Não consegui …”, nenhum texto repetido nem mensagem sem uso. Todo nome de ação (`data-a`) é `entidade-verbo` em minúsculas com hífen (`task-del`, `modal-close`: nunca uma palavra solta nem o verbo na frente), cada nome é definido uma vez só no `ACT` (quem muda uma ação já definida a embrulha), todo `data-a="nome"` escrito no código, no HTML e no CSS e toda chamada `ACT['nome']` apontam para uma ação que existe, e ação nova precisa de quem a dispare (a lista das que já não têm botão só pode diminuir). |
 | `impressao-janela` | Janela de impressão de reserva: espera as fontes (no máximo 2,5 s) antes de imprimir. |
 
 ## Alturas de referência (passeio)
@@ -93,7 +94,7 @@ const R = resultados('Meu teste');
   const nav = await abrirNavegador();
   const { ctx, pg, erros } = await novaPagina(nav);          // relógio em 23/12/2026, nuvem bloqueada, erros coletados
   await abrir(pg, SITE);                                      // abre, espera a abertura e carrega os dados de exemplo
-  await pg.evaluate(() => ACT.tab({ dataset: { v: 'tarefas' } }));
+  await pg.evaluate(() => ACT['tab-go']({ dataset: { v: 'tarefas' } }));
   R.ok('a aba Tarefas abriu', await pg.evaluate(() => UI.tab === 'tarefas'));
   R.ok('sem erro de página', erros.length === 0, erros.join(' | '));
   await ctx.close(); await nav.close();

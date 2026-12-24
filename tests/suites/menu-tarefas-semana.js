@@ -18,7 +18,7 @@ const errs = [];
   await pg.evaluate(() => { loadSample(); });
   await pg.waitForTimeout(800);
   await pg.addStyleTag({ content: '#toast,#sync{display:none!important}' });
-  const go = async (t) => { await pg.evaluate((t) => { ACT.tab({ dataset: { v: t } }); }, t); await pg.waitForTimeout(350); };
+  const go = async (t) => { await pg.evaluate((t) => { ACT['tab-go']({ dataset: { v: t } }); }, t); await pg.waitForTimeout(350); };
   const act = () => pg.evaluate(() => { const a = document.activeElement; return a ? (a.dataset.a || a.tagName) + (a.dataset.mk ? ':' + a.dataset.mk : '') : null; });
 
   await go('tarefas');
@@ -42,11 +42,11 @@ const errs = [];
   await pg.focus('.mnub[data-mk="tk"]'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(150);
   await pg.keyboard.press('Tab'); await pg.waitForTimeout(150);
   const t1 = [await act(), await pg.evaluate(() => !!document.querySelector('.mnupop'))];
-  ok('Tab no menu: fecha e o foco segue para o próximo botão (Nova tarefa)', t1[0] === 'new-task' && t1[1] === false, JSON.stringify(t1));
+  ok('Tab no menu: fecha e o foco segue para o próximo botão (Nova tarefa)', t1[0] === 'task-new' && t1[1] === false, JSON.stringify(t1));
   await pg.focus('.mnub[data-mk="tk"]'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(150);
   await pg.keyboard.press('Shift+Tab'); await pg.waitForTimeout(150);
   const t2 = [await act(), await pg.evaluate(() => !!document.querySelector('.mnupop'))];
-  ok('Shift+Tab no menu: fecha e o foco vai para o elemento anterior ao botão', t2[1] === false && t2[0] !== 'menu' && t2[0] !== 'BODY', JSON.stringify(t2));
+  ok('Shift+Tab no menu: fecha e o foco vai para o elemento anterior ao botão', t2[1] === false && t2[0] !== 'menu-toggle' && t2[0] !== 'BODY', JSON.stringify(t2));
 
   // 4) linha com a caixa de subtarefas aberta: ▶ e ⋯ continuam alinhados ao topo
   const id = await pg.evaluate(() => document.querySelector('#main .trow:not(.done) .mnub').dataset.id);
@@ -74,8 +74,8 @@ const errs = [];
 
   // 6) Semana › Dia: "Prazos do dia" com a linha enxuta
   await go('semana');
-  await pg.click('[data-a="view"][data-v="dia"]'); await pg.waitForTimeout(350);
-  const dv = await pg.evaluate(() => { const rs = [...document.querySelectorAll('#main .trow')].filter((r) => r.querySelector('.ttl[data-a="view-task"]')); return { n: rs.length, mnub: rs.filter((r) => r.querySelector('.mnub')).length }; });
+  await pg.click('[data-a="wk-view-set"][data-v="dia"]'); await pg.waitForTimeout(350);
+  const dv = await pg.evaluate(() => { const rs = [...document.querySelectorAll('#main .trow')].filter((r) => r.querySelector('.ttl[data-a="task-view"]')); return { n: rs.length, mnub: rs.filter((r) => r.querySelector('.mnub')).length }; });
   ok('Semana › Dia: prazos do dia com ⋯', dv.n >= 1 && dv.mnub === dv.n, JSON.stringify(dv));
   await pg.screenshot({ path: SAIDA + '/f1c/semana_dia.png', clip: { x: 240, y: 56, width: 1040, height: 700 } });
 

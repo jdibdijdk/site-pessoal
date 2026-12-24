@@ -18,7 +18,7 @@ const errs = [];
   await pg.evaluate(() => { loadSample(); });
   await pg.waitForTimeout(800);
   await pg.addStyleTag({ content: '#toast,#sync{display:none!important}' });
-  const go = async (t) => { await pg.evaluate((t) => { ACT.tab({ dataset: { v: t } }); }, t); await pg.waitForTimeout(350); };
+  const go = async (t) => { await pg.evaluate((t) => { ACT['tab-go']({ dataset: { v: t } }); }, t); await pg.waitForTimeout(350); };
   const card = (title) => pg.evaluate((title) => { const c = [...document.querySelectorAll('#main .cw-p')].find((x) => { const b = x.querySelector('.cw-ph b'); return b && b.textContent.trim() === title; }); return c ? c.innerText : null; }, title);
 
   // ================= Finanças =================

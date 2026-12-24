@@ -22,7 +22,7 @@ async function boot(browser, vw, vh, mobile) {
   await pg.addStyleTag({ content: '#toast,#sync{display:none!important}' });
   return { ctx, pg };
 }
-const tab = async (pg, t) => { await pg.evaluate((t) => { ACT.tab({ dataset: { v: t } }); }, t); await pg.waitForTimeout(350); };
+const tab = async (pg, t) => { await pg.evaluate((t) => { ACT['tab-go']({ dataset: { v: t } }); }, t); await pg.waitForTimeout(350); };
 const cnt = (pg, sel) => pg.evaluate((s) => document.querySelectorAll(s).length, sel);
 const txt = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
 const rows = (pg) => pg.evaluate(() => [...document.querySelectorAll('.mnupop .mnu-row')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
@@ -93,7 +93,7 @@ const openMenu = async (pg, sel) => { await pg.click(sel); await pg.waitForTimeo
     await closeAll(pg);
 
     // Concluir dia (lista): só o ícone
-    await pg.click('[data-a="view"][data-v="lista"]'); await pg.waitForTimeout(300);
+    await pg.click('[data-a="wk-view-set"][data-v="lista"]'); await pg.waitForTimeout(300);
     const dd = await pg.evaluate(() => { const b = document.querySelector('.daysec h4 .ddb'); return b ? { cls: b.className, text: b.textContent.trim(), label: b.getAttribute('aria-label') } : null; });
     ok('Semana (lista): "Concluir dia" é só o ícone de check', dd && /icon-btn/.test(dd.cls) && dd.text === '' && dd.label === 'Concluir dia', JSON.stringify(dd));
     await pg.click('.daysec h4 .ddb'); await pg.waitForTimeout(300);
@@ -107,7 +107,7 @@ const openMenu = async (pg, sel) => { await pg.click(sel); await pg.waitForTimeo
     await tab(pg, 'tarefas');
     const tkBtns = await pg.evaluate(() => [...document.querySelectorAll('#main .toolbar > button')].map((b) => b.textContent.replace(/\s+/g, ' ').trim() || b.getAttribute('aria-label')));
     ok('Tarefas: barra só com o selo, ⋯ e Nova tarefa', tkBtns.length === 3 && /^Hoje: /.test(tkBtns[0]) && /Mais ações/.test(tkBtns[1]) && /Nova tarefa/.test(tkBtns[2]), JSON.stringify(tkBtns));
-    ok('Tarefas: sem Colar lista / Compacto / Excluir concluídas na barra', (await cnt(pg, '#main .toolbar [data-a="paste-tasks"], #main .toolbar [data-a="dens"], #main .toolbar [data-a="tasks-clear-done"]')) === 0);
+    ok('Tarefas: sem Colar lista / Compacto / Excluir concluídas na barra', (await cnt(pg, '#main .toolbar [data-a="task-paste"], #main .toolbar [data-a="dens-toggle"], #main .toolbar [data-a="tasks-clear-done"]')) === 0);
     const toolTops = await pg.evaluate(() => { const t = document.querySelector('#main .toolbar'); return [Math.round(t.getBoundingClientRect().height), [...t.children].map((c) => Math.round(c.getBoundingClientRect().top))]; });
     ok('Tarefas: barra numa linha só (1280 px)', toolTops[0] <= 52, JSON.stringify(toolTops));
     await openMenu(pg, '.mnub[data-mk="tk"]');
@@ -130,7 +130,7 @@ const openMenu = async (pg, sel) => { await pg.click(sel); await pg.waitForTimeo
 
     // linha enxuta
     const lean = await pg.evaluate(() => {
-      const rs = [...document.querySelectorAll('#main .trow')].filter((r) => r.querySelector('.ttl[data-a="view-task"]'));
+      const rs = [...document.querySelectorAll('#main .trow')].filter((r) => r.querySelector('.ttl[data-a="task-view"]'));
       return {
         n: rs.length,
         trail: document.querySelectorAll('#main .trow .trail').length,

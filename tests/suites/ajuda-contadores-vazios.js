@@ -25,7 +25,7 @@ async function open(b, W, H, mobile, sample, init) {
   await pg.addStyleTag({ content: '#toast,#sync{display:none!important}' });
   return { ctx, pg };
 }
-const tab = async (pg, t) => { await pg.evaluate((t) => { ACT.tab({ dataset: { v: t } }); }, t); await pg.waitForTimeout(350); };
+const tab = async (pg, t) => { await pg.evaluate((t) => { ACT['tab-go']({ dataset: { v: t } }); }, t); await pg.waitForTimeout(350); };
 const txt = (pg, sel) => pg.evaluate((s) => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
 const cnt = (pg, sel) => pg.evaluate((s) => document.querySelectorAll(s).length, sel);
 

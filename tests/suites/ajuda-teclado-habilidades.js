@@ -18,7 +18,7 @@ const errs = [];
   await pg.evaluate(() => { loadSample(); });
   await pg.waitForTimeout(800);
   await pg.addStyleTag({ content: '#toast,#sync{display:none!important}' });
-  const tab = async (t) => { await pg.evaluate((t) => { ACT.tab({ dataset: { v: t } }); }, t); await pg.waitForTimeout(350); };
+  const tab = async (t) => { await pg.evaluate((t) => { ACT['tab-go']({ dataset: { v: t } }); }, t); await pg.waitForTimeout(350); };
   const txt = (sel) => pg.evaluate((s) => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
 
   await pg.evaluate(() => {

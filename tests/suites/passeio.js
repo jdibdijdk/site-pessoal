@@ -1,5 +1,5 @@
 // Passeio pelas abas: abre o site com os dados de exemplo e percorre todas as abas em 1280 e 390 px, no claro e no escuro.
-// Falha se houver: erro de página; aba vazia; texto quebrado (undefined, NaN, [object Object]); rolagem lateral no celular;
+// Falha se houver: erro de página; aba vazia; texto quebrado (undefined, NaN, [object Object]); botão com data-a sem ação no ACT; rolagem lateral no celular;
 // ou altura da aba muito diferente da referência (tests/referencia-alturas.json: ±15% ou 80 px).
 // Depois de uma mudança de layout PROPOSITAL: `node run.js --atualizar-alturas` grava a referência de novo.
 // As capturas ficam em tests/saida/passeio (no GitHub elas sobem como arquivo anexo quando o teste falha).
@@ -26,7 +26,7 @@ const novas = {};
       fs.mkdirSync(path.join(SAIDA, 'passeio', tema), { recursive: true });
       for (const aba of abas) {
         const antes = erros.length;
-        await pg.evaluate((t) => { ACT.tab({ dataset: { v: t } }); }, aba);
+        await pg.evaluate((t) => { ACT['tab-go']({ dataset: { v: t } }); }, aba);
         await pg.waitForTimeout(450);
         await pg.evaluate((t) => { if (t === 'escuro') document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme; }, tema);
         await pg.waitForTimeout(120);
@@ -40,6 +40,10 @@ const novas = {};
         R.ok(nome + ': tem conteúdo', m.texto.length >= 10, m.texto.length + ' caracteres');
         const ruim = m.texto.match(/\bundefined\b|\bNaN\b|\[object Object\]/);
         R.ok(nome + ': sem texto quebrado (undefined, NaN, [object Object])', !ruim, ruim ? ruim[0] : '');
+        if (tema === 'claro') { // todo botão da tela tem uma função no ACT (pega nome de ação montado na hora que ficou errado)
+          const semAcao = await pg.evaluate(() => [...new Set([...document.querySelectorAll('[data-a]:not(mark)')].map((e) => e.dataset.a).filter((a) => typeof ACT[a] !== 'function'))]);
+          R.ok(nome + ': todo botão (data-a) tem ação no ACT', semAcao.length === 0, semAcao.join(', '));
+        }
         R.ok(nome + ': sem erro de página', erros.length === antes, erros.slice(antes).join(' | '));
         if (celular) R.ok(nome + ': sem rolagem lateral', m.sw <= m.vw + 1, m.sw + ' > ' + m.vw);
         if (tema === 'claro') (novas[W] = novas[W] || {})[aba] = m.h;
