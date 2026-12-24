@@ -48,6 +48,7 @@ de versão; veja abaixo).
 | `financas-filtros` | Finanças sem repetição e barras de busca/filtro só quando há itens suficientes. |
 | `semana-impressao-grade` | Grade da semana: horas na tela, "N Atividades \| horas" na impressão. |
 | `documentos-status` | Documentos sem os quadrados grandes nem o "Recolher": filtros de status (Todos, Iniciar, Em andamento, Finalizado) compactos na barra inicial, com contagem. |
+| `vinil` | Aba Vinil (grupo Execução, depois de Tarefas) com o toca-discos: agulha, giro, trocar de faixa pela posição da agulha, tirar o disco da estante. A música continua ao sair da aba e o disco girando aparece no cabeçalho (tocar nele pausa e mostra o botão que volta para a aba). A conexão com o Spotify (login, estante, player) é simulada, sem conta e sem internet. |
 | `impressao-janela` | Janela de impressão de reserva: espera as fontes (no máximo 2,5 s) antes de imprimir. |
 
 ## Alturas de referência (passeio)
