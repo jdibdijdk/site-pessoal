@@ -5,7 +5,7 @@ const API_KEY = 'AIzaSyBU4owCJwloUlcfTP-cOeHjEo5hyzMH2tU';
 const FB_KEY = 'hRM2z3YEF6yPtTwKQyFMIAQs551d6Jwh';
 const BASE = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/rotina/';
 
-const VERSION = 'v114';
+const VERSION = 'v115';
 const CACHE = 'rotina-app-' + VERSION;
 // Fontes (fonts/*.woff2): cache próprio que NÃO é recriado a cada versão do app, então uma atualização não baixa tudo de novo.
 // Se algum arquivo de fonte for substituído, troque o número abaixo.
