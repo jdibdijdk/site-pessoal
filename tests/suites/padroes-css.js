@@ -1,4 +1,4 @@
-// Padrões do CSS (itens 13 a 19 do plano de limpeza). Não abre o navegador: lê o bloco <style> principal do index.html e confere que
+// Padrões do CSS (itens 13 a 20 do plano de limpeza). Não abre o navegador: lê o bloco <style> principal do index.html e confere que
 //  1) raios de borda, sombras de elevação e tempos de transição vêm dos tokens do :root (--r-*, --sh-*, --t*);
 //  2) z-index solto na página usa as camadas nomeadas (--z-*), em ordem crescente, e dentro de um componente só vale de -1 a 10;
 //  3) os pontos de quebra (@media de largura) são só os da lista abaixo;
@@ -6,6 +6,9 @@
 //  5) o tamanho do texto, em px, só vem da escala --fs-* (nada de font-size: 12.5px solto, nem no CSS nem no style="" do JS).
 //  6) as variáveis do tema ficam numa só camada (um :root e no máximo dois blocos do tema escuro) e as cores fixas que se repetem
 //     são variáveis --c-* (a cor que já tem nome não volta escrita à mão; a lista de cores soltas só pode diminuir).
+//  7) higiene: nenhuma classe de seletor sem dono na marcação ou no JS, nenhum @keyframes ou variável --x sem uso, nenhuma
+//     declaração sobrescrita por outra regra do mesmo seletor mais abaixo, e os números de seletores repetidos, de !important e de
+//     style="" no JS só podem diminuir.
 // Se um teste falhar por um valor novo, use um token ou uma camada existente; se o valor novo for mesmo necessário, acrescente-o ao :root
 // (e ao comentário "PONTOS DE QUEBRA", no caso de @media) junto com a mudança.
 'use strict';
@@ -130,5 +133,167 @@ R.ok('a cor que já tem variável --c-* usa a variável (nada de #C62F2F escrito
 // o número só pode cair: cor de dado (disciplina, evento, mídia, gráfico) fica na regra do componente, cor de estado vira --c-*
 const TETO_CORES_SOLTAS = 216;
 R.ok('cores escritas no lugar, nas regras, não passam de ' + TETO_CORES_SOLTAS + ' valores diferentes; hoje ' + soltas.size, soltas.size <= TETO_CORES_SOLTAS, 'cor nova: use uma variável --c-* (ou var(--acc), --em…); para baixar este limite, troque cores soltas por variáveis');
+
+// ---- 7) higiene do CSS (item 20): nada morto, e o que é repetido, forçado ou escrito no lugar só pode diminuir
+// Leitura simples das regras do bloco <style>: contexto (@media…), seletor, declarações e linha. @keyframes e @font-face ficam à parte.
+function lerRegras(src, ctx, base, saida) {
+  const n = src.length;
+  let i = 0;
+  while (i < n) {
+    while (i < n && /\s/.test(src[i])) i++;
+    if (i >= n) break;
+    const ini = i;
+    let j = i, prof = 0, asp = null;
+    for (; j < n; j++) {
+      const c = src[j];
+      if (asp) { if (c === '\\') j++; else if (c === asp) asp = null; }
+      else if (c === '"' || c === "'") asp = c;
+      else if (c === '(' || c === '[') prof++;
+      else if (c === ')' || c === ']') prof--;
+      else if (!prof && (c === '{' || c === ';' || c === '}')) break;
+    }
+    if (j >= n || src[j] === '}') break;
+    if (src[j] === ';') { i = j + 1; continue; }
+    let k = j + 1, nivel = 1;
+    asp = null;
+    for (; k < n && nivel; k++) {
+      const c = src[k];
+      if (asp) { if (c === '\\') k++; else if (c === asp) asp = null; }
+      else if (c === '"' || c === "'") asp = c;
+      else if (c === '{') nivel++;
+      else if (c === '}') nivel--;
+    }
+    const pre = src.slice(ini, j).trim().replace(/\s+/g, ' ');
+    const corpo = src.slice(j + 1, k - 1);
+    if (pre.startsWith('@')) {
+      const nome = pre.split(' ')[0].toLowerCase();
+      if (/^@(media|supports|container|layer)$/.test(nome)) lerRegras(corpo, ctx + '|' + pre, base + j + 1, saida);
+      else if (/keyframes/.test(nome)) saida.keyframes.push({ nome: pre.split(' ').slice(1).join(' '), pos: base + ini });
+    } else saida.regras.push({ ctx, sel: pre, decls: declsDe(corpo), pos: base + ini });
+    i = k;
+  }
+  return saida;
+}
+// declarações "propriedade: valor [!important]" de um corpo de regra (o ; dentro de aspas e parênteses não separa)
+function declsDe(corpo) {
+  const out = [];
+  let ini = 0, prof = 0, asp = null;
+  const fecha = (fim) => {
+    const txt = corpo.slice(ini, fim).trim();
+    const m = /^([-\w]+)\s*:\s*([\s\S]*)$/.exec(txt);
+    if (m) out.push({ prop: m[1].toLowerCase(), valor: m[2].replace(/\s*!\s*important\s*$/i, '').trim(), imp: /!\s*important\s*$/i.test(m[2]) });
+  };
+  for (let j = 0; j < corpo.length; j++) {
+    const c = corpo[j];
+    if (asp) { if (c === '\\') j++; else if (c === asp) asp = null; }
+    else if (c === '"' || c === "'") asp = c;
+    else if (c === '(') prof++;
+    else if (c === ')') prof--;
+    else if (c === ';' && !prof) { fecha(j); ini = j + 1; }
+  }
+  fecha(corpo.length);
+  return out;
+}
+const partesDeLista = (sel) => {
+  const out = [];
+  let ini = 0, prof = 0;
+  for (let j = 0; j < sel.length; j++) {
+    const c = sel[j];
+    if (c === '(' || c === '[') prof++;
+    else if (c === ')' || c === ']') prof--;
+    else if (c === ',' && !prof) { out.push(sel.slice(ini, j).trim()); ini = j + 1; }
+  }
+  out.push(sel.slice(ini).trim());
+  return out.filter(Boolean);
+};
+const lidas = lerRegras(css, '', 0, { regras: [], keyframes: [] });
+const regras = lidas.regras;
+
+// repetidos: o mesmo seletor, no mesmo @media, em mais de uma regra (camadas que se sobrepõem: a de baixo vence)
+const grupos = new Map();
+for (const r of regras) { const k = r.ctx + ' ' + r.sel; (grupos.get(k) || grupos.set(k, []).get(k)).push(r); }
+const repetidos = [...grupos.entries()].filter(([, l]) => l.length > 1);
+// o número só pode cair: ao mexer numa regra que já existe, edite-a em vez de acrescentar outra com o mesmo seletor mais abaixo
+const TETO_SELETORES_REPETIDOS = 129;
+R.ok('seletores repetidos (mesmo seletor e mesmo @media em mais de uma regra) não passam de ' + TETO_SELETORES_REPETIDOS + ' grupos; hoje ' + repetidos.length, repetidos.length <= TETO_SELETORES_REPETIDOS, 'seletor repetido nas linhas: ' + uma(repetidos.slice(-4).map(([k, l]) => l.map((r) => linha(r.pos)).join('/') + ' ' + k.replace(/^.*?\s/, '').slice(0, 40)), 4));
+
+// declaração que uma regra mais abaixo, com o mesmo seletor e o mesmo @media, sempre sobrescreve: não tem efeito nenhum
+// (ficam de fora !important só na de cima, valores novos que podem ser a reserva de um navegador antigo e propriedade repetida na mesma regra)
+const MODERNO = /color-mix\(|clamp\(|\bmin\(|\bmax\(|env\(|\d*d?[sl]?vh\b|\d(dvh|svh|lvh|dvw|svw|lvw|vmin|vmax|cqw|cqh|cqi|cqb)|oklch|oklab|light-dark|subgrid|aspect-ratio|inset|\bgap\b|backdrop-filter|conic-gradient|anchor|calc-size|field-sizing|text-wrap|content-visibility|scrollbar|accent-color|color-scheme|overscroll|\btranslate\b|\brotate\b|\bscale\b|container|@starting-style|view-transition|has\(/i;
+const mortasDecl = [];
+for (const [, lista] of repetidos) {
+  for (let a = 0; a < lista.length - 1; a++) {
+    const vezes = {};
+    for (const d of lista[a].decls) vezes[d.prop] = (vezes[d.prop] || 0) + 1;
+    for (const d of lista[a].decls) {
+      if (vezes[d.prop] > 1 || MODERNO.test(d.valor) || MODERNO.test(d.prop)) continue;
+      for (const depois of lista.slice(a + 1)) {
+        const iguais = depois.decls.filter((x) => x.prop === d.prop);
+        if (iguais.length !== 1 || (d.imp && !iguais[0].imp) || MODERNO.test(iguais[0].valor)) continue;
+        mortasDecl.push('linha ' + linha(lista[a].pos) + ' ' + lista[a].sel.slice(0, 30) + ' { ' + d.prop + ' } vale a da linha ' + linha(depois.pos));
+        break;
+      }
+    }
+  }
+}
+R.ok('nenhuma declaração fica sobrescrita por outra regra do mesmo seletor mais abaixo (apague a de cima)', mortasDecl.length === 0, uma(mortasDecl, 5));
+
+// classes: todo .nome de um seletor existe na marcação ou no JS (ou é montado lá, como 'fx-'+tipo). O que está só em :not() e :is() não conta.
+const restoDoArquivo = html.slice(0, html.indexOf('<style>')) + html.slice(fim);
+const palavras = new Set(restoDoArquivo.match(/[A-Za-z_][\w-]*/g));
+const lits = new Set([...restoDoArquivo.matchAll(/['"`]([^'"`\n]{1,40})['"`]/g)].map((m) => m[1]));
+const prefixos = new Set([...lits].filter((l) => /^[A-Za-z][\w-]*[-_]$/.test(l)));
+const sufixos = new Set([...lits].filter((l) => /^[-_][\w-]+$/.test(l)));
+for (const m of restoDoArquivo.matchAll(/(?<![\w-])([A-Za-z]\w*[-_])(?=['"`]\s*\+|\$\{)/g)) prefixos.add(m[1]);
+for (const m of restoDoArquivo.matchAll(/class(?:Name)?\s*=\s*\\?["'][^"']*?\b([A-Za-z]\w*[-_])(?:["']|\$\{|\\?["']\s*\+)/g)) prefixos.add(m[1]);
+for (const m of restoDoArquivo.matchAll(/(?:\+\s*['"`]|\})([-_][\w-]+)/g)) sufixos.add(m[1]);
+const colaDepois = new Set([...restoDoArquivo.matchAll(/\$\{[^}]{1,60}\}([A-Za-z][\w-]{1,20})/g)].map((m) => m[1]));
+const colaAntes = new Set([...restoDoArquivo.matchAll(/([A-Za-z][\w-]{0,20})\$\{[^}]{1,60}\}/g)].map((m) => m[1]));
+function semFuncionais(s) { // tira os argumentos de :not( :is( :where( :has(
+  let out = '';
+  for (let i = 0; i < s.length;) {
+    const m = /^:(not|is|where|has|matches)\(/i.exec(s.slice(i));
+    if (!m) { out += s[i++]; continue; }
+    let prof = 0, j = i + m[0].length - 1;
+    for (; j < s.length; j++) { if (s[j] === '(') prof++; else if (s[j] === ')' && !--prof) break; }
+    out += ' ';
+    i = j + 1;
+  }
+  return out;
+}
+// pedaço colado a uma soma ou a ${…}: 'ncimgs n'+k, 'nar'+n, `lv${x}` → o nome é o pedaço mais um número (ou um pedaço de 3 letras ou mais)
+const pedacos = new Set();
+for (const m of restoDoArquivo.matchAll(/(['"`])((?:(?!\1)[^\\\n]|\\.){0,60})\1\s*\+/g)) { const t = m[2].split(/[\s"'<>=;(),]+/).pop(); if (/^[A-Za-z][\w-]*$/.test(t || '')) pedacos.add(t); }
+for (const m of restoDoArquivo.matchAll(/([A-Za-z][\w-]*)\$\{/g)) pedacos.add(m[1]);
+for (const m of restoDoArquivo.matchAll(/class(?:Name)?\s*=\s*\\?["']([^"'<>]*?)(?:["']\s*\+|\$\{)/g)) { const t = m[1].split(' ').pop(); if (t) pedacos.add(t); }
+for (const m of restoDoArquivo.matchAll(/classList\.(?:add|toggle|remove|replace)\(\s*['"`]([^'"`]*)['"`]\s*\+/g)) { const t = m[1].split(' ').pop(); if (t) pedacos.add(t); }
+const classeViva = (c) => palavras.has(c) || [...prefixos].some((p) => c.startsWith(p) && c.length > p.length) || [...sufixos].some((p) => c.endsWith(p) && c.length > p.length)
+  || [...colaDepois].some((p) => c.endsWith(p) && c.length > p.length) || [...colaAntes].some((p) => c.startsWith(p) && c.length > p.length)
+  || [...pedacos].some((p) => c.startsWith(p) && c.length > p.length && (/^\d{1,3}$/.test(c.slice(p.length)) || p.length >= 3));
+const classesMortas = new Map();
+for (const r of regras) {
+  for (const parte of partesDeLista(r.sel)) {
+    for (const m of semFuncionais(parte).replace(/\[[^\]]*\]/g, '').matchAll(/\.(-?[A-Za-z_][\w-]*)/g)) {
+      if (!classeViva(m[1]) && !classesMortas.has(m[1])) classesMortas.set(m[1], linha(r.pos));
+    }
+  }
+}
+R.ok('toda classe usada num seletor do CSS existe na marcação ou no JS (classe que ninguém cria: apague a regra)', classesMortas.size === 0, uma([...classesMortas].map(([c, l]) => '.' + c + ' (linha ' + l + ')'), 8));
+
+// @keyframes e variáveis --x: se ninguém usa, saem
+const semAnimacao = lidas.keyframes.filter((k) => !new RegExp('(?<![\\w-])' + k.nome.replace(/[^\w-]/g, '') + '(?![\\w-])').test(css.replace(/@(-webkit-)?keyframes\s+[\w-]+/g, '')) && !palavras.has(k.nome));
+R.ok('todo @keyframes é usado por alguma animação', semAnimacao.length === 0, uma(semAnimacao.map((k) => k.nome + ' (linha ' + linha(k.pos) + ')'), 8));
+const lidasVar = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]));
+const nomesNoResto = new Set(restoDoArquivo.match(/--[\w-]+/g));
+const varsSemUso = [...new Set(regras.flatMap((r) => r.decls.filter((d) => d.prop.startsWith('--')).map((d) => d.prop)))].filter((v) => !lidasVar.has(v) && !nomesNoResto.has(v));
+R.ok('toda variável --x declarada é lida em algum lugar (var(--x) no CSS ou o nome no JS)', varsSemUso.length === 0, 'sem uso: ' + varsSemUso.join(', '));
+
+// !important e style="" escrito no JS: o número só pode cair (!important vence qualquer regra e dificulta o próximo ajuste)
+const nImportant = regras.reduce((s, r) => s + r.decls.filter((d) => d.imp).length, 0);
+const TETO_IMPORTANT = 72;
+R.ok('declarações com !important não passam de ' + TETO_IMPORTANT + '; hoje ' + nImportant + ' (impressão, movimento reduzido, [hidden] e o que vence style="" são os usos certos)', nImportant <= TETO_IMPORTANT, 'prefira um seletor mais específico a um !important novo');
+const nInline = (restoDoArquivo.match(/style=\\?"/g) || []).length;
+const TETO_STYLE_INLINE = 711;
+R.ok('style="" escrito na marcação e no JS não passa de ' + TETO_STYLE_INLINE + ' usos; hoje ' + nInline, nInline <= TETO_STYLE_INLINE, 'estilo novo vai para uma classe no CSS; style="" só para valor que muda (cor de dado, largura, posição)');
 
 R.resumo();
