@@ -31,6 +31,10 @@ async function spotifyFalso(ctx, reg) {
     if (u.hostname === 'sdk.scdn.co') return rota.fulfill({ status: 200, contentType: 'text/javascript', body: SPOTIFY_JS });
     if (u.hostname === 'accounts.spotify.com' && u.pathname === '/authorize') {
       reg.authorize = Object.fromEntries(u.searchParams);
+      // endereço de retorno que não está no app: o Spotify mostra a página de erro dele e NÃO devolve a pessoa ao site
+      if (reg.recusa) return rota.fulfill({ status: 400, contentType: 'text/html; charset=utf-8', body: '<!doctype html><title>Spotify</title><h1>INVALID_CLIENT</h1><p>redirect_uri: Not matching configuration</p>' });
+      // a pessoa tocou em "Cancelar" no Spotify: ele devolve ao site com ?error=
+      if (reg.cancela) return rota.fulfill({ status: 302, headers: { location: VOLTA + '?error=access_denied&state=' + u.searchParams.get('state') }, body: '' });
       // o Spotify devolve o usuário ao endereço do site com o código e o mesmo "state" que recebeu
       return rota.fulfill({ status: 302, headers: { location: VOLTA + '?code=CODIGO_FALSO&state=' + (reg.estadoErrado ? 'outro' : u.searchParams.get('state')) }, body: '' });
     }
@@ -298,6 +302,7 @@ const irPara = (pg, aba) => pg.evaluate((a) => { ACT.tab({ dataset: { v: a } });
     const url = await pg.evaluate(() => location.search);
     R.ok('o código some do endereço depois da troca (não fica no histórico)', !/code=|state=/.test(url), url);
     R.ok('a volta do login leva direto para a aba Vinil', await naAba(pg));
+    R.ok('depois de entrar, o registro de "saiu para o Spotify" some e a janela não reabre sozinha', (await pg.evaluate(() => localStorage.getItem('vinil.tentou'))) === null && !(await pg.evaluate(() => !document.getElementById('modal').hidden)));
     R.ok('o token fica guardado só neste aparelho (não vai para a nuvem do site)', await pg.evaluate(() => { const t = JSON.parse(localStorage.getItem('vinil.token') || 'null'); return !!t && t.a === 'TOKEN_FALSO' && JSON.stringify(S).indexOf('TOKEN_FALSO') < 0; }));
     R.ok('só o Client ID acompanha as preferências do site (para o celular não pedir de novo)', await pg.evaluate((id) => S.prefs.vnCid === id, CLIENT_ID));
 
@@ -350,6 +355,70 @@ const irPara = (pg, aba) => pg.evaluate((a) => { ACT.tab({ dataset: { v: a } });
     await pg.waitForFunction(() => !document.documentElement.classList.contains('boot'), null, { timeout: 15000 }).catch(() => {});
     await pg.waitForTimeout(800);
     R.ok('uma volta de login com "state" diferente é ignorada: nada de token, e o código sai do endereço', reg.token === undefined && (await pg.evaluate(() => localStorage.getItem('vinil.token'))) === null && !/code=/.test(await pg.evaluate(() => location.search)));
+    await ctx.close();
+  }
+
+  // =========================================================== o Spotify recusa o endereço de retorno ("redirect_uri: Not matching configuration")
+  {
+    const reg = [];
+    const { ctx, pg, erros } = await novaPagina(nav);
+    await spotifyFalso(ctx, reg);
+    await abrir(pg, SITE);
+    await irPara(pg, 'vinil');
+    await pronto(pg);
+    await pg.click('#vn-btnConta');
+    await pg.waitForSelector('#sheet .vn-dlg', { timeout: 4000 });
+    const aj = await pg.evaluate(() => {
+      const d = document.querySelector('#sheet details.vn-ajuda');
+      return d && { aberto: d.open, resumo: d.querySelector('summary').textContent, uri: d.querySelector('code').textContent, texto: d.textContent, passos: document.querySelector('#sheet ol').textContent, volta: !!document.querySelector('#sheet .vn-volta') };
+    });
+    R.ok('a janela de conexão traz o quadro de ajuda para o erro "redirect_uri: Not matching configuration", fechado na primeira vez', !!aj && !aj.aberto && /redirect_uri: Not matching configuration/.test(aj.resumo) && !aj.volta, JSON.stringify(aj));
+    R.ok('o quadro repete o endereço exato que o site manda ao Spotify e manda clicar em Add e em Save', !!aj && aj.uri === VOLTA && /Add/.test(aj.texto) && /Save/.test(aj.texto), JSON.stringify(aj));
+    R.ok('os passos pedem "Add" no endereço e "Save" no app', !!aj && /Add/.test(aj.passos) && /Save/.test(aj.passos), aj && aj.passos);
+
+    // o Spotify recusa: a pessoa fica na página de erro dele (sem código, sem token)
+    reg.recusa = true;
+    await pg.fill('#sheet input[aria-label="Client ID"]', CLIENT_ID);
+    await Promise.all([pg.waitForNavigation({ waitUntil: 'load', timeout: 15000 }), pg.click('#sheet button[type="submit"]')]);
+    R.ok('com o endereço recusado, a pessoa fica na página de erro do Spotify e nada é guardado como conectado', new URL(pg.url()).hostname === 'accounts.spotify.com' && reg.token === undefined, pg.url());
+    R.ok('o pedido levou o mesmo endereço que a janela mostrou', !!reg.authorize && reg.authorize.redirect_uri === VOLTA, JSON.stringify(reg.authorize));
+
+    // volta ao site (botão Voltar, ou abrindo de novo): a janela abre sozinha, uma vez, com o aviso
+    await pg.goto(VOLTA + '?tab=vinil', { waitUntil: 'load' });
+    await pg.waitForFunction(() => !document.documentElement.classList.contains('boot'), null, { timeout: 15000 }).catch(() => {});
+    await pg.waitForSelector('#sheet .vn-dlg .vn-volta', { timeout: 9000 });
+    const v = await pg.evaluate(() => ({ aviso: document.querySelector('#sheet .vn-volta').textContent, aberto: document.querySelector('#sheet details.vn-ajuda').open, cid: document.querySelector('#sheet input[aria-label="Client ID"]').value, aba: UI.tab, tentou: localStorage.getItem('vinil.tentou') }));
+    R.ok('ao voltar do Spotify sem entrar, a janela abre sozinha com o aviso e o quadro de ajuda aberto', /redirect_uri: Not matching configuration/.test(v.aviso) && v.aberto && v.aba === 'vinil', JSON.stringify(v));
+    R.ok('o Client ID digitado já vem preenchido (só falta acertar o painel e entrar de novo)', v.cid === CLIENT_ID, v.cid);
+    R.ok('o registro de "saiu para o Spotify" é usado uma vez só', v.tentou === null, String(v.tentou));
+    await pg.click('#sheet [data-a="close"]');
+    await pg.reload({ waitUntil: 'load' });
+    await pg.waitForFunction(() => !document.documentElement.classList.contains('boot'), null, { timeout: 15000 }).catch(() => {});
+    await pg.waitForFunction(() => UI.tab === 'vinil' && VN.estado.rec, null, { timeout: 15000 });
+    await pg.waitForTimeout(2500);
+    R.ok('na visita seguinte a janela não abre de novo sozinha', await pg.evaluate(() => document.getElementById('modal').hidden));
+
+    // botão "Voltar" do navegador: a página volta do cache, sem recarregar (evento pageshow com persisted)
+    await pg.evaluate(() => { localStorage.setItem('vinil.tentou', String(Date.now())); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false })); });
+    await pg.waitForTimeout(500);
+    R.ok('uma exibição normal da página (sem volta do cache) não abre a janela sozinha', await pg.evaluate(() => document.getElementById('modal').hidden));
+    await pg.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    await pg.waitForSelector('#sheet .vn-dlg .vn-volta', { timeout: 4000 });
+    R.ok('voltando pelo botão "Voltar" do navegador (página restaurada do cache) a janela de ajuda abre sozinha, aberta no quadro', await pg.evaluate(() => document.querySelector('#sheet details.vn-ajuda').open && localStorage.getItem('vinil.tentou') === null));
+    await pg.click('#sheet [data-a="close"]');
+
+    // "Cancelar" no Spotify: avisa que foi cancelado e não abre a janela de ajuda
+    reg.recusa = false;
+    reg.cancela = true;
+    await pg.click('#vn-btnConta');
+    await pg.waitForSelector('#sheet .vn-dlg', { timeout: 4000 });
+    await pg.fill('#sheet input[aria-label="Client ID"]', CLIENT_ID);
+    await Promise.all([pg.waitForNavigation({ waitUntil: 'load', timeout: 15000 }), pg.click('#sheet button[type="submit"]')]);
+    await pg.waitForFunction(() => !document.documentElement.classList.contains('boot'), null, { timeout: 15000 }).catch(() => {});
+    await pg.waitForFunction(() => /cancelado/.test(document.getElementById('toast').textContent), null, { timeout: 9000 });
+    await pg.waitForTimeout(2500);
+    R.ok('cancelar no Spotify avisa "cancelado", limpa o endereço e não abre a janela de ajuda', await pg.evaluate(() => document.getElementById('modal').hidden && !/error=/.test(location.search) && localStorage.getItem('vinil.tentou') === null && localStorage.getItem('vinil.token') === null));
+    R.ok('sem erros de página', erros.length === 0, erros.join(' | '));
     await ctx.close();
   }
 
