@@ -44,6 +44,7 @@ de versão; veja abaixo).
 | `gravacao-e-fontes` | Fontes em arquivos `.woff2` (pré-carga, cache próprio, funcionando sem internet e sem baixar tudo de novo a cada versão) e o aviso fixo de quando o navegador não deixa gravar neste aparelho. |
 | `ajuda-contadores-vazios`, `ajuda-teclado-habilidades` | Balões do "?", contadores sem zeros, estados vazios de uma linha, Radar recolhido. |
 | `painel-pomodoro-aviso`, `painel-carga-ciclos` | Painel: Pomodoro compacto, aviso de notificações uma vez só, selo de sobrecarga, coluna lateral. |
+| `painel-calendario` | Painel: mini calendário do mês no alto da coluna da direita, com ponto nos dias com atividade, tarefa pendente, prazo, conta a pagar ou revisão (cinza nos dias que já passaram). Resumo do dia ao passar o mouse ou focar; clicar (ou Enter) abre a Semana naquele dia; setas, Home, End, PageUp e PageDown andam pelos dias e meses; no celular desce para baixo do Pomodoro. Contraste nos temas claro e escuro. |
 | `menu-tarefas-financas`, `menu-tarefas-semana` | Menu "⋯" (Semana, Tarefas, Finanças), teclado e foco, linha de tarefa enxuta. |
 | `financas-filtros` | Finanças sem repetição e barras de busca/filtro só quando há itens suficientes. |
 | `semana-impressao-grade` | Grade da semana: horas na tela, "N Atividades \| horas" na impressão. |

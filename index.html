@@ -3429,7 +3429,28 @@ body.dens-c .trow .lc-badge{margin-left:auto}
 .psec{padding:14px 16px;margin-bottom:14px}
 .pmside{display:flex;flex-direction:column;gap:12px;min-width:0}
 .pmside>.card{margin:0}
-.pmgrid.solo{grid-template-columns:minmax(0,640px)}
+.mcal{position:relative;padding:14px 16px 10px}
+.mcal-h{display:flex;align-items:center;gap:2px;margin-bottom:6px}
+.mcal-h b{font-size:var(--fs-15);font-weight:600;margin-right:auto}
+.mcal-h .btn.sm{padding:3px 11px;font-size:var(--fs-12)}
+.mcal-g{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center}
+.mcal-w{font-size:var(--fs-11);font-weight:600;color:var(--mut);padding:6px 0 4px}
+.mcal-d{position:relative;width:100%;max-width:48px;height:38px;border:0;background:none;font-size:var(--fs-13);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;border-radius:var(--r-pill);cursor:pointer}
+.mcal-d>i{font-style:normal;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;line-height:1}
+.mcal-d:hover>i{background:var(--soft)}
+.mcal-d.out{color:var(--mut2)}
+.mcal-d.td>i{background:var(--acc);color:var(--c-branco);font-weight:700}
+html[data-theme="dark"] .mcal-d.td>i{background:var(--pbg);color:var(--pfg)}
+.mcal-d u{display:block;width:4px;height:4px;border-radius:50%;background:transparent;margin-top:-3px}
+.mcal-d.has u{background:var(--em)}
+.mcal-d.has.past u{background:var(--mut2)}
+.mcal-f{display:flex;align-items:center;gap:6px;white-space:nowrap;margin-top:6px;padding-top:8px;border-top:1px solid var(--line2);font-size:var(--fs-12);color:var(--mut)}
+.mcal-f u{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--em)}
+.mcal-f u.ant{background:var(--mut2);margin-left:8px}
+.mcal-tip{position:absolute;z-index:var(--z-painel);background:var(--card);border:1px solid var(--line3);border-radius:var(--r-md);box-shadow:var(--sh-2);padding:9px 12px;font-size:var(--fs-12);min-width:190px;pointer-events:none}
+.mcal-tip b{display:block;font-size:var(--fs-13);margin-bottom:4px}
+.mcal-tip span{display:flex;align-items:center;gap:7px;color:var(--mut);line-height:1.6}
+.mcal-tip span i{width:6px;height:6px;border-radius:50%;background:var(--em);flex:none}
 .pmfocus{margin:8px 0 0;text-align:center;font-size:var(--fs-13);color:var(--mut);overflow-wrap:anywhere}
 .pmfocus b{color:var(--tx);font-weight:600}
 .pmmore{margin-top:10px}
@@ -16902,6 +16923,80 @@ function rvWidgetHTML(){
     (l.length?l.slice(0,6).map(r=>'<div class="rwrow"><button class="chk sm" data-a="rv-done" data-k="'+esc(r.key)+'" aria-label="Marcar como feita">'+ic('check',12)+'</button><span class="rwn">D+'+r.n+'</span><b>'+esc(r.theme)+'</b><span class="muted small">'+r.min+' min</span></div>').join('')+(l.length>6?'<button class="btn sm ghost" data-a="tab-go" data-v="revisoes">Ver todas ('+l.length+')</button>':''):'')+'</section>';
 }
 
+/* ----- Painel: mini calendário do mês. O ponto marca o dia em que há algo: atividade, tarefa, prazo, conta ou revisão ----- */
+const MCAL_TIPOS=[['atividade','atividades'],['tarefa','tarefas'],['prazo','prazos'],['conta','contas'],['revisão','revisões']];
+const mcalMes=()=>/^\d{4}-\d{2}$/.test(UI.mcalYm||'')?UI.mcalYm:todayISO().slice(0,7);
+const mcalTitulo=ym=>MES_L[+ym.slice(5)-1]+' '+ym.slice(0,4);
+// dia → {tipo: quantas}; tarefas e contas só entram enquanto estão pendentes
+function mcalColeta(de,ate){
+  const m={},add=(d,k)=>{if(!d||d<de||d>ate)return;const a=m[d]||(m[d]={});a[k]=(a[k]||0)+1;};
+  occurrences(de,ate).forEach(o=>add(o.date,'atividade'));
+  S.tasks.forEach(t=>{if(!t.done)add(tDue(t),'tarefa');});
+  S.dates.forEach(x=>add(x.date,'prazo'));
+  finEvents(de,ate).forEach(e=>{if(e.kind==='out'&&!e.paid)add(e.date,'conta');});
+  reviewList(de,ate).forEach(r=>{if(r.kind==='rv')add(r.date,'revisão');});
+  return m;
+}
+// 6 semanas a partir do domingo; só um dia fica na ordem do Tab (foco), as setas andam entre os outros
+function mcalGrade(ym,foco){
+  const T=todayISO(),p=new Date(+ym.slice(0,4),+ym.slice(5)-1,1),ini=addISO(toISO(p),-p.getDay()),act=mcalColeta(ini,addISO(ini,41)),f=foco||(T.slice(0,7)===ym?T:ym+'-01');
+  let h=['D','S','T','Q','Q','S','S'].map(w=>'<span class="mcal-w" aria-hidden="true">'+w+'</span>').join('');
+  for(let i=0;i<42;i++){
+    const d=addISO(ini,i),x=parseISO(d),tem=!!act[d];
+    h+='<button class="mcal-d'+(x.getMonth()!==p.getMonth()?' out':'')+(d===T?' td':'')+(tem?' has':'')+(d<T?' past':'')+'" data-a="mcal-dia" data-v="'+d+'" tabindex="'+(d===f?0:-1)+'"'+(d===T?' aria-current="date"':'')+
+      ' aria-label="'+WDL[x.getDay()]+', '+x.getDate()+' de '+MES_L[x.getMonth()].toLowerCase()+(tem?', com atividade':'')+'"><i>'+x.getDate()+'</i><u></u></button>';
+  }
+  return h;
+}
+function mcalHTML(){
+  const ym=mcalMes();
+  return '<section class="card mcal" id="mcal"><div class="mcal-h"><b id="mcalTit" aria-live="polite">'+mcalTitulo(ym)+'</b>'+
+    '<button class="icon-btn sm" data-a="mcal-nav" data-v="-1" aria-label="Mês anterior">'+ic('chevL',15)+'</button>'+
+    '<button class="btn sm" data-a="mcal-nav" data-v="0">Hoje</button>'+
+    '<button class="icon-btn sm" data-a="mcal-nav" data-v="1" aria-label="Próximo mês">'+ic('chevR',15)+'</button></div>'+
+    '<div class="mcal-g" id="mcalGrade" role="group" aria-label="Dias do mês">'+mcalGrade(ym)+'</div>'+
+    '<div class="mcal-f"><u></u> atividade<u class="ant"></u> passado<span class="sp"></span><button class="btn sm ghost" data-a="tab-go" data-v="semana">Abrir a semana '+ic('chevR',12)+'</button></div>'+
+    '<div class="mcal-tip" id="mcalTip" role="tooltip" hidden></div></section>';
+}
+// troca o mês na própria tela (sem redesenhar o Painel); foco = dia que recebe o foco do teclado
+function mcalIr(ym,foco){
+  const hoje=todayISO().slice(0,7);UI.mcalYm=ym===hoje?'':ym;
+  const g=$('#mcalGrade'),t=$('#mcalTit');if(!g||!t)return;
+  t.textContent=mcalTitulo(ym);g.innerHTML=mcalGrade(ym,foco);mcalTip(null);
+  if(foco){const b=g.querySelector('[data-v="'+foco+'"]');if(b)b.focus();}
+}
+// o resumo do dia aparece ao passar o mouse ou ao focar com o teclado
+function mcalTip(b){
+  const t=$('#mcalTip');if(!t)return;
+  const a=b&&b.classList.contains('has')?mcalColeta(b.dataset.v,b.dataset.v)[b.dataset.v]:null;
+  if(!a){t.hidden=true;return;}
+  t.innerHTML='<b>'+WDL[parseISO(b.dataset.v).getDay()]+', '+fmtDM(b.dataset.v)+'</b>'+MCAL_TIPOS.filter(k=>a[k[0]]).map(k=>'<span><i></i>'+a[k[0]]+' '+(a[k[0]]===1?k[0]:k[1])+'</span>').join('');
+  t.hidden=false;
+  const rc=t.parentNode.getBoundingClientRect(),rb=b.getBoundingClientRect();
+  t.style.left=Math.max(8,Math.min(rc.width-t.offsetWidth-8,rb.left-rc.left+rb.width/2-t.offsetWidth/2))+'px';
+  t.style.top=(rb.bottom-rc.top+4)+'px';
+}
+Object.assign(ACT,{
+  'mcal-nav'(el){const v=Number(el.dataset.v),ym=mcalMes();mcalIr(v===0?todayISO().slice(0,7):toISO(new Date(+ym.slice(0,4),+ym.slice(5)-1+v,1)).slice(0,7));},
+  'mcal-dia'(el){const d=el.dataset.v;UI.weekStart=mondayOf(d);UI.day=d;UI.gscroll=null;if(window.innerWidth<760)UI.view='dia';ACT['tab-go']({dataset:{v:'semana'}});}
+});
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest&&e.target.closest('.mcal-d');if(b)mcalTip(b);});
+document.addEventListener('pointerout',e=>{const b=e.target.closest&&e.target.closest('.mcal-d');if(b&&!b.contains(e.relatedTarget))mcalTip(null);});
+document.addEventListener('focusin',e=>{const b=e.target.closest&&e.target.closest('.mcal-d');if(b&&b.matches(':focus-visible'))mcalTip(b);});
+document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('.mcal-d'))mcalTip(null);});
+// setas andam pelos dias, Home e End vão ao começo e ao fim da semana, PageUp e PageDown trocam o mês, Esc fecha o resumo
+ON.keydown(e=>{
+  if(e.key==='Escape')mcalTip(null);
+  const b=e.target.closest&&e.target.closest('.mcal-d');if(!b||e.altKey||e.ctrlKey||e.metaKey)return;
+  const d=b.dataset.v,x=parseISO(d),k=e.key,mes=k==='PageUp'?-1:k==='PageDown'?1:0;
+  const n=k==='ArrowLeft'?addISO(d,-1):k==='ArrowRight'?addISO(d,1):k==='ArrowUp'?addISO(d,-7):k==='ArrowDown'?addISO(d,7):k==='Home'?addISO(d,-x.getDay()):k==='End'?addISO(d,6-x.getDay()):
+    mes?toISO(new Date(x.getFullYear(),x.getMonth()+mes,Math.min(x.getDate(),new Date(x.getFullYear(),x.getMonth()+mes+1,0).getDate()))):null;
+  if(!n)return;e.preventDefault();
+  const alvo=mes?null:$('#mcalGrade [data-v="'+n+'"]');
+  if(!alvo){mcalIr(n.slice(0,7),n);return;}
+  b.tabIndex=-1;alvo.tabIndex=0;alvo.focus();
+});
+
 function renderPainel(){
   const t=todayISO(),end=addISO(t,6),H=[];
   const tasks=S.tasks.filter(x=>!x.done&&tDue(x)&&tDue(x)<=t&&!isBlockedTask(x)).sort((a,b)=>(tDue(a)+(tDueTime(a)||'99'))<(tDue(b)+(tDueTime(b)||'99'))?-1:1);
@@ -16922,9 +17017,9 @@ function renderPainel(){
   if(meals.length)H.push(sec('chef','Refeição planejada para hoje',meals.length,meals.map(m=>'<div class="mrow2" data-a="ml-open" data-id="'+m.id+'" role="button" tabindex="0"><span class="muted small">'+esc(slotBy(m.slot).l)+' | '+esc(slotBy(m.slot).t)+'</span><b>'+esc(mealTitle(m))+'</b>'+mstChip(mealLabel(m))+mealNextBtn(m)+'</div>').join('')));
   if(low.length)H.push(sec('bag','Estoque crítico',low.length,low.map(x=>{const p=pantryOf(x.ing.id);return '<div class="crow tn" style="--tn:'+ingCol(x.ing)+'"><span class="lki">'+ic('bag',16)+'</span><div class="cprev"><b>'+esc(x.ing.name)+'</b><span class="muted small">restam '+fmtQty(x.qty,x.ing.unit)+' | mínimo '+fmtQty(x.min,x.ing.unit)+'</span></div>'+(p?'<button class="icon-btn sm" data-a="pa-use" data-id="'+p.id+'" aria-label="Registrar consumo" title="Registrar consumo">'+ic('minus',15)+'</button>':'')+'</div>';}).join('')+'<div style="margin-top:8px"><button class="btn sm primary" data-a="cu-mercado-goto">'+ic('cart',14)+' Abrir lista de mercado</button></div>'));
   if(bills.length)side.push(sec('wallet','Contas que vencem nesta semana',bills.length,bills.map(e=>finRow(e)).join('')));
-  const d=parseISO(t),sideH=[rvWidgetHTML()].concat(side).filter(Boolean);
+  const d=parseISO(t),sideH=[mcalHTML(),rvWidgetHTML()].concat(side).filter(Boolean);
   return '<div class="painel"><div class="painelhead"><h2 class="vt">Hoje, '+WDL[d.getDay()]+' '+fmtDM(t)+'</h2>'+capChipHTML(t)+'</div>'+NC.cardHTML()+rmPainelHTML()+
-    '<div class="pmgrid'+(sideH.length?'':' solo')+'">'+pmHTML()+(sideH.length?'<div class="pmside">'+sideH.join('')+'</div>':'')+'</div>'+
+    '<div class="pmgrid">'+pmHTML()+'<div class="pmside">'+sideH.join('')+'</div></div>'+
     (H.length?H.join(''):emptyState('Nada exige ação agora.',{a:'tab-go',t:'Ver a semana',i:'calendar',c:'btn',d:'data-v="semana"'}))+'</div>';
 }
 

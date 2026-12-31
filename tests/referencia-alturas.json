@@ -2,7 +2,7 @@
  "aviso": "Altura (px) de #main por largura e aba, no tema claro, com os dados de exemplo e o relógio em 23/12/2026. Gerado por: node run.js --atualizar-alturas",
  "alturas": {
   "390": {
-   "painel": 1217,
+   "painel": 1593,
    "semana": 2425,
    "tarefas": 1307,
    "vinil": 1256,
@@ -20,11 +20,11 @@
    "cul": 610,
    "fin": 1574,
    "lazer": 637,
-   "desejos": 560,
+   "desejos": 601,
    "ajustes": 2046
   },
   "1280": {
-   "painel": 795,
+   "painel": 1100,
    "semana": 719,
    "tarefas": 898,
    "vinil": 1020,
