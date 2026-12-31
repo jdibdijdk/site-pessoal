@@ -1,4 +1,4 @@
-// Painel: ciclos do Pomodoro (1 ciclo = 25 min), selo de sobrecarga vermelho com balão, ordem dos cartões da coluna lateral e grade "solo" sem coluna vazia.
+// Painel: ciclos do Pomodoro (1 ciclo = 25 min), selo de sobrecarga vermelho com balão, ordem dos cartões da coluna lateral (o calendário do mês abre a coluna) e coluna sem buraco.
 // Teste de regressão da limpeza do site (Fase 1). Roda pelo `node run.js`; veja o README.
 const { chromium } = require('playwright');
 const { SITE, SAIDA, LAUNCH, CTX, HOJE, vigiar } = require('../lib');
@@ -37,7 +37,7 @@ const errs = [];
   await pg.keyboard.press('Escape');
   await pg.evaluate(() => { S.prefs.capH = 8; save(); });
 
-  // 3) revisões pendentes entram na coluna lateral, antes da Mochila
+  // 3) o calendário do mês abre a coluna lateral; depois vêm as revisões pendentes, antes da Mochila
   const rv = await pg.evaluate(() => {
     const T = todayISO();
     const l = reviewList(addISO(T, -6), T).filter((r) => !r.done && r.kind === 'rv');
@@ -45,9 +45,9 @@ const errs = [];
   });
   await go('painel');
   const side = await pg.evaluate(() => [...document.querySelectorAll('.pmside > *')].map((e) => (e.querySelector('h3') ? e.querySelector('h3').textContent.replace(/\s+/g, ' ').trim() : e.className)));
-  ok('Coluna lateral: ordem Revisões (se houver) > Mochila > Contas', side.length >= 2 && (rv ? /Revisões de hoje/.test(side[0]) : /Mochila/.test(side[0])), JSON.stringify(side) + ' rv=' + rv);
+  ok('Coluna lateral: ordem Calendário > Revisões (se houver) > Mochila > Contas', side.length >= 3 && /mcal/.test(side[0]) && (rv ? /Revisões de hoje/.test(side[1]) : /Mochila/.test(side[1])), JSON.stringify(side) + ' rv=' + rv);
 
-  // 4) sem Mochila e sem Contas e sem revisões: o Pomodoro fica sozinho e centralizado (sem buraco ao lado)
+  // 4) sem Mochila, sem Contas e sem revisões: o calendário segue na coluna ao lado do Pomodoro (sem buraco e sem a antiga grade "solo")
   await pg.evaluate(() => { S.dates = S.dates || []; });
   const solo = await pg.evaluate(() => {
     // esvazia o que alimenta a coluna lateral
@@ -55,13 +55,13 @@ const errs = [];
     const orig = { rv: window.rvWidgetHTML, pack: window.packHTML, fe: window.finEvents };
     window.rvWidgetHTML = () => ''; window.packHTML = () => ''; window.finEvents = () => [];
     renderMain();
-    const g = document.querySelector('.pmgrid');
-    const r = [g.className, document.querySelectorAll('.pmgrid > .pmside').length, Math.round(document.querySelector('.pmc').getBoundingClientRect().width)];
+    const g = document.querySelector('.pmgrid'), l = g.querySelector(':scope > .pmside');
+    const r = [g.className, l ? [...l.children].map((e) => e.className) : null, Math.round(l ? l.getBoundingClientRect().width : 0)];
     window.rvWidgetHTML = orig.rv; window.packHTML = orig.pack; window.finEvents = orig.fe;
     renderMain();
     return r;
   });
-  ok('Sem cartões laterais: grade vira "solo", sem coluna vazia', /solo/.test(solo[0]) && solo[1] === 0 && solo[2] <= 650, JSON.stringify(solo));
+  ok('Sem outros cartões laterais: só o calendário na coluna, sem "solo" e sem buraco ao lado do Pomodoro', !/solo/.test(solo[0]) && solo[1] && solo[1].length === 1 && /mcal/.test(solo[1][0]) && solo[2] > 280, JSON.stringify(solo));
   await b.close();
   for (const r of res) console.log((r[0] ? 'ok   ' : 'FALHA') + ' ' + r[1] + (r[2] ? '  [' + r[2] + ']' : ''));
   console.log('\nerros de página: ' + JSON.stringify(errs));
