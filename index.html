@@ -2580,6 +2580,41 @@ button.lzico.lk:hover{transform:scale(1.06);box-shadow:0 0 0 3px color-mix(in sr
 #fGoal input[readonly]{background:var(--soft);color:var(--mut)}
 .lkflash{animation:lkflash 1.8s ease-out}@keyframes lkflash{0%,65%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
 @media(max-width:760px){.wscard{grid-template-columns:minmax(0,1fr) auto}.wsa{grid-column:1/-1;justify-content:flex-start}}
+/* ----- Desejos: importar favoritos (janela com passo a passo e prévia) ----- */
+.favimp{display:flex;flex-direction:column;gap:12px}
+.favimp .seg{align-self:flex-start}
+.fav-st{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.fav-st li{display:flex;gap:12px;align-items:flex-start;font-size:var(--fs-14);line-height:1.45}
+.fav-st li>b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--cad-apoio);border:1px solid var(--cad-borda);color:var(--acc);display:grid;place-items:center;font-size:var(--fs-12)}
+.fav-st li>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.fav-bm{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border:1px dashed var(--cad-laranja);border-radius:var(--r-pill);color:var(--acc);font-weight:700;font-size:var(--fs-13);cursor:grab;background:var(--cad-apoio);text-decoration:none}
+.fav-res{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.fav-rh{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--soft);font-size:var(--fs-13);border-bottom:1px solid var(--line)}
+.fav-how summary,.fav-alt summary{cursor:pointer;color:var(--mut);font-size:var(--fs-13)}
+.fav-gd{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.fav-ls{max-height:min(44vh,360px);overflow:auto}
+.fav-row{display:grid;grid-template-columns:20px 44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line2);cursor:pointer}
+.fav-row:last-child{border-bottom:0}
+.fav-row.ja{cursor:default}
+.fav-row input{width:16px;height:16px;accent-color:var(--em)}
+.fav-row img,.fav-ph{width:44px;height:44px;border-radius:var(--r-sm);border:1px solid var(--line);object-fit:cover}
+.fav-ph{display:grid;place-items:center;background:var(--soft);color:var(--mut2)}
+.fav-tx{display:flex;flex-direction:column;min-width:0}
+.fav-tx b{font-size:var(--fs-14);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav-row.ja .fav-tx b{color:var(--mut)}
+.fav-tx small{color:var(--mut);font-size:var(--fs-12)}
+.fav-tx s{color:var(--mut2)}
+.fav-bd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:210px}
+.fav-s{font-size:var(--fs-11);font-weight:700;padding:2px 9px;border-radius:var(--r-pill);white-space:nowrap;border:1px solid var(--line3)}
+.fav-s.novo{background:var(--cad-apoio);color:var(--acc);border-color:var(--cad-borda)}
+.fav-s.ja{background:var(--soft);color:var(--mut)}
+.fav-s.cai{background:var(--free);color:color-mix(in srgb,var(--okd) 65%,var(--tx))}
+.fav-s.sobe{background:var(--soft);color:color-mix(in srgb,var(--c-aviso) 55%,var(--tx))}
+.fav-priv{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-12);color:var(--mut);line-height:1.45}
+.fav-priv svg{flex:none;margin-top:1px;color:var(--c-certa)}
+.fav-alt textarea{width:100%;margin:6px 0}
+.fav-ft{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:480px){.fav-row{grid-template-columns:20px 44px minmax(0,1fr)}.fav-bd{grid-column:2/-1;justify-content:flex-start;max-width:none}}
 #pgMic.rec{color:var(--c-branco);background:var(--c-erro-forte);border-radius:50%;animation:pgrec 1.1s ease-in-out infinite}
 @keyframes pgrec{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.5)}50%{box-shadow:0 0 0 8px rgba(229,72,77,0)}}
 #pgSpk[aria-pressed=true]{color:var(--acc);background:var(--accs)}
@@ -3682,6 +3717,7 @@ const MSG={
   abraQuestoesUmaVez:'Abra a aba Questões uma vez para carregar o banco.',
   adicioneUmHorario:'Adicione ao menos um horário.',
   ajusteHorariosSalveCopia:'Ajuste os horários e salve a cópia.',
+  arrasteBotaoFavoritos:'Arraste o botão “Enviar favoritos” para a barra de favoritos do navegador.',
   ativePrimeiroReceberSite:'Ative primeiro “Receber com o site fechado”.',
   cadastreGrandesAreasAssuntos:'Cadastre as grandes áreas em Assuntos > Áreas.',
   cadastreQuestoesAlternativaCerta:'Cadastre questões com a alternativa certa e a errada para treinar.',
@@ -3690,6 +3726,7 @@ const MSG={
   cliqueParagrafoSelecioneTrecho:'Clique em um parágrafo ou selecione o trecho.',
   cliqueTextoEscolherTrecho:'Clique no texto para escolher o trecho.',
   cliqueTextoNotaEscolher:'Clique no texto da nota para escolher onde inserir.',
+  coleDadosBotaoPrimeiro:'Cole primeiro os dados que o botão copiou.',
   coleLinkAlbumGoogle:'Cole um link de álbum do Google Fotos ou de pasta do Drive.',
   coleLinkPastaDrive:'Cole o link da pasta do Drive.',
   coleLinkPastaGoogle:'Cole o link de uma pasta do Google Drive.',
@@ -3769,6 +3806,7 @@ const MSG={
   marqueUmaCelula:'Marque ao menos uma célula para ocultar (ícone do olho).',
   marqueUmArquivo:'Marque ao menos um arquivo.',
   marqueUmEvento:'Marque ao menos um evento.',
+  marqueUmFavorito:'Marque ao menos um item para importar.',
   oculteUmaPalavra:'Oculte ao menos uma palavra: selecione o trecho e use o botão.',
   permitaMicrofone:'Permita o microfone nas configurações do navegador.',
   planejeUmaReceita:'Planeje ao menos uma receita na semana.',
@@ -3820,6 +3858,7 @@ const MSG={
   naoConseguiCopiarTente:'Não consegui copiar. Tente de novo.',
   naoConseguiFalarFirebase:'Não consegui falar com o Firebase.',
   naoConseguiFalarSpotify:'Não consegui falar com o Spotify. Confira a internet.',
+  naoConseguiLerFavoritos:'Não consegui ler esses dados.',
   naoConseguiGravarBanco:e=>'Não consegui gravar no banco: '+((e&&e.message)||e),
   naoConseguiLerDuracao:'Não consegui ler a duração. Para vídeos do Drive, o arquivo precisa estar compartilhado por link; para o YouTube, confira o Worker em Ajustes > Pingado.',
   naoConseguiLerImagem:'Não consegui ler essa imagem.',
@@ -4014,6 +4053,7 @@ const MSG={
   excecaoRemovida:'Exceção removida.',
   excecaoSalva:d=>'Exceção salva para '+fmtDM(d)+'.',
   exemplosAdicionados:'Exemplos adicionados.',
+  favoritosImportados:(n,m)=>[n?(n===1?'1 desejo importado':n+' desejos importados'):'',m?(m===1?'1 preço atualizado':m+' preços atualizados'):''].filter(Boolean).join(' e ')+'.',
   financasAtualizadas:n=>'Finanças atualizadas ('+n+(n===1?' mudança':' mudanças')+').',
   firebaseDesligadoNesteAparelho:'Firebase desligado neste aparelho. Usando a nuvem.',
   flashcardCriado:'Flashcard criado.',
@@ -22129,7 +22169,7 @@ function wsListHTML(){
 function renderDesejos(){
   const all=S.wishes||[],st=UI.wsSt==='comprado'?'comprado':'quero',vis=all.filter(x=>wsPass(x));
   const want=vis.filter(x=>x.status==='quero'),got=vis.filter(x=>x.status==='comprado'),sum=a=>a.reduce((n,x)=>n+wsTotal(x),0);
-  let h='<div class="toolbar"><h2 class="vt" style="margin:0">Lista de desejos</h2><span class="sp"></span><button class="btn primary" data-a="ws-new">'+ic('plus',15)+' Novo desejo</button></div>';
+  let h='<div class="toolbar"><h2 class="vt" style="margin:0">Lista de desejos</h2><span class="sp"></span><button class="btn" data-a="ws-imp-open">'+ic('download',15)+' Importar favoritos</button><button class="btn primary" data-a="ws-new">'+ic('plus',15)+' Novo desejo</button></div>';
   h+='<div class="rvsum"><div><b>'+money(sum(want))+'</b><span>falta comprar ('+want.length+(want.length===1?' item':' itens')+')</span></div><div><b>'+money(sum(want.filter(x=>x.priority===1)))+'</b><span>só prioridade alta</span></div><div><b>'+money(got.reduce((n,x)=>n+(Number(x.paid)||wsTotal(x)),0))+'</b><span>já comprado ('+got.length+')</span></div></div>';
   const lk=want.map(wishGoal).filter(Boolean);
   if(lk.length){const sv=sumF(lk,goalSaved),tt=sumF(lk,goalTarget);h+='<p class="muted small" style="margin:-4px 0 12px">'+ic('target',13)+' '+lk.length+(lk.length===1?' desejo ligado a uma meta: ':' desejos ligados a metas: ')+money(sv)+' guardados de '+money(tt)+' | faltam '+money(Math.max(0,tt-sv))+'.</p>';}
@@ -22174,6 +22214,263 @@ Object.assign(ACT,{
 });
 ON.input(e=>{if(e.target&&e.target.id==='wsq'){UI.wsQ=e.target.value;const l=$('#wsList');if(l)l.innerHTML=wsListHTML();}});
 ON.change(e=>{const t=e.target;if(!t)return;if(t.id==='wscat'){UI.wsCat=t.value;renderMain();}else if(t.id==='wssort'){UI.wsSort=t.value;renderMain();}});
+
+/* ----- Desejos: importar favoritos da Amazon e do Mercado Livre -----
+   Nem a Amazon nem o Mercado Livre têm API aberta para listas pessoais. O caminho que funciona, sem guardar senha, é um botão na barra
+   de favoritos do navegador ("Enviar favoritos"): ele roda dentro da página da loja, com a pessoa já logada, lê título, foto, preço e
+   link do que está na tela e manda os itens para o site, no endereço (#importar=…). O texto desse botão é wsImpLer(): tem de ficar
+   auto-contido (nada de fora dele), sem comentários dentro e sem atributo de estilo escrito na marcação; os testes rodam esse mesmo texto
+   contra páginas de exemplo. A prévia mostra o que é novo, o que já está na lista e o que mudou de preço, e só importa o que for marcado. */
+function wsImpLer(SITE,FORCA){
+  var D=document,H=location.hostname,AZ=/(^|\.)amazon\./i.test(H),ML=/(^|\.)mercadoli[vb]re\./i.test(H);
+  if(FORCA){AZ=FORCA==='amazon';ML=FORCA==='ml';}
+  if(!AZ&&!ML){alert('Abra a sua lista de desejos da Amazon ou os seus favoritos do Mercado Livre e clique no botão de novo.');return;}
+  if(D.getElementById('rotina-fav'))return;
+  var LOJA=AZ?'amazon':'ml',MAX=400,LIM=70000,itens=[],vistos={},fim=false,parado=false,painel,txt,go,sair;
+  var lim=function(s,n){return String(s||'').replace(/\s+/g,' ').replace(/^ | $/g,'').slice(0,n);};
+  var chave=function(u){var m;if(!u||/^https?:\/\/click\d*\./i.test(u))return '';if(AZ){m=/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?:[\/?#]|$)/i.exec(u);return m?m[1].toUpperCase():'';}m=/MLB-?(\d{6,})/i.exec(u);return m?m[1]:'';};
+  var canon=function(u,k){var o;if(AZ){o=/^https?:\/\/[^\/]+/i.exec(u);return (o?o[0]:location.origin)+'/dp/'+k;}return u.split('#')[0].split('?')[0];};
+  var num=function(s){var n;s=String(s||'').replace(/[^\d,.]/g,'');if(!s)return 0;if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');else if(/\.\d{3}$/.test(s))s=s.replace(/\./g,'');n=parseFloat(s);return isFinite(n)&&n>0&&n<1e7?n:0;};
+  var titulo=function(c,a){
+    var n=c.querySelector('a[id^="itemName_"]')||a,t=lim(n.getAttribute('title')||n.getAttribute('aria-label'),200),hs,i,x;
+    if(t.length<4||/^R\$/.test(t))t=lim(n.textContent,200);
+    if(t.length<8||/^R\$/.test(t)){
+      t='';hs=c.querySelectorAll('h1,h2,h3,h4,h5,[class*="title"],[class*="Title"]');
+      for(i=0;i<hs.length;i++){x=lim(hs[i].textContent,400);if(x.length<=220&&x.length>t.length&&!/^R\$/.test(x))t=x;}
+    }
+    if(t.length<4){x=c.querySelector('img[alt]');if(x)t=lim(x.getAttribute('alt'),200);}
+    return t;
+  };
+  var preco=function(c){
+    var q=c.getAttribute('data-price'),i,m,f,ct,v,o,tx,re,r,ant;
+    if(q===null){m=c.querySelector('[data-price]');q=m?m.getAttribute('data-price'):null;}
+    if(q!==null&&num(q)>0)return num(q);
+    m=c.querySelectorAll('.andes-money-amount');
+    for(i=0;i<m.length;i++){
+      if(/previous|discount/.test(String(m[i].className))||(m[i].closest&&m[i].closest('s,del')))continue;
+      f=m[i].querySelector('.andes-money-amount__fraction');if(!f)continue;
+      ct=m[i].querySelector('.andes-money-amount__cents');
+      v=num(f.textContent);if(v>0){if(ct)v+=(parseInt(ct.textContent,10)||0)/100;return v;}
+    }
+    o=c.querySelector('.a-offscreen');if(o&&num(o.textContent)>0)return num(o.textContent);
+    tx=c.textContent.replace(/\s+/g,' ');re=/R\$\s*(\d[\d.]*(?:,\d{1,2})?)/g;
+    while((r=re.exec(tx))){ant=tx.slice(Math.max(0,r.index-8),r.index);if(/\d\s*x\s*$/i.test(ant))continue;if(num(r[1])>0)return num(r[1]);}
+    return 0;
+  };
+  var imagem=function(c){
+    var is=c.querySelectorAll('img'),i,j,im,ss,cand,s,w;
+    for(i=0;i<is.length;i++){
+      im=is[i];ss=im.getAttribute('srcset')||im.getAttribute('data-srcset')||'';
+      cand=[im.currentSrc,im.getAttribute('src'),im.getAttribute('data-src'),im.getAttribute('data-lazy-src'),ss.replace(/^\s+/,'').split(/[\s,]+/)[0]];
+      s='';for(j=0;j<cand.length;j++){if(/^https?:/i.test(cand[j]||'')){s=cand[j];break;}}
+      if(!s||s.length>400||/\.(gif|svg)(\?|$)/i.test(s)||/sprite|pixel|spacer|\/images\/G\//i.test(s))continue;
+      w=im.naturalWidth||im.width||0;if(w&&w<40)continue;
+      return s;
+    }
+    return '';
+  };
+  var cartao=function(a,k){
+    var el=a,n=0,p,s,i,k2;
+    while(el.parentElement&&n<9){
+      p=el.parentElement;
+      if(p===D.body||/^(UL|OL|TABLE|TBODY|MAIN|SECTION|BODY|HTML)$/.test(p.tagName))break;
+      s=p.querySelectorAll('a[href]');
+      for(i=0;i<s.length;i++){k2=chave(s[i].href);if(k2&&k2!==k)return el;}
+      el=p;n++;
+      if(/^(LI|ARTICLE|TR)$/.test(el.tagName))break;
+    }
+    return el;
+  };
+  var cartoes=function(){
+    var out=[],ordem=[],grupos={},seen={},i,ls,a0,k0,as,k,t;
+    if(AZ){
+      ls=D.querySelectorAll('li[data-itemid],div[data-itemid]');
+      for(i=0;i<ls.length;i++){a0=ls[i].querySelector('a[id^="itemName_"]')||ls[i].querySelector('a[href*="/dp/"]');k0=a0?chave(a0.href):'';if(k0&&!seen[k0]){seen[k0]=1;out.push({c:ls[i],a:a0,k:k0});}}
+      if(out.length)return out;
+    }
+    as=D.querySelectorAll('a[href]');
+    for(i=0;i<as.length;i++){
+      k=chave(as[i].href);if(!k)continue;
+      if(!grupos[k]){grupos[k]=as[i];ordem.push(k);}
+      else if(lim(as[i].textContent,200).length>lim(grupos[k].textContent,200).length)grupos[k]=as[i];
+    }
+    for(i=0;i<ordem.length;i++){t=grupos[ordem[i]];out.push({c:cartao(t,ordem[i]),a:t,k:ordem[i]});}
+    return out;
+  };
+  var ler=function(){
+    var cs=cartoes(),i,it,v,t;
+    for(i=0;i<cs.length&&itens.length<MAX;i++){
+      v=vistos[cs[i].k];
+      if(v){if(!v.p)v.p=preco(cs[i].c);if(!v.i)v.i=imagem(cs[i].c);continue;}
+      t=titulo(cs[i].c,cs[i].a);if(t.length<3)continue;
+      it={t:t,u:canon(cs[i].a.href,cs[i].k),p:preco(cs[i].c),i:imagem(cs[i].c)};
+      vistos[cs[i].k]=it;itens.push(it);
+    }
+  };
+  var mk=function(tag,css,tx){var e=D.createElement(tag);e.style.cssText=css;if(tx)e.textContent=tx;return e;};
+  var atualiza=function(){
+    var n=itens.length;
+    txt.textContent=n?(n+(n===1?' item encontrado':' itens encontrados')+(fim?'. Pronto para enviar.':'… lendo a página.')):(fim?'Não encontrei itens nesta página. Abra a sua lista (ou os favoritos) e clique no botão de novo.':'Lendo a página…');
+    go.textContent=n?'Enviar '+n+(n===1?' item':' itens'):'Enviar';
+    go.disabled=!n;go.style.opacity=n?'1':'.5';
+  };
+  painel=mk('div','position:fixed;right:16px;bottom:16px;z-index:2147483647;width:300px;max-width:calc(100vw - 32px);background:#fff;color:#1a1a1a;border:1px solid #e5ddd6;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:14px 16px');
+  painel.id='rotina-fav';
+  painel.appendChild(mk('div','font:700 14px/1.3 system-ui,sans-serif;margin-bottom:4px','Enviar favoritos para o seu site'));
+  txt=mk('div','color:#5f5953;margin-bottom:12px');painel.appendChild(txt);
+  var lin=mk('div','display:flex;gap:8px');
+  go=mk('button','flex:1;border:0;border-radius:999px;background:#fc4f00;color:#fff;font:600 14px system-ui,sans-serif;padding:9px 12px;cursor:pointer','Enviar');
+  sair=mk('button','border:1px solid #e5ddd6;border-radius:999px;background:#fff;color:#1a1a1a;font:600 14px system-ui,sans-serif;padding:9px 14px;cursor:pointer','Fechar');
+  go.id='rotina-fav-go';sair.id='rotina-fav-fechar';
+  lin.appendChild(go);lin.appendChild(sair);painel.appendChild(lin);D.body.appendChild(painel);
+  sair.onclick=function(){parado=true;if(painel.parentNode)painel.parentNode.removeChild(painel);};
+  go.onclick=function(){
+    var todos=itens.slice(0,MAX).map(function(z){return {t:z.t,u:z.u,p:z.p||0,i:z.i||''};}),lista=todos,url,w=null;
+    var cheio=JSON.stringify({v:1,loja:LOJA,de:H,itens:todos});
+    var enc=function(l){var by=new TextEncoder().encode(JSON.stringify({v:1,loja:LOJA,de:H,itens:l})),s='',i;for(i=0;i<by.length;i++)s+=String.fromCharCode(by[i]);return SITE+'#importar='+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+    url=enc(lista);
+    if(url.length>LIM){lista=todos.map(function(z){return {t:z.t,u:z.u,p:z.p,i:''};});url=enc(lista);}
+    while(url.length>LIM&&lista.length>10){lista=lista.slice(0,Math.floor(lista.length*0.8));url=enc(lista);}
+    try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cheio).catch(function(){});}catch(e){}
+    try{w=window.open(url,'_blank');}catch(e){}
+    txt.textContent=!w?'O navegador bloqueou a nova aba. Os dados foram copiados: no site, abra Lista de desejos > Importar favoritos e cole.':lista.length<todos.length?'Enviei '+lista.length+' de '+todos.length+' itens (limite do endereço). Os dados completos foram copiados: cole-os no site para ver todos.':'Enviado. A prévia abriu numa aba do site; confira lá antes de importar.';
+  };
+  var ant=-1,igual=0,ciclos=0;
+  var passo=function(){
+    var n;
+    if(parado)return;
+    try{ler();}catch(e){}
+    n=itens.length;
+    if(n===ant)igual++;else{igual=0;ant=n;}
+    ciclos++;
+    if(igual>=3||ciclos>45||n>=MAX){fim=true;atualiza();window.scrollTo(0,0);return;}
+    atualiza();window.scrollTo(0,D.documentElement.scrollHeight);setTimeout(passo,800);
+  };
+  atualiza();passo();
+}
+const WS_LOJAS={
+  amazon:{nome:'Amazon',abre:'https://www.amazon.com.br/hz/wishlist/ls',onde:'a lista na Amazon',lista:'a sua <b>Lista de desejos</b>'},
+  ml:{nome:'Mercado Livre',abre:'https://myaccount.mercadolivre.com.br/bookmarks/list',onde:'os favoritos no Mercado Livre',lista:'os seus <b>Favoritos</b> (menu da conta)'}
+};
+/* O mesmo produto tem sempre a mesma chave, venha o link de onde vier: código da Amazon (ASIN), número do anúncio do Mercado Livre ou, no resto, o endereço sem parâmetros. */
+function wsKey(u){
+  u=String(u||'');let m;
+  if(/amazon\./i.test(u)){m=/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?:[\/?#]|$)/i.exec(u);if(m)return 'az:'+m[1].toUpperCase();}
+  if(/mercadoli[vb]re\./i.test(u)){m=/MLB-?(\d{6,})/i.exec(u);if(m)return 'ml:'+m[1];}
+  try{const x=new URL(normUrl(u));return 'u:'+x.hostname.replace(/^www\./,'')+x.pathname.replace(/\/+$/,'');}catch(e){return '';}
+}
+/* O que o botão manda não é confiável (qualquer um pode montar esse endereço): confere o formato, corta os tamanhos e só aceita http(s). */
+function wsImpValidar(o){
+  if(!o||o.v!==1||!Array.isArray(o.itens))return null;
+  const lim=(s,n)=>String(s==null?'':s).replace(/\s+/g,' ').trim().slice(0,n);
+  const url=s=>{s=String(s||'').trim();return /^https?:\/\/\S{3,600}$/i.test(s)?s:'';};
+  const itens=o.itens.slice(0,2000).map(x=>x&&typeof x==='object'?{t:lim(x.t,160),u:url(x.u),p:Math.max(0,Math.min(1e7,Number(x.p)||0)),i:url(x.i).replace(/^http:/i,'https:')}:null).filter(x=>x&&x.t&&x.u).slice(0,400);
+  return itens.length?{loja:o.loja==='ml'?'ml':'amazon',itens}:null;
+}
+/* Aceita o texto que o botão copia (JSON) ou o pedaço depois de #importar= (base64 do JSON). */
+function wsImpDecodar(txt){
+  txt=String(txt||'').trim();if(!txt||txt.length>3000000)return null;
+  try{return wsImpValidar(JSON.parse(txt));}catch(e){}
+  try{
+    const b=txt.replace(/^[\s\S]*importar=/,'').replace(/[^\w-]/g,'').replace(/-/g,'+').replace(/_/g,'/');
+    return wsImpValidar(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)))));
+  }catch(e){return null;}
+}
+/* Endereço do botão para arrastar à barra de favoritos: o leitor numa linha só, já com o endereço deste site. */
+function wsImpMarcador(){
+  const src=wsImpLer.toString().replace(/\s*\n\s*/g,' ');
+  return 'javascript:'+encodeURIComponent('('+src+')('+JSON.stringify(location.href.split('#')[0].split('?')[0])+')');
+}
+/* d: itens já lidos (do botão ou do texto colado). Cada item guarda k (chave), w (desejo que já tem o mesmo produto) e sel (marcado). */
+function wsImpCarregar(d){
+  const I=UI.wsImp,tem=new Map(),vistos=new Set();
+  (S.wishes||[]).forEach(w=>{const k=wsKey(w.url);if(k&&!tem.has(k))tem.set(k,w);});
+  I.loja=I.lojaDados=d.loja;
+  I.itens=d.itens.map(x=>({t:x.t,u:x.u,p:x.p,i:x.i,k:wsKey(x.u)})).filter(x=>{if(x.k&&vistos.has(x.k))return false;if(x.k)vistos.add(x.k);return true;})
+    .map(x=>{const w=tem.get(x.k);return Object.assign(x,{w:w?w.id:'',sel:!w});});
+}
+function wsImpAbrir(d){
+  UI.wsImp={loja:'amazon',lojaDados:'',itens:null,atualizar:true};
+  if(d)wsImpCarregar(d);
+  openModal('<div class="favimp" id="wsImp"></div>');
+  wsImpDesenhar();
+}
+/* Preço diferente do que está na lista (desejos já comprados ficam como estão: o que vale é o que foi pago). */
+function wsImpMudou(x){const w=x.w?wsById(x.w):null;return !!w&&w.status!=='comprado'&&x.p>0&&Math.abs((Number(w.price)||0)-x.p)>=0.005;}
+function wsImpLinha(x,n){
+  const w=x.w?wsById(x.w):null,L=WS_LOJAS[UI.wsImp.lojaDados||UI.wsImp.loja];
+  let tags=w?'<span class="fav-s ja">'+(w.status==='comprado'?'já comprado':'já está na lista')+'</span>':'<span class="fav-s novo">novo</span>',preco=x.p>0?money(x.p):'sem preço';
+  if(wsImpMudou(x)){const a=Number(w.price)||0;if(a>0){tags+=x.p<a?'<span class="fav-s cai">preço caiu '+money(a-x.p)+'</span>':'<span class="fav-s sobe">preço subiu '+money(x.p-a)+'</span>';preco+=' <s>'+money(a)+'</s>';}}
+  return '<label class="fav-row '+(w?'ja':'')+'"><input type="checkbox" data-n="'+n+'" '+(w?'disabled':x.sel?'checked':'')+' aria-label="Importar: '+esc(x.t)+'">'+
+    (x.i?'<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(x.i)+'">':'<span class="fav-ph">'+ic('gift',18)+'</span>')+
+    '<span class="fav-tx"><b>'+esc(x.t)+'</b><small>'+L.nome+' · '+preco+'</small></span><span class="fav-bd">'+tags+'</span></label>';
+}
+function wsImpRodape(){
+  const I=UI.wsImp,its=I.itens||[],sel=its.filter(x=>x.sel&&!x.w).length,mud=its.filter(wsImpMudou).length,atu=mud&&I.atualizar;
+  return (mud?'<label class="chip cb"><input type="checkbox" id="wsImpAt" '+(I.atualizar?'checked':'')+'><span>Atualizar o preço de '+(mud===1?'1 item que já está':mud+' itens que já estão')+' na lista</span></label>':'')+
+    '<span class="sp"></span><button type="button" class="btn" data-a="modal-close">Cancelar</button>'+
+    '<button type="button" class="btn primary" data-a="ws-imp-run" '+(sel||atu?'':'disabled')+'>'+(sel?'Importar '+sel+(sel===1?' item':' itens'):atu?'Atualizar preços':'Importar')+'</button>';
+}
+function wsImpDesenhar(){
+  const box=$('#wsImp');if(!box)return;
+  const I=UI.wsImp,L=WS_LOJAS[I.loja],its=I.itens;
+  const novos=its?its.filter(x=>!x.w).length:0,rep=its?its.length-novos:0;
+  const guia='<div class="seg">'+Object.keys(WS_LOJAS).map(k=>'<button type="button" class="'+(I.loja===k?'on':'')+'" data-a="ws-imp-tab" data-v="'+k+'">'+WS_LOJAS[k].nome+'</button>').join('')+'</div>'+
+    '<ol class="fav-st"><li><b>1</b><div><span>Arraste este botão para a barra de favoritos do navegador <span class="muted">(só na primeira vez)</span>.</span><a class="fav-bm" href="'+esc(UI.wsBm||(UI.wsBm=wsImpMarcador()))+'" data-a="ws-imp-bm" title="Arraste para a barra de favoritos">'+ic('download',14)+' Enviar favoritos</a></div></li>'+
+    '<li><b>2</b><div><span>Abra '+L.lista+' e clique no botão guardado.</span><button type="button" class="btn sm" data-a="ws-imp-go" data-v="'+I.loja+'">Abrir '+L.onde+' '+ic('external',13)+'</button></div></li>'+
+    '<li><b>3</b><div><span>Os itens chegam aqui, com foto e preço. Escolha o que entra.</span></div></li></ol>';
+  box.innerHTML=modalHead('Importar favoritos')+
+    (its?'<details class="fav-how" '+(I.guia?'open':'')+'><summary>Passo a passo do botão</summary><div class="fav-gd">'+guia+'</div></details>':guia)+
+    (its?'<div class="fav-res"><div class="fav-rh"><b>'+its.length+(its.length===1?' item encontrado':' itens encontrados')+'</b>'+(rep?'<span class="muted">'+(rep===1?'1 já está na lista':rep+' já estão na lista')+'</span>':'')+'<span class="sp"></span>'+(rep&&novos?'<button type="button" class="btn sm ghost" data-a="ws-imp-new">Marcar só os novos</button>':'')+'</div><div class="fav-ls">'+its.map(wsImpLinha).join('')+'</div></div>':'')+
+    '<div class="fav-priv">'+ic('check',14)+'<span>O botão roda dentro da página da loja, no seu navegador, já com você logado. Seu login e senha não passam pelo site: só título, foto, preço e link dos itens.</span></div>'+
+    '<details class="fav-alt"><summary>O botão não abriu o site?</summary><p class="muted small">Ele também copia os dados. Cole aqui e toque em Ler dados.</p><textarea id="wsImpTx" rows="3" placeholder="Cole aqui o que o botão copiou" autocomplete="off"></textarea><button type="button" class="btn sm" data-a="ws-imp-read">Ler dados</button></details>'+
+    '<div class="fav-ft" id="wsImpFt">'+wsImpRodape()+'</div>';
+}
+/* Ao abrir o site por #importar=…: vai para a Lista de desejos e mostra a prévia. O endereço é limpo na hora, para a lista não ficar no histórico. */
+function wsImpBoot(){
+  const m=/^#importar=(.*)$/.exec(location.hash||'');if(!m)return;
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  const d=wsImpDecodar(m[1]);
+  if(!d){toast(MSG.naoConseguiLerFavoritos);return;}
+  UI.tab='desejos';UI.wsSt='quero';UI.wsPri='';UI.wsCat='';UI.wsQ='';renderTabs();renderMain();window.scrollTo(0,0);
+  wsImpAbrir(d);
+}
+Object.assign(ACT,{
+  'ws-imp-open'(){wsImpAbrir(null);},
+  'ws-imp-tab'(el){const I=UI.wsImp;if(!I)return;I.loja=el.dataset.v==='ml'?'ml':'amazon';I.guia=true;wsImpDesenhar();},
+  'ws-imp-go'(el){const L=WS_LOJAS[el.dataset.v];if(L)window.open(L.abre,'_blank','noopener');},
+  'ws-imp-bm'(el,e){if(e)e.preventDefault();toast(MSG.arrasteBotaoFavoritos);},
+  'ws-imp-new'(){const I=UI.wsImp;if(!I||!I.itens)return;I.itens.forEach(x=>{x.sel=!x.w;});wsImpDesenhar();},
+  'ws-imp-read'(){
+    const t=$('#wsImpTx');if(!t||!UI.wsImp)return;
+    if(!t.value.trim()){toast(MSG.coleDadosBotaoPrimeiro);return;}
+    const d=wsImpDecodar(t.value);if(!d){toast(MSG.naoConseguiLerFavoritos);return;}
+    wsImpCarregar(d);wsImpDesenhar();
+  },
+  'ws-imp-run'(){
+    const I=UI.wsImp;if(!I||!I.itens)return;
+    const now=Date.now(),L=WS_LOJAS[I.lojaDados||I.loja],novos=I.itens.filter(x=>!x.w&&x.sel),mudou=I.atualizar?I.itens.filter(wsImpMudou):[];
+    if(!novos.length&&!mudou.length){toast(MSG.marqueUmFavorito);return;}
+    S.wishes=S.wishes||[];
+    const criados=novos.map(x=>{const w={id:uid(),title:x.t,url:x.u,price:x.p||0,qty:1,store:L.nome,priority:2,catId:'',note:'',status:'quero',img:x.i||'',paid:0,created:now,boughtAt:0,updated:now};S.wishes.push(w);return w;});
+    const antes=mudou.map(x=>{const w=wsById(x.w),g=wishGoal(w);return {w:w,price:w.price,img:w.img||'',alvo:g?g.target:null};});
+    mudou.forEach(x=>{const w=wsById(x.w);w.price=x.p;if(!w.img&&x.i)w.img=x.i;w.updated=now;const g=wishGoal(w);if(g&&wsTotal(w)>0)g.target=wsTotal(w);});
+    UI.wsSt='quero';UI.wsPri='';UI.wsCat='';UI.wsQ='';
+    commit('closeModal');
+    toastUndo(MSG.favoritosImportados(criados.length,antes.length),()=>{
+      S.wishes=S.wishes.filter(w=>criados.indexOf(w)<0);
+      antes.forEach(a=>{a.w.price=a.price;a.w.img=a.img;const g=wishGoal(a.w);if(g&&a.alvo!==null)g.target=a.alvo;});
+      commit();
+    });
+  }
+});
+ON.change(e=>{
+  const t=e.target,I=UI.wsImp;if(!t||!I||!t.closest||!t.closest('#wsImp'))return;
+  if(t.id==='wsImpAt')I.atualizar=t.checked;
+  else if(t.dataset&&t.dataset.n!==undefined&&I.itens){const x=I.itens[Number(t.dataset.n)];if(!x||x.w)return;x.sel=t.checked;}
+  else return;
+  const ft=$('#wsImpFt');if(ft)ft.innerHTML=wsImpRodape();
+});
 
 
 /* ----- Assuntos: Focos correlatos ----- */
@@ -23698,7 +23995,7 @@ Object.assign(ACT,{'vn-mini'(){VN.mini();}});
    ========================================================================== */
 $$('[data-ic]').forEach(e=>{e.innerHTML=ic(e.dataset.ic,Number(e.dataset.s)||18);});
 try{rmSync();}catch(e){}
-VN.oauth();ROUTE.read();renderTabs();renderFilters();renderMain();NC.badge();WG.drain();WG.soon();Media.load().catch(()=>{}).then(()=>Cloud.init());
+VN.oauth();ROUTE.read();renderTabs();renderFilters();renderMain();wsImpBoot();NC.badge();WG.drain();WG.soon();Media.load().catch(()=>{}).then(()=>Cloud.init());
 if(ATTN.length){ATTN.forEach(x=>{UI.notified[x.t.id]=1;});toast(MSG.pendenciasEmDestaque());}
 </script>
 </body>
