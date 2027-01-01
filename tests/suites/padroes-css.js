@@ -11,6 +11,7 @@
 //     style="" no JS só podem diminuir.
 //  8) superfícies chapadas (PR 6 da reforma visual): barra lateral de cartão ou aviso de no máximo 3px (nunca 4 ou 5) e sombra de
 //     elevação só em camada que flutua (menu, janela, balão, aviso, barra fixa) ou em bloco arrastado; cartão e linha levam borda de 1px.
+//  9) abas num formato só (PR 7): faixa de abas é texto com sublinhado laranja, sem raio de borda, fundo nem moldura; só filtro é pílula.
 // Se um teste falhar por um valor novo, use um token ou uma camada existente; se o valor novo for mesmo necessário, acrescente-o ao :root
 // (e ao comentário "PONTOS DE QUEBRA", no caso de @media) junto com a mudança.
 'use strict';
@@ -133,7 +134,7 @@ for (const d of css.matchAll(/(?<![\w-])([a-z][a-z-]*)\s*:\s*([^;{}]+)/g)) {
 }
 R.ok('a cor que já tem variável --c-* usa a variável (nada de #C62F2F escrito à mão)', comNome.length === 0, uma(comNome, 6));
 // o número só pode cair: cor de dado (disciplina, evento, mídia, gráfico) fica na regra do componente, cor de estado vira --c-*
-const TETO_CORES_SOLTAS = 216;
+const TETO_CORES_SOLTAS = 193;
 R.ok('cores escritas no lugar, nas regras, não passam de ' + TETO_CORES_SOLTAS + ' valores diferentes; hoje ' + soltas.size, soltas.size <= TETO_CORES_SOLTAS, 'cor nova: use uma variável --c-* (ou var(--acc), --em…); para baixar este limite, troque cores soltas por variáveis');
 
 // ---- 7) higiene do CSS (item 20): nada morto, e o que é repetido, forçado ou escrito no lugar só pode diminuir
@@ -216,7 +217,7 @@ const grupos = new Map();
 for (const r of regras) { const k = r.ctx + ' ' + r.sel; (grupos.get(k) || grupos.set(k, []).get(k)).push(r); }
 const repetidos = [...grupos.entries()].filter(([, l]) => l.length > 1);
 // o número só pode cair: ao mexer numa regra que já existe, edite-a em vez de acrescentar outra com o mesmo seletor mais abaixo
-const TETO_SELETORES_REPETIDOS = 128;
+const TETO_SELETORES_REPETIDOS = 124;
 R.ok('seletores repetidos (mesmo seletor e mesmo @media em mais de uma regra) não passam de ' + TETO_SELETORES_REPETIDOS + ' grupos; hoje ' + repetidos.length, repetidos.length <= TETO_SELETORES_REPETIDOS, 'seletor repetido nas linhas: ' + uma(repetidos.slice(-4).map(([k, l]) => l.map((r) => linha(r.pos)).join('/') + ' ' + k.replace(/^.*?\s/, '').slice(0, 40)), 4));
 
 // declaração que uma regra mais abaixo, com o mesmo seletor e o mesmo @media, sempre sobrescreve: não tem efeito nenhum
@@ -322,8 +323,7 @@ const FLUTUA = [
   /^\.sb$/,                                           // gaveta do menu no celular
   /^\.sheet$/,                                        // janela: quem posiciona é o fundo (.overlay), não a folha
   /^\.ncrmenu$/,                                      // menu das notas: a posição vem da regra base .ncr…
-  /^\.inkpage$/,                                      // folha do caderno desenhado
-  /^\.seg button\.on$/, /^\.seg \.segind$/            // marcador do seletor de abas (sai junto com o PR das abas)
+  /^\.inkpage$/                                       // folha do caderno desenhado
 ];
 const semFlutuar = [], usadas = new Set();
 for (const r of regras) {
@@ -338,5 +338,21 @@ for (const r of regras) {
 const sobrando = FLUTUA.filter((re) => !usadas.has(re)).map(String);
 R.ok('cada exceção de FLUTUA ainda tem uma regra com sombra (exceção sem uso sai da lista)', sobrando.length === 0, 'tire de FLUTUA: ' + sobrando.join(' ; '));
 R.ok('sombra de elevação só em camada que flutua (menu, janela, balão, aviso, barra fixa) ou bloco arrastado; cartão e linha usam só a borda de 1px', semFlutuar.length === 0, 'tire o box-shadow de ' + uma(semFlutuar, 8) + '; se for mesmo uma camada flutuante, posicione-a (fixed/absolute) ou acrescente o seletor a FLUTUA');
+
+// ---- 9) abas num formato só: texto com sublinhado, nunca pílula nem cartão
+// As faixas de abas (.seg, .vptabs, .icotabs, .sesstab, .vn-abas) não levam raio de borda, fundo nem moldura nas regras do botão, da aba ativa
+// e do passar o mouse. Quem filtra em vez de navegar (Todas, Alta, Média, Baixa) continua pílula: é .chip, fora desta lista.
+const SELETOR_ABA = /^\.(seg|vptabs|icotabs)( button)?(\.on|:hover)?$|^\.sesstab( button)?(:first-child)?(\.on( button)?(:first-child)?)?(:hover)?$|^\.vn-abas( button| \[aria-current\])?$/;
+const emPilula = [];
+for (const r of regras) {
+  for (const s2 of partesDeLista(r.sel)) {
+    if (!SELETOR_ABA.test(s2.replace(/\s+/g, ' ').trim())) continue;
+    for (const d of r.decls) {
+      const v = d.valor;
+      if ((d.prop === 'border-radius' && !/^0(px)?$/.test(v)) || ((d.prop === 'background' || d.prop === 'background-color') && !/^(none|transparent)$/.test(v)) || (d.prop === 'border' && !/^(0|none)\b/.test(v))) emPilula.push(s2.slice(0, 40) + ' { ' + d.prop + ':' + v.slice(0, 24) + ' } (linha ' + linha(r.pos) + ')');
+    }
+  }
+}
+R.ok('as faixas de abas são texto com sublinhado: sem raio de borda, fundo nem moldura (só filtro é pílula)', emPilula.length === 0, 'aba em pílula: ' + uma(emPilula, 6) + '; o destaque da aba ativa é o sublinhado laranja (::after), não o fundo');
 
 R.resumo();
