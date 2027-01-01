@@ -99,7 +99,7 @@ const auditarFaixa = ([sel, unidade, botao, ativa]) => {
     R.ok('trocar de aba: o sublinhado chega à aba nova (' + alvo.texto + ')', Math.abs(lf - alvo.left) <= 1 && Math.abs(l0 - alvo.left) > 20, JSON.stringify({ l0, alvo, lf }));
     R.ok('o sublinhado desliza pelo caminho (' + entre.length + ' posições intermediárias), em vez de pular', entre.length >= 2, JSON.stringify({ l0, alvo: alvo.left, amostras }));
 
-    // ----- faixa que quebra em duas linhas (largura fixa de 420px, independe da fonte e da tela): o marcador acompanha a aba ativa nas duas linhas
+    // ----- faixa que quebra em várias linhas (largura fixa de 420px; quantas linhas sai depende da fonte, por isso o teste escolhe a aba da última linha e a de uma linha do meio pela posição, não pelo número): o marcador acompanha a aba ativa em todas as linhas
     await IR(pg, 'tarefas');
     await pg.waitForTimeout(300);
     await pg.evaluate(() => {
@@ -115,13 +115,17 @@ const auditarFaixa = ([sel, unidade, botao, ativa]) => {
       return { linhas: new Set(bs.map((b) => b.offsetTop)).size, ativaNaLinha: bs.filter((b) => b.offsetTop === on.offsetTop).length, igual: [a.left - o.left, a.top - o.top, a.width - o.width, a.height - o.height].every((d) => Math.abs(d) <= 1.5), baseDaFaixa: Math.round(f.bottom - a.bottom), texto: on.textContent };
     });
     const q0 = await quebra();
-    await pg.evaluate(() => { const bs = [...document.querySelectorAll('#caixa-quebra .seg button')]; bs.forEach((b) => b.classList.remove('on')); bs[8].classList.add('on'); bs[8].click(); });
+    await pg.evaluate(() => { const bs = [...document.querySelectorAll('#caixa-quebra .seg button')]; bs.forEach((b) => b.classList.remove('on')); const u = bs[bs.length - 1]; u.classList.add('on'); u.click(); });
     await pg.waitForTimeout(600);
     const q1 = await quebra();
+    // uma linha do meio (só existe se a faixa quebrou em três ou mais): o marcador também cobre a aba ativa ali
+    const temMeio = await pg.evaluate(() => { const bs = [...document.querySelectorAll('#caixa-quebra .seg button')], ys = [...new Set(bs.map((b) => b.offsetTop))].sort((x, y) => x - y); if (ys.length < 3) return false; bs.forEach((b) => b.classList.remove('on')); const m = bs.find((b) => b.offsetTop === ys[1]); m.classList.add('on'); m.click(); return true; });
+    let qm = { igual: true, baseDaFaixa: 99 };
+    if (temMeio) { await pg.waitForTimeout(600); qm = await quebra(); }
     await pg.evaluate(() => { const bs = [...document.querySelectorAll('#caixa-quebra .seg button')]; bs.forEach((b) => b.classList.remove('on')); bs[1].classList.add('on'); bs[1].click(); });
     await pg.waitForTimeout(600);
     const q2 = await quebra();
-    R.ok('faixa que quebra em linhas: ' + q0.linhas + ' linhas; o marcador cobre a aba ativa na primeira linha, na segunda (' + q1.texto + ') e na volta', q0.linhas >= 2 && q0.igual && q1.igual && q2.igual && q1.ativaNaLinha < 10 && q1.baseDaFaixa <= 1 && q2.baseDaFaixa > 10, JSON.stringify({ q0, q1, q2 }));
+    R.ok('faixa que quebra em linhas: ' + q0.linhas + ' linhas; o marcador cobre a aba ativa na primeira linha, numa linha do meio quando há, na última (' + q1.texto + ') e na volta', q0.linhas >= 2 && q0.igual && q1.igual && qm.igual && qm.baseDaFaixa > 10 && q2.igual && q1.ativaNaLinha < 10 && q1.baseDaFaixa <= 1 && q2.baseDaFaixa > 10, JSON.stringify({ q0, q1, qm, q2 }));
 
     // ----- filtros continuam pílulas: a lista de desejos tem Todas / Alta / Média / Baixa
     await IR(pg, 'desejos');

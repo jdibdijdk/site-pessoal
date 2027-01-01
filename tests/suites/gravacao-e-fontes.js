@@ -1,6 +1,7 @@
 // Gravação local e fontes (itens 29 e 31 do plano de limpeza):
-//  - Montserrat e Poppins em fonts/*.woff2 (fora do HTML), pré-carga, cache próprio no service worker, funcionando sem
-//    internet e sem baixar tudo de novo a cada versão do app;
+//  - as fontes em fonts/*.woff2 (fora do HTML, sem servidor de fontes de terceiros), só a fonte em uso pré-carregada (Averia Sans
+//    na interface e Averia Libre nos títulos, no padrão), cache próprio no service worker, funcionando sem internet e sem
+//    baixar tudo de novo a cada versão do app;
 //  - aviso fixo quando o navegador não deixa gravar neste aparelho (armazenamento cheio ou bloqueado).
 'use strict';
 const fs = require('fs');
@@ -12,6 +13,9 @@ const R = resultados('Gravação local e fontes');
 const sw = lerSw();
 const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
 const nomesFonte = sw.FONT_NOW.map((u) => u.split('/').pop()).sort();
+// o que o padrão desenha no primeiro quadro: Averia Sans 400 e 700 (interface) e Averia Libre 700 (títulos), as três pré-carregadas pelo <head>
+const PRIMEIRA = ['Averia Libre 700 normal', 'Averia Sans Libre 400 normal', 'Averia Sans Libre 700 normal'];
+const CARREGADAS = () => [...document.fonts].filter((x) => x.status === 'loaded').map((x) => x.family.replace(/["']/g, '') + ' ' + x.weight + ' ' + x.style).sort();
 fs.mkdirSync(path.join(SAIDA, 'gravacao'), { recursive: true });
 
 // grava o que o navegador faria com a cota cheia: só a chave principal do app falha
@@ -23,12 +27,15 @@ const ESVAZIAR = () => { Storage.prototype.setItem = window.__setItem; };
 
   // ======== fontes: arquivos e HTML ========
   R.ok('index.html sem fontes em base64 (data:font)', !/data:font\//.test(html));
-  const woff = ['montserrat-var', 'montserrat-var-italic', 'poppins-300', 'poppins-400', 'poppins-500', 'poppins-600', 'poppins-700', 'poppins-400i', 'poppins-700i'];
-  R.ok('os 9 arquivos woff2 existem e começam com "wOF2"', woff.every((f) => { try { return fs.readFileSync(path.join(RAIZ, 'fonts', f + '.woff2')).slice(0, 4).toString() === 'wOF2'; } catch (e) { return false; } }));
+  const woff = fs.readdirSync(path.join(RAIZ, 'fonts')).filter((f) => /\.woff2$/.test(f));
+  R.ok('os ' + woff.length + ' arquivos woff2 (Montserrat, Poppins, Averia e Crimson Pro) começam com "wOF2"', woff.length >= 20 && ['crimson-pro', 'crimson-pro-italic', 'poppins-400', 'averia-sans-libre-400'].every((f) => woff.includes(f + '.woff2')) && woff.every((f) => { try { return fs.readFileSync(path.join(RAIZ, 'fonts', f)).slice(0, 4).toString() === 'wOF2'; } catch (e) { return false; } }), woff.length + ' arquivos');
   const faces = html.match(/@font-face\{[^}]*\}/g) || [];
-  R.ok('todos os @font-face apontam para fonts/*.woff2', faces.length >= 18 && faces.every((x) => /src:url\(fonts\/[a-z0-9-]+\.woff2\)/.test(x)), faces.length + ' blocos');
-  R.ok('pré-carga dos 4 pesos do Poppins no <head> (com crossorigin)', ['400', '500', '600', '700'].every((w) => new RegExp('<link rel="preload" href="fonts/poppins-' + w + '\\.woff2" as="font" type="font/woff2" crossorigin>').test(html.slice(0, html.indexOf('</head>')))));
-  R.ok('licença das fontes registrada', fs.existsSync(path.join(RAIZ, 'fonts', 'OFL-Montserrat-Poppins.txt')));
+  R.ok('todos os @font-face apontam para fonts/*.woff2', faces.length >= 20 && faces.every((x) => /src:url\(fonts\/[a-z0-9-]+\.woff2\)/.test(x)), faces.length + ' blocos');
+  const cabeca = html.slice(0, html.indexOf('</head>'));
+  R.ok('nenhuma pré-carga fixa no HTML: o script do <head> pré-carrega só a fonte que está em uso', !/<link rel="preload"/.test(cabeca) && /_l\.rel="preload"/.test(cabeca) && /_l\.crossOrigin="anonymous"/.test(cabeca));
+  R.ok('o HTML não pede nada aos servidores de fontes de terceiros (Google Fonts)', !/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(html));
+  R.ok('a Crimson Pro é servida pelo próprio site (normal e itálico, peso variável, só o latim)', /@font-face\{font-family:'Crimson Pro';font-style:normal;font-weight:200 900;[^}]*src:url\(fonts\/crimson-pro\.woff2\)[^}]*unicode-range:U\+0000-00FF/.test(html) && /@font-face\{font-family:'Crimson Pro';font-style:italic;font-weight:200 900;[^}]*src:url\(fonts\/crimson-pro-italic\.woff2\)[^}]*unicode-range:U\+0000-00FF/.test(html));
+  R.ok('licença das fontes registrada', ['OFL-Montserrat-Poppins.txt', 'OFL-Averia.txt', 'OFL-CrimsonPro.txt'].every((f) => fs.existsSync(path.join(RAIZ, 'fonts', f))));
 
   // ======== fontes: carregamento no navegador (sem service worker) ========
   {
@@ -38,15 +45,15 @@ const ESVAZIAR = () => { Storage.prototype.setItem = window.__setItem; };
     pg.on('console', (m) => { if (/preload/i.test(m.text())) avisos.push(m.text().slice(0, 140)); });
     await abrir(pg, SITE);
     await pg.waitForTimeout(3000);
-    const f = await pg.evaluate(() => [...document.fonts].filter((x) => x.status === 'loaded').map((x) => x.family.replace(/["']/g, '') + ' ' + x.weight + ' ' + x.style).sort());
-    R.ok('o primeiro desenho usa só Poppins 400, 500, 600 e 700 (os pré-carregados)', JSON.stringify(f) === JSON.stringify(['Poppins 400 normal', 'Poppins 500 normal', 'Poppins 600 normal', 'Poppins 700 normal']), JSON.stringify(f));
-    R.ok('cada fonte baixou uma vez só (a pré-carga é reaproveitada)', JSON.stringify([...new Set(baixadas)].sort()) === JSON.stringify(['poppins-400.woff2', 'poppins-500.woff2', 'poppins-600.woff2', 'poppins-700.woff2']) && baixadas.length === 4, JSON.stringify(baixadas));
+    const f = await pg.evaluate(CARREGADAS);
+    R.ok('o primeiro desenho usa só Averia Sans 400 e 700 e Averia Libre 700 (os pré-carregados)', JSON.stringify(f) === JSON.stringify(PRIMEIRA), JSON.stringify(f));
+    R.ok('cada fonte baixou uma vez só (a pré-carga é reaproveitada)', JSON.stringify([...new Set(baixadas)].sort()) === JSON.stringify(['averia-libre-700.woff2', 'averia-sans-libre-400.woff2', 'averia-sans-libre-700.woff2']) && baixadas.length === 3, JSON.stringify(baixadas));
     R.ok('sem aviso do navegador de pré-carga não usada', avisos.length === 0, JSON.stringify(avisos));
-    R.ok('o corpo da página usa Poppins', /Poppins/.test(await pg.evaluate(() => getComputedStyle(document.body).fontFamily)));
+    R.ok('o corpo da página usa Averia Sans e os títulos usam Averia Libre', await pg.evaluate(() => /^"?Averia Sans Libre/.test(getComputedStyle(document.body).fontFamily) && /^"?Averia Libre/.test(getComputedStyle(document.querySelector('h2')).fontFamily)));
     const mont = await pg.evaluate(async () => { const a = await document.fonts.load('400 16px Montserrat'), i = await document.fonts.load('italic 400 16px Montserrat'); return [a.length && a[0].status, i.length && i[0].status]; });
     R.ok('Montserrat (normal e itálico) carrega sob demanda do arquivo', mont[0] === 'loaded' && mont[1] === 'loaded', JSON.stringify(mont));
-    const wid = await pg.evaluate(() => { const probe = (fam, w, st) => { const s = document.createElement('span'); s.textContent = 'Hematologia e Cardiologia 0123456789'; s.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:20px;font-family:"' + fam + '",serif;font-weight:' + w + ';font-style:' + st; document.body.appendChild(s); const r = s.getBoundingClientRect().width; s.remove(); return Math.round(r); }; return { p4: probe('Poppins', 400, 'normal'), p7: probe('Poppins', 700, 'normal'), m: probe('Montserrat', 400, 'normal'), reserva: probe('NaoExiste', 400, 'normal') }; });
-    R.ok('os textos saem em Poppins e Montserrat de verdade (larguras diferentes da fonte reserva)', wid.p4 !== wid.reserva && wid.m !== wid.reserva && wid.p7 > wid.p4, JSON.stringify(wid));
+    const wid = await pg.evaluate(async () => { await Promise.all(['400 20px Poppins', '700 20px Poppins', '400 20px Montserrat'].map((x) => document.fonts.load(x))); const probe = (fam, w, st) => { const s = document.createElement('span'); s.textContent = 'Hematologia e Cardiologia 0123456789'; s.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:20px;font-family:"' + fam + '",serif;font-weight:' + w + ';font-style:' + st; document.body.appendChild(s); const r = s.getBoundingClientRect().width; s.remove(); return Math.round(r); }; return { p4: probe('Poppins', 400, 'normal'), p7: probe('Poppins', 700, 'normal'), m: probe('Montserrat', 400, 'normal'), as: probe('Averia Sans Libre', 400, 'normal'), al: probe('Averia Libre', 700, 'normal'), reserva: probe('NaoExiste', 400, 'normal') }; });
+    R.ok('os textos saem em Averia, Poppins e Montserrat de verdade (larguras diferentes da fonte reserva)', wid.as !== wid.reserva && wid.al !== wid.reserva && wid.p4 !== wid.reserva && wid.m !== wid.reserva && wid.p7 > wid.p4, JSON.stringify(wid));
     R.ok('sem erro de página', erros.length === 0, erros.join(' | '));
     await ctx.close();
   }
@@ -65,24 +72,24 @@ const ESVAZIAR = () => { Storage.prototype.setItem = window.__setItem; };
     const emFontes = () => pg.evaluate(async (n) => (await (await caches.open(n)).keys()).map((r) => r.url.split('/fonts/')[1]).sort(), sw.FONTS);
     const nomesCaches = () => pg.evaluate(async () => (await caches.keys()).sort());
     const c1 = await emFontes();
-    R.ok('a instalação cria o cache de fontes com os arquivos padrão do Poppins', JSON.stringify(c1) === JSON.stringify(nomesFonte), JSON.stringify(c1));
+    R.ok('a instalação cria o cache de fontes com os arquivos padrão (Averia Sans e Averia Libre, 400 e 700)', JSON.stringify(c1) === JSON.stringify(nomesFonte), JSON.stringify(c1));
     R.ok('o cache do app continua versionado (' + sw.CACHE + ')', (await nomesCaches()).includes(sw.CACHE));
-    R.ok('a página controlada pelo service worker usa as 4 fontes do primeiro desenho', JSON.stringify(await pg.evaluate(() => [...document.fonts].filter((x) => x.status === 'loaded').map((x) => x.weight).sort())) === JSON.stringify(['400', '500', '600', '700']));
+    R.ok('a página controlada pelo service worker usa as 3 fontes do primeiro desenho', JSON.stringify(await pg.evaluate(CARREGADAS)) === JSON.stringify(PRIMEIRA));
     // sem internet de verdade: o servidor derruba as conexões
     srv.cair(true);
     await pg.reload({ waitUntil: 'load' }).catch(() => {});
     await pg.waitForFunction(() => !document.documentElement.classList.contains('boot'), null, { timeout: 15000 }).catch(() => {});
     await pg.waitForTimeout(1500);
-    const off = await pg.evaluate(() => ({ t: document.title, f: [...document.fonts].filter((x) => x.status === 'loaded').map((x) => x.weight).sort() }));
-    R.ok('sem internet: a página abre e as 4 fontes carregam do cache', /Site do Luís/.test(off.t) && JSON.stringify(off.f) === JSON.stringify(['400', '500', '600', '700']), JSON.stringify(off));
+    const off = { t: await pg.evaluate(() => document.title), f: await pg.evaluate(CARREGADAS) };
+    R.ok('sem internet: a página abre e as 3 fontes carregam do cache', /Site do Luís/.test(off.t) && JSON.stringify(off.f) === JSON.stringify(PRIMEIRA), JSON.stringify(off));
     srv.cair(false);
-    // fonte fora do pacote padrão (Averia): baixada uma vez, guardada
+    // fonte fora do pacote padrão (Poppins): baixada uma vez, guardada
     srv.log.length = 0;
-    await pg.evaluate(async () => { await document.fonts.load('400 16px "Averia Libre"'); });
+    await pg.evaluate(async () => { await document.fonts.load('400 16px Poppins'); });
     await pg.waitForTimeout(800);
     const c2 = await emFontes();
-    R.ok('a fonte usada depois (Averia) entra no cache de fontes', c2.includes('averia-libre-400.woff2') && c2.length === nomesFonte.length + 1, JSON.stringify(c2));
-    R.ok('a Averia foi baixada uma única vez', srv.log.filter((p) => p === '/fonts/averia-libre-400.woff2').length === 1, JSON.stringify(srv.log));
+    R.ok('a fonte usada depois (Poppins) entra no cache de fontes', c2.includes('poppins-400.woff2') && c2.length === nomesFonte.length + 1, JSON.stringify(c2));
+    R.ok('a Poppins foi baixada uma única vez', srv.log.filter((p) => p === '/fonts/poppins-400.woff2').length === 1, JSON.stringify(srv.log));
     // atualização do app: o sw.js ganha outra versão
     fs.writeFileSync(path.join(tmp, 'sw.js'), fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8').replace(/const VERSION = '[^']+';/, "const VERSION = 'vTESTE';"));
     srv.log.length = 0;
@@ -106,8 +113,8 @@ const ESVAZIAR = () => { Storage.prototype.setItem = window.__setItem; };
     await pg.reload({ waitUntil: 'load' }).catch(() => {});
     await pg.waitForFunction(() => !document.documentElement.classList.contains('boot'), null, { timeout: 15000 }).catch(() => {});
     await pg.waitForTimeout(1500);
-    const f2 = await pg.evaluate(() => [...document.fonts].filter((x) => x.status === 'loaded').map((x) => x.weight).sort());
-    R.ok('depois da atualização, recarregar usa as fontes do cache sem pedir nada à rede', JSON.stringify(f2) === JSON.stringify(['400', '500', '600', '700']) && !srv.log.some((p) => /^\/fonts\//.test(p)), JSON.stringify(srv.log.filter((p) => /fonts/.test(p))));
+    const f2 = await pg.evaluate(CARREGADAS);
+    R.ok('depois da atualização, recarregar usa as fontes do cache sem pedir nada à rede', JSON.stringify(f2) === JSON.stringify(PRIMEIRA) && !srv.log.some((p) => /^\/fonts\//.test(p)), JSON.stringify(srv.log.filter((p) => /fonts/.test(p))));
     await ctx.close();
     await srv.fechar();
   }
