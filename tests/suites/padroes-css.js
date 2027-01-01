@@ -9,6 +9,8 @@
 //  7) higiene: nenhuma classe de seletor sem dono na marcação ou no JS, nenhum @keyframes ou variável --x sem uso, nenhuma
 //     declaração sobrescrita por outra regra do mesmo seletor mais abaixo, e os números de seletores repetidos, de !important e de
 //     style="" no JS só podem diminuir.
+//  8) superfícies chapadas (PR 6 da reforma visual): barra lateral de cartão ou aviso de no máximo 3px (nunca 4 ou 5) e sombra de
+//     elevação só em camada que flutua (menu, janela, balão, aviso, barra fixa) ou em bloco arrastado; cartão e linha levam borda de 1px.
 // Se um teste falhar por um valor novo, use um token ou uma camada existente; se o valor novo for mesmo necessário, acrescente-o ao :root
 // (e ao comentário "PONTOS DE QUEBRA", no caso de @media) junto com a mudança.
 'use strict';
@@ -214,7 +216,7 @@ const grupos = new Map();
 for (const r of regras) { const k = r.ctx + ' ' + r.sel; (grupos.get(k) || grupos.set(k, []).get(k)).push(r); }
 const repetidos = [...grupos.entries()].filter(([, l]) => l.length > 1);
 // o número só pode cair: ao mexer numa regra que já existe, edite-a em vez de acrescentar outra com o mesmo seletor mais abaixo
-const TETO_SELETORES_REPETIDOS = 129;
+const TETO_SELETORES_REPETIDOS = 128;
 R.ok('seletores repetidos (mesmo seletor e mesmo @media em mais de uma regra) não passam de ' + TETO_SELETORES_REPETIDOS + ' grupos; hoje ' + repetidos.length, repetidos.length <= TETO_SELETORES_REPETIDOS, 'seletor repetido nas linhas: ' + uma(repetidos.slice(-4).map(([k, l]) => l.map((r) => linha(r.pos)).join('/') + ' ' + k.replace(/^.*?\s/, '').slice(0, 40)), 4));
 
 // declaração que uma regra mais abaixo, com o mesmo seletor e o mesmo @media, sempre sobrescreve: não tem efeito nenhum
@@ -295,5 +297,46 @@ R.ok('declarações com !important não passam de ' + TETO_IMPORTANT + '; hoje '
 const nInline = (restoDoArquivo.match(/style=\\?"/g) || []).length;
 const TETO_STYLE_INLINE = 705;
 R.ok('style="" escrito na marcação e no JS não passa de ' + TETO_STYLE_INLINE + ' usos; hoje ' + nInline, nInline <= TETO_STYLE_INLINE, 'estilo novo vai para uma classe no CSS; style="" só para valor que muda (cor de dado, largura, posição)');
+
+// ---- 8) superfícies chapadas: barra lateral de no máximo 3px e sombra só no que flutua
+// barra lateral: border-left / border-right (ou -width) de 4px ou mais, e faixa desenhada por degradê ("left center/4px 100%")
+const espessas = [];
+for (const r of regras) {
+  for (const d of r.decls) {
+    if (/^border-(left|right)(-width)?$/.test(d.prop)) {
+      const m = /(^|\s)(\d+(?:\.\d+)?)px/.exec(d.valor);
+      if (m && Number(m[2]) >= 4) espessas.push(r.sel.slice(0, 50) + ' { ' + d.prop + ':' + d.valor.slice(0, 24) + ' } (linha ' + linha(r.pos) + ')');
+    } else if (d.prop === 'background' || d.prop === 'background-size') {
+      for (const m of d.valor.matchAll(/(?:left|right)[\w\s%-]*\/\s*(\d+(?:\.\d+)?)px\s+100%/g)) if (Number(m[1]) >= 4) espessas.push(r.sel.slice(0, 50) + ' { faixa de ' + m[1] + 'px por degradê } (linha ' + linha(r.pos) + ')');
+    }
+  }
+}
+R.ok('barra lateral de cartão, linha ou aviso tem no máximo 3px (nunca 4 ou 5); a borda de volta é de 1px', espessas.length === 0, 'use border-left:3px solid var(--c). Barras grossas: ' + uma(espessas, 6));
+
+// sombra de elevação (var(--sh-1/2/3)): só em camada que flutua. Vale se a mesma regra posiciona o bloco (fixed, absolute, sticky) ou se o
+// seletor está nesta lista curta de exceções: o que sobe enquanto se passa o mouse ou se arrasta (bloco da grade), barras e botões
+// que flutuam sobre o conteúdo no celular e a folha de uma página desenhada. Cartão e linha NÃO entram: borda de 1px, sem sombra.
+const FLUTUA = [
+  /^\.ev(\.|:|$)/, /^\.wgrid \.ev\.gpress$/,          // bloco da grade levantado (passar o mouse, arrastar, redimensionar, segurar)
+  /^\.ntb$/, /^\.ntoc-fab$/,                          // barra de formatação e botão do índice flutuantes das notas no celular
+  /^\.sb$/,                                           // gaveta do menu no celular
+  /^\.sheet$/,                                        // janela: quem posiciona é o fundo (.overlay), não a folha
+  /^\.ncrmenu$/,                                      // menu das notas: a posição vem da regra base .ncr…
+  /^\.inkpage$/,                                      // folha do caderno desenhado
+  /^\.seg button\.on$/, /^\.seg \.segind$/            // marcador do seletor de abas (sai junto com o PR das abas)
+];
+const semFlutuar = [], usadas = new Set();
+for (const r of regras) {
+  if (/@media\s+print/.test(r.ctx)) continue;
+  const sh = r.decls.find((d) => d.prop === 'box-shadow' && /^var\(--sh-[123]\)$/.test(d.valor));
+  if (!sh) continue;
+  const pos = r.decls.find((d) => d.prop === 'position');
+  if (pos && /^(fixed|absolute|sticky)$/.test(pos.valor)) continue;
+  const fora = partesDeLista(r.sel).filter((s2) => { const ok = FLUTUA.find((re) => re.test(s2.replace(/\s+/g, ' ').trim())); if (ok) usadas.add(ok); return !ok; });
+  if (fora.length) semFlutuar.push(fora.join(', ').slice(0, 50) + ' (linha ' + linha(r.pos) + ')');
+}
+const sobrando = FLUTUA.filter((re) => !usadas.has(re)).map(String);
+R.ok('cada exceção de FLUTUA ainda tem uma regra com sombra (exceção sem uso sai da lista)', sobrando.length === 0, 'tire de FLUTUA: ' + sobrando.join(' ; '));
+R.ok('sombra de elevação só em camada que flutua (menu, janela, balão, aviso, barra fixa) ou bloco arrastado; cartão e linha usam só a borda de 1px', semFlutuar.length === 0, 'tire o box-shadow de ' + uma(semFlutuar, 8) + '; se for mesmo uma camada flutuante, posicione-a (fixed/absolute) ou acrescente o seletor a FLUTUA');
 
 R.resumo();
