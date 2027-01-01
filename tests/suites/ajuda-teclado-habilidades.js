@@ -58,8 +58,9 @@ const errs = [];
   await pg.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
   await pg.click('#main .toolbar .hlpb'); await pg.waitForTimeout(250);
   await pg.screenshot({ path: SAIDA + '/f1a/links_ajuda_escuro.png', clip: { x: 240, y: 56, width: 700, height: 200 } });
-  const c = await pg.evaluate(() => { const p = document.querySelector('.hintpop'); const cs = getComputedStyle(p); return [cs.backgroundColor, cs.color]; });
-  ok('Escuro: balão com fundo escuro de apoio', /rgb\(42, 26, 18\)/.test(c[0]), c.join(' / '));
+  // o fundo do balão é o --cad-apoio do escuro (lido do tema, não um número fixo), e é escuro
+  const c = await pg.evaluate(() => { const p = document.querySelector('.hintpop'); const cs = getComputedStyle(p); const t = document.createElement('i'); t.style.background = 'var(--cad-apoio)'; document.body.appendChild(t); const apoio = getComputedStyle(t).backgroundColor; t.remove(); return [cs.backgroundColor, cs.color, apoio]; });
+  ok('Escuro: balão com fundo escuro de apoio', c[0] === c[2] && (c[0].match(/\d+/g) || []).slice(0, 3).every((v) => +v < 60), c.join(' / '));
   await b.close();
   for (const r of res) console.log((r[0] ? 'ok   ' : 'FALHA') + ' ' + r[1] + (r[2] ? '  [' + r[2] + ']' : ''));
   console.log('erros de página: ' + JSON.stringify(errs));
