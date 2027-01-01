@@ -258,6 +258,7 @@ main{margin:0 auto;padding:22px 26px 80px}
 .daysec{margin-bottom:16px}
 .daysec h4{font-size:var(--fs-13);font-weight:600;color:var(--mut);margin:0 0 7px;gap:8px}
 .daysec h4.today{color:var(--ink)}
+.daysec h4 .hrs{font-weight:400}
 .daysec h4.today:after{content:"hoje";background:var(--acc);color:var(--c-branco);border-radius:var(--r-pill);font-size:var(--fs-11);padding:0 9px;font-weight:500}
 .lrow{gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);margin-bottom:7px}
 .lrow.done{opacity:.5}
@@ -3497,6 +3498,38 @@ html[data-theme="dark"] .mcal-d.td>i{background:var(--pbg);color:var(--pfg)}
 .pmmore summary{padding:2px 0}
 .pmmore .pmsubs{margin-top:10px}
 .pmmore .pmcfgg{margin-top:12px}
+/* ----- Semana › Mês: segunda a domingo, cada dia com o que há nele; o dia inteiro abre o resumo do dia ----- */
+.mes{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.mes-w,.mes-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.mes-w span{padding:8px 6px;text-align:center;font-size:var(--fs-12);font-weight:600;color:var(--mut);border-bottom:1px solid var(--line)}
+.mcel{position:relative;min-width:0;min-height:112px;padding:4px 5px 6px;display:flex;flex-direction:column;gap:3px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);cursor:pointer}
+.mcel:nth-child(7n){border-right:0}
+.mcel.td{background:color-mix(in srgb,var(--acc) 5%,var(--card))}
+.mcel:hover{background:var(--soft)}
+.mcel.out{background:color-mix(in srgb,var(--soft) 60%,var(--card))}
+.mday{display:flex;align-items:center;gap:4px;align-self:flex-start;border:0;background:none;padding:0;color:var(--tx);font-size:var(--fs-13);cursor:pointer}
+.mday>i{font-style:normal;min-width:24px;height:24px;padding:0 3px;display:grid;place-items:center;border-radius:var(--r-pill);line-height:1}
+.mday em{font-style:normal;font-size:var(--fs-11);color:var(--mut)}
+.mcel.out .mday{color:var(--mut2)}
+.mcel.td .mday>i{background:var(--acc);color:var(--c-branco);font-weight:700}
+html[data-theme="dark"] .mcel.td .mday>i{background:var(--pbg);color:var(--pfg)}
+.mevs{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mev{display:block;min-width:0;padding:1px 6px;border-radius:var(--r-xs);font-size:var(--fs-11);line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
+.mev.mv-at{background:color-mix(in srgb,var(--c) 15%,var(--card));border-left:3px solid var(--c)}
+.mev.mv-ok{opacity:.55;text-decoration:line-through}
+.mev.mv-at.mv-nao{border-left-style:dashed;opacity:.7}
+.mev.mv-dt{background:var(--c);color:var(--ct)}
+.mev.mv-pz{background:var(--c-prazo-fundo);color:var(--c-prazo)}
+.mev.mv-rv{border:1px dashed var(--mut2);color:var(--mut)}
+.mev.mv-mais{color:var(--mut)}
+@media (max-width:760px){
+  .mcel{min-height:66px;padding:3px 3px 5px;align-items:center}
+  .mday em{display:none}
+  .mevs{width:100%;gap:3px}
+  .mev{height:5px;padding:0;border:0;border-radius:var(--r-pill);font-size:0;background:var(--c,var(--c-prazo))}
+  .mev.mv-rv{background:var(--mut2)}
+  .mev.mv-mais{height:auto;font-size:var(--fs-10);background:none;text-align:center;line-height:1}
+}
 /* ----- Trilha do dia: gaveta à direita (tela cheia no celular) ----- */
 .trl-sc{position:fixed;inset:0;z-index:var(--z-gaveta);background:rgba(22,24,29,.32);animation:fade var(--t) var(--ease)}
 .trl{position:fixed;top:0;right:0;bottom:0;z-index:var(--z-gaveta);display:flex;flex-direction:column;width:min(440px,100vw);background:var(--card);border-left:1px solid var(--line);box-shadow:var(--sh-3);animation:pgin var(--t) var(--ease)}
@@ -6152,7 +6185,7 @@ function listaHTML(ws,occ,dues,dts,rev){
   const today=todayISO();let h='';
   for(let i=0;i<7;i++){
     const d=addISO(ws,i),os=occ.filter(o=>o.date===d),ts=dues.filter(t=>tDue(t)===d),ds=dts.filter(x=>x.date===d);
-    h+='<div class="daysec"><h4 class="'+(d===today?'today':'')+'">'+WDL[parseISO(d).getDay()]+' | '+fmtDM(d)+(os.length?' <span class="muted" style="font-weight:400">'+hoursStr(os)+'</span>':'')+dayDoneBtn(d,false,true)+'</h4>';
+    h+='<div class="daysec"><h4 class="'+(d===today?'today':'')+'">'+WDL[parseISO(d).getDay()]+' | '+fmtDM(d)+(os.length?' <span class="muted hrs">'+hoursStr(os)+'</span>':'')+dayDoneBtn(d,false,true)+'</h4>';
     const rs=rev.filter(r=>r.date===d);
     if(!os.length&&!ts.length&&!ds.length&&!rs.length)h+='<div class="muted small">Livre</div>';
     h+=rs.map(rvRow).join('');
@@ -6701,18 +6734,74 @@ function weekData(){
     dts:S.dates.filter(x=>x.date&&x.date>=ws&&x.date<=we),
     rev:reviewList(ws,we)};
 }
+/* ----- Semana › Mês: o mês numa grade de segunda a domingo; cada dia mostra o que há nele e abre o resumo do dia.
+   O mês é o do dia selecionado (UI.day), então os atalhos que já escolhem um dia (mini calendário, Hoje, links) funcionam aqui também. ----- */
+const mesYm=()=>UI.day.slice(0,7);
+const mesAdd=(ym,n)=>toISO(new Date(+ym.slice(0,4),+ym.slice(5)-1+n,1)).slice(0,7);
+const MES_MAX=GRID_DESK?4:3; // linhas de item por dia (a última vira "+N" quando não cabe tudo)
+// só as semanas que o mês toca (4 a 6), de segunda a domingo; os dias dos meses vizinhos entram apagados
+function mesData(ym){
+  const p=new Date(+ym.slice(0,4),+ym.slice(5)-1,1),ini=mondayOf(toISO(p)),n=Math.ceil(((p.getDay()+6)%7+new Date(p.getFullYear(),p.getMonth()+1,0).getDate())/7)*7,fim=addISO(ini,n-1);
+  return {ym:ym,ini:ini,fim:fim,n:n,occ:occurrences(ini,fim).filter(passOcc).sort(cmpOcc),
+    dues:S.tasks.filter(t=>tDue(t)&&tDue(t)>=ini&&tDue(t)<=fim&&passTask(t)),
+    dts:S.dates.filter(x=>x.date&&x.date>=ini&&x.date<=fim),rev:reviewList(ini,fim)};
+}
+// cada item do dia é uma linha; a cor (--c) e a do texto (--ct) chegam como variáveis e o resto é do CSS
+const mesChip=(cls,txt,tip,col,attrs)=>'<span class="mev '+cls+'"'+(col?' style="--c:'+esc(col)+';--ct:'+shade(col,.3)+'"':'')+' title="'+esc(tip||txt)+'"'+(attrs||'')+'>'+esc(txt)+'</span>';
+function mesHTML(M){
+  const T=todayISO(),ym=M.ym,dia={},got=d=>dia[d]||(dia[d]={ds:[],os:[],ts:[],rs:[]});
+  M.dts.forEach(x=>got(x.date).ds.push(x));
+  M.occ.forEach(o=>got(o.date).os.push(o));
+  M.dues.filter(t=>!(t.activityIds||[]).length).forEach(t=>got(tDue(t)).ts.push(t));
+  M.rev.forEach(r=>{if(!r.done)got(r.date).rs.push(r);});
+  const foco=UI.day.slice(0,7)===ym?UI.day:(T.slice(0,7)===ym?T:ym+'-01');
+  let h='<div class="mes"><div class="mes-w" aria-hidden="true">'+[1,2,3,4,5,6,0].map(i=>'<span>'+WD[i]+'</span>').join('')+'</div><div class="mes-g" id="mesG" role="group" aria-label="Dias de '+mcalTitulo(ym)+'">';
+  for(let i=0;i<M.n;i++){
+    const d=addISO(M.ini,i),x=parseISO(d),c=dia[d]||{ds:[],os:[],ts:[],rs:[]};
+    const its=c.ds.map(y=>mesChip('mv-dt',y.title,y.cat+': '+y.title,DATE_CATS[y.cat]||DATE_CATS.Outra)).concat(
+      c.os.map(o=>{const pt=actParts(o.act);return mesChip('mv-at'+(o.done?' mv-ok':o.miss?' mv-nao':''),o.start+' '+(pt.theme||pt.tipo||aT(o.act)),o.start+'–'+o.end+' | '+aT(o.act),evColor(o.act),' data-a="occ-open" data-aid="'+o.act.id+'" data-key="'+esc(o.key)+'"');}),
+      c.ts.map(t=>mesChip('mv-pz'+(t.done?' mv-ok':''),t.title,'Prazo: '+t.title,'',' data-a="task-view" data-id="'+t.id+'"')),
+      c.rs.length?[mesChip('mv-rv',c.rs.length+(c.rs.length===1?' revisão':' revisões'),'Revisões do dia')]:[]);
+    const cab=its.length>MES_MAX?MES_MAX-1:its.length;
+    const lbl=[WDL[x.getDay()]+', '+x.getDate()+' de '+MES_L[x.getMonth()].toLowerCase()+(d===T?' (hoje)':'')].concat(
+      c.os.length?[nPl(c.os.length,'atividade','atividades')]:[],c.ts.length?[nPl(c.ts.length,'prazo','prazos')]:[],c.ds.length?[nPl(c.ds.length,'data','datas')]:[],c.rs.length?[nPl(c.rs.length,'revisão','revisões')]:[]).join(', ');
+    h+='<div class="mcel'+(d.slice(0,7)!==ym?' out':'')+(d===T?' td':'')+(d<T?' past':'')+'" data-a="day-pop" data-v="'+d+'">'+
+      '<button type="button" class="mday" data-a="day-pop" data-v="'+d+'" tabindex="'+(d===foco?0:-1)+'"'+(d===T?' aria-current="date"':'')+' aria-label="'+esc(lbl)+'"><i>'+x.getDate()+'</i>'+(x.getDate()===1?'<em>'+MON[x.getMonth()]+'</em>':'')+'</button>'+
+      (its.length?'<div class="mevs" aria-hidden="true">'+its.slice(0,cab).join('')+(its.length>cab?'<span class="mev mv-mais" data-a="day-pop" data-v="'+d+'">+'+(its.length-cab)+'</span>':'')+'</div>':'')+'</div>';
+  }
+  return h+'</div></div>';
+}
+// depois de trocar de mês pelo teclado, o foco volta para o dia que estava sendo andado
+function mesFocar(){
+  if(!UI.mesFoco)return;
+  const b=$('#mesG .mday[data-v="'+UI.mesFoco+'"]');UI.mesFoco='';
+  if(b){b.tabIndex=0;b.focus();}
+}
+// setas andam pelos dias, Home e End vão à segunda e ao domingo da semana, PageUp e PageDown trocam o mês (o dia do mês se mantém)
+ON.keydown(e=>{
+  const b=e.target.closest&&e.target.closest('.mday');if(!b||e.altKey||e.ctrlKey||e.metaKey)return;
+  const d=b.dataset.v,x=parseISO(d),k=e.key,seg=(x.getDay()+6)%7,mes=k==='PageUp'?-1:k==='PageDown'?1:0;
+  const n=k==='ArrowLeft'?addISO(d,-1):k==='ArrowRight'?addISO(d,1):k==='ArrowUp'?addISO(d,-7):k==='ArrowDown'?addISO(d,7):k==='Home'?addISO(d,-seg):k==='End'?addISO(d,6-seg):
+    mes?toISO(new Date(x.getFullYear(),x.getMonth()+mes,Math.min(x.getDate(),new Date(x.getFullYear(),x.getMonth()+mes+1,0).getDate()))):null;
+  if(!n)return;e.preventDefault();
+  const alvo=mes?null:$('#mesG .mday[data-v="'+n+'"]');
+  if(alvo){b.tabIndex=-1;alvo.tabIndex=0;alvo.focus();return;}
+  UI.day=n;UI.weekStart=mondayOf(n);UI.mesFoco=n;renderMain();
+});
 function renderSemana(){
-  fixDay();const W=weekData(),ws=W.ws,we=W.we,occ=W.occ,dues=W.dues,dts=W.dts,rev=W.rev;
-  const d1=parseISO(ws),d2=parseISO(we);
-  const label=d1.getDate()+(d1.getMonth()!==d2.getMonth()?' '+MON[d1.getMonth()]:'')+' – '+d2.getDate()+' '+MON[d2.getMonth()]+' '+d2.getFullYear();
-  const views=[['grade','Grade','grid'],['lista','Lista','list'],['dia','Dia','calendar']];
-  let h=(UI.view==='grade'&&GRID_DESK)?'':radarHTML();
-  h+='<div class="toolbar"><div class="wnav"><button class="icon-btn" data-a="wk-shift" data-v="-1" aria-label="Semana anterior">'+ic('chevL')+'</button><button class="icon-btn" data-a="wk-shift" data-v="1" aria-label="Próxima semana">'+ic('chevR')+'</button>'+
-    '<div class="wlabel"><b>'+label+'</b>'+wkStatHTML(occ,dues,dts)+'</div><button class="btn sm" data-a="wk-today">Hoje</button>'+pendBtnHTML()+menuBtn('wk',{},{label:'Mais ações da semana'})+
+  fixDay();const mes=UI.view==='mes',M=mes?mesData(mesYm()):null,W=mes?null:weekData(),ws=mes?M.ini:W.ws,we=mes?M.fim:W.we,occ=mes?M.occ:W.occ,dues=mes?M.dues:W.dues,dts=mes?M.dts:W.dts,rev=mes?M.rev:W.rev;
+  const d1=parseISO(ws),d2=parseISO(we),noMes=d=>d.slice(0,7)===(mes?M.ym:'');
+  const label=mes?mcalTitulo(M.ym):d1.getDate()+(d1.getMonth()!==d2.getMonth()?' '+MON[d1.getMonth()]:'')+' – '+d2.getDate()+' '+MON[d2.getMonth()]+' '+d2.getFullYear();
+  const stat=mes?wkStatHTML(occ.filter(o=>noMes(o.date)),dues.filter(t=>noMes(tDue(t))),dts.filter(x=>noMes(x.date))):wkStatHTML(occ,dues,dts);
+  const views=[['grade','Grade','grid'],['lista','Lista','list'],['dia','Dia','calendar'],['mes','Mês','table']];
+  let h=(mes||(UI.view==='grade'&&GRID_DESK))?'':radarHTML();
+  h+='<div class="toolbar"><div class="wnav"><button class="icon-btn" data-a="wk-shift" data-v="-1" aria-label="'+(mes?'Mês anterior':'Semana anterior')+'">'+ic('chevL')+'</button><button class="icon-btn" data-a="wk-shift" data-v="1" aria-label="'+(mes?'Próximo mês':'Próxima semana')+'">'+ic('chevR')+'</button>'+
+    '<div class="wlabel"><b>'+label+'</b>'+stat+'</div><button class="btn sm" data-a="wk-today">Hoje</button>'+pendBtnHTML()+menuBtn('wk',{},{label:'Mais ações da semana'})+
     (filterCount()&&!UI.fopen?'<span class="factive">'+filterCount()+' filtro(s) ativo(s) <button class="btn sm ghost" data-a="f-clear">Limpar</button></span>':'')+'</div>'+
-    '<div class="seg">'+views.map(v=>'<button class="'+(UI.view===v[0]?'on':'')+'" data-a="wk-view-set" data-v="'+v[0]+'">'+ic(v[2],15)+v[1]+'</button>').join('')+'</div></div>';
-  if(!(UI.view==='grade'&&GRID_DESK))h+=sumWrap('semana',focusHTML(occ));
-  if(!S.acts.length&&!dues.length&&!dts.length)h+=emptyState('Sua semana está vazia.<br>Crie uma atividade ou agende um lembrete do radar.',{a:'act-new',t:'Nova atividade'});
+    '<div class="seg">'+views.map(v=>'<button class="'+(UI.view===v[0]?'on':'')+'" data-a="wk-view-set" data-v="'+v[0]+'" aria-pressed="'+(UI.view===v[0])+'">'+ic(v[2],15)+v[1]+'</button>').join('')+'</div></div>';
+  if(!mes&&!(UI.view==='grade'&&GRID_DESK))h+=sumWrap('semana',focusHTML(occ));
+  if(mes)h+=mesHTML(M);
+  else if(!S.acts.length&&!dues.length&&!dts.length)h+=emptyState('Sua semana está vazia.<br>Crie uma atividade ou agende um lembrete do radar.',{a:'act-new',t:'Nova atividade'});
   else if(UI.view==='grade')h+=gridHTML(ws,occ,dues,dts,false,rev);
   else if(UI.view==='lista')h+=listaHTML(ws,occ,dues,dts,rev);
   else h+=diaHTML(ws,occ,dues,dts,rev);
@@ -6776,9 +6865,9 @@ MENU.tk=()=>{
   ];
 };
 MENU.wk=()=>[
-  {a:'wk-repeat',i:'repeat',t:'Repetir semana',tip:'Copiar os eventos avulsos da semana passada para esta'},
-  {a:'wk-drawer',i:'tasks',t:'Blocos soltos',on:!!UI.wkDrawer},
-  '-',
+  UI.view!=='mes'&&{a:'wk-repeat',i:'repeat',t:'Repetir semana',tip:'Copiar os eventos avulsos da semana passada para esta'},
+  UI.view!=='mes'&&{a:'wk-drawer',i:'tasks',t:'Blocos soltos',on:!!UI.wkDrawer},
+  UI.view!=='mes'&&'-',
   {a:'quick-open',i:'zap',t:'Inserção rápida'},
   {a:'ia-open',i:'copy',t:'Para IA'},
   {a:'imp-open-ia',i:'download',t:'Colar da IA'},
@@ -8379,7 +8468,7 @@ function renderMain(){
   rmFlush();
   fsrsSyncW();
   applyLook();
-  const mn=$('#main');if(mn)mn.classList.toggle('wide',UI.tab==='semana'&&UI.view==='grade');
+  const mn=$('#main');if(mn)mn.classList.toggle('wide',UI.tab==='semana'&&(UI.view==='grade'||UI.view==='mes'));
   const map={painel:renderPainel,semana:renderSemana,tarefas:renderTarefas,revisoes:renderRevisoes,assuntos:renderAssuntos,artigos:renderArtigos,habilidades:renderHabilidades,habitos:renderHabitos,docs:renderDocs,notas:renderNotas,questoes:renderQuestoes,metas:renderMetas,datas:renderDatas,links:renderLinks,cul:renderCul,fin:renderFin,lazer:renderLazer,desejos:renderDesejos,ajustes:renderAjustes,vinil:renderVinil};
   computeAttention();
   if(!(UI.tab==='vinil'&&VN.keep()))$('#main').innerHTML=map[UI.tab]();
@@ -8404,7 +8493,7 @@ function pageTint(){const col=crsTintColor();document.body.classList.toggle('pgt
 function afterRender(){
   pageTint();
   if(UI.tab==='habitos')hbAfter();
-  if(UI.tab==='semana'){fitWeek();fixGridScroll();}
+  if(UI.tab==='semana'){fitWeek();fixGridScroll();mesFocar();}
   if(UI.tab==='notas')notasAfterRender();
   if(UI.tab==='metas'&&UI.rmOpen)rmGrow();
   nselPaint();
@@ -14081,7 +14170,12 @@ Object.assign(ACT,{
   },
   'ui-set'(el){UI[el.dataset.k]=el.dataset.v;renderMain();},
   'wk-view-set'(el){UI.view=el.dataset.v;S.prefs.view=UI.view;commit();},
-  'wk-shift'(el){UI.weekStart=addISO(UI.weekStart,7*Number(el.dataset.v));UI.gscroll=null;fixDay();renderMain();},
+  'wk-shift'(el){
+    const v=Number(el.dataset.v);
+    if(UI.view==='mes'){const ym=mesAdd(mesYm(),v),t=todayISO();UI.day=t.slice(0,7)===ym?t:ym+'-01';UI.weekStart=mondayOf(UI.day);}
+    else UI.weekStart=addISO(UI.weekStart,7*v);
+    UI.gscroll=null;fixDay();renderMain();
+  },
   'wk-today'(){const t=todayISO();UI.weekStart=mondayOf(t);UI.day=t;UI.gscroll=null;renderMain();},
   'rv-done-pop'(el){ACT['rv-done'](el);if(!$('#modal .rgrid'))dayModal(el.dataset.d);},
   'day-pop'(el){dayModal(el.dataset.v);},
