@@ -32,8 +32,11 @@ const auditarSeg = () => {
     const ind = seg.querySelector(':scope > .segind');
     if (!ind || !seg.classList.contains('hasind')) { erros.push(nome + ': sem marcador'); continue; }
     const a = ind.getBoundingClientRect(), o = on.getBoundingClientRect(), f = seg.getBoundingClientRect();
-    if (Math.abs(a.left - o.left) > 1.5 || Math.abs(a.width - o.width) > 1.5) erros.push(nome + ': marcador fora da aba ativa (' + Math.round(a.left) + '/' + Math.round(a.width) + ' x ' + Math.round(o.left) + '/' + Math.round(o.width) + ')');
-    if (Math.abs(a.bottom - f.bottom) > 1.5) erros.push(nome + ': marcador não está embaixo da faixa');
+    // o marcador ocupa o retângulo da aba ativa, na linha dela (a faixa pode quebrar em duas linhas conforme a largura e a fonte)
+    if (Math.abs(a.left - o.left) > 1.5 || Math.abs(a.width - o.width) > 1.5 || Math.abs(a.top - o.top) > 1.5 || Math.abs(a.height - o.height) > 1.5) erros.push(nome + ': marcador fora da aba ativa (' + [a.left, a.top, a.width, a.height].map(Math.round).join('/') + ' x ' + [o.left, o.top, o.width, o.height].map(Math.round).join('/') + ')');
+    // faixa de uma linha só: o sublinhado fica na base da faixa, sobre o filete
+    const linhas = new Set([...seg.querySelectorAll(':scope > button')].map((b) => b.offsetTop)).size;
+    if (linhas === 1 && Math.abs(a.bottom - f.bottom) > 1.5) erros.push(nome + ': marcador não está embaixo da faixa');
     const p = getComputedStyle(ind, '::after');
     // o marcador é um <i>: em itálico (padrão do navegador) baixaria a fonte itálica já no primeiro desenho
     if (getComputedStyle(ind).fontStyle !== 'normal' || p.fontStyle !== 'normal') erros.push(nome + ': marcador em itálico (o <i> do navegador): baixaria a fonte itálica no primeiro desenho');
@@ -95,6 +98,30 @@ const auditarFaixa = ([sel, unidade, botao, ativa]) => {
     const entre = amostras.filter((x) => x !== null && Math.min(l0, alvo.left) + 3 < x && x < Math.max(l0, alvo.left) - 3);
     R.ok('trocar de aba: o sublinhado chega à aba nova (' + alvo.texto + ')', Math.abs(lf - alvo.left) <= 1 && Math.abs(l0 - alvo.left) > 20, JSON.stringify({ l0, alvo, lf }));
     R.ok('o sublinhado desliza pelo caminho (' + entre.length + ' posições intermediárias), em vez de pular', entre.length >= 2, JSON.stringify({ l0, alvo: alvo.left, amostras }));
+
+    // ----- faixa que quebra em duas linhas (largura fixa de 420px, independe da fonte e da tela): o marcador acompanha a aba ativa nas duas linhas
+    await IR(pg, 'tarefas');
+    await pg.waitForTimeout(300);
+    await pg.evaluate(() => {
+      const caixa = document.createElement('div');
+      caixa.id = 'caixa-quebra'; caixa.style.cssText = 'width:420px;margin:12px 0';
+      caixa.innerHTML = '<div class="seg">' + ['Um', 'Dois', 'Três', 'Quatro', 'Cinco', 'Seis', 'Sete', 'Oito', 'Nove', 'Dez'].map((t, i) => '<button class="' + (i === 0 ? 'on' : '') + '">' + t + ' aba</button>').join('') + '</div>';
+      document.getElementById('main').prepend(caixa);
+    });
+    await pg.waitForTimeout(400);
+    const quebra = () => pg.evaluate(() => {
+      const seg = document.querySelector('#caixa-quebra .seg'), ind = seg.querySelector('.segind'), on = seg.querySelector('button.on');
+      const bs = [...seg.querySelectorAll('button')], a = ind.getBoundingClientRect(), o = on.getBoundingClientRect(), f = seg.getBoundingClientRect();
+      return { linhas: new Set(bs.map((b) => b.offsetTop)).size, ativaNaLinha: bs.filter((b) => b.offsetTop === on.offsetTop).length, igual: [a.left - o.left, a.top - o.top, a.width - o.width, a.height - o.height].every((d) => Math.abs(d) <= 1.5), baseDaFaixa: Math.round(f.bottom - a.bottom), texto: on.textContent };
+    });
+    const q0 = await quebra();
+    await pg.evaluate(() => { const bs = [...document.querySelectorAll('#caixa-quebra .seg button')]; bs.forEach((b) => b.classList.remove('on')); bs[8].classList.add('on'); bs[8].click(); });
+    await pg.waitForTimeout(600);
+    const q1 = await quebra();
+    await pg.evaluate(() => { const bs = [...document.querySelectorAll('#caixa-quebra .seg button')]; bs.forEach((b) => b.classList.remove('on')); bs[1].classList.add('on'); bs[1].click(); });
+    await pg.waitForTimeout(600);
+    const q2 = await quebra();
+    R.ok('faixa que quebra em linhas: ' + q0.linhas + ' linhas; o marcador cobre a aba ativa na primeira linha, na segunda (' + q1.texto + ') e na volta', q0.linhas >= 2 && q0.igual && q1.igual && q2.igual && q1.ativaNaLinha < 10 && q1.baseDaFaixa <= 1 && q2.baseDaFaixa > 10, JSON.stringify({ q0, q1, q2 }));
 
     // ----- filtros continuam pílulas: a lista de desejos tem Todas / Alta / Média / Baixa
     await IR(pg, 'desejos');
