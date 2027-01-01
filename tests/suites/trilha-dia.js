@@ -323,6 +323,15 @@ const abrirTrilha = async (pg) => { await pg.click('.pillb[data-a="trl-open"]');
     const fim = await ler(pg);
     R.ok('com tudo feito: "14 de 14 passos", barra cheia e o cartão vira "Trilha concluída", sem botão', fim.prog === '14 de 14 passos' && fim.barra[0] === 14 && fim.barra[1] === 14 && fim.prox.rotulo === 'Trilha concluída' && fim.prox.titulo === 'Nada pendente por hoje.' && fim.prox.botao === '', JSON.stringify([fim.prog, fim.barra, fim.prox]));
     await pg.screenshot({ path: path.join(SAIDA, 'pr3', 'trilha-concluida.png') });
+    // só sobra um compromisso (ele não tem botão de começar): o progresso diz 13 de 14, então o cartão não pode dizer "Trilha concluída"
+    await linha(pg, 'Estudo Individual').locator('.trl-n').click();
+    await pg.waitForTimeout(250);
+    const soEv = await ler(pg);
+    R.ok('desmarcar o único compromisso: "13 de 14 passos" e o cartão diz "Só compromissos" (não "Trilha concluída"), sem botão', soEv.prog === '13 de 14 passos' && soEv.barra[0] === 13 && soEv.prox.rotulo === 'Só compromissos' && soEv.prox.titulo === 'Nada a fazer agora. Faltam os compromissos de hoje.' && soEv.prox.botao === '', JSON.stringify([soEv.prog, soEv.barra, soEv.prox]));
+    await linha(pg, 'Estudo Individual').locator('.trl-n').click();
+    await pg.waitForTimeout(250);
+    const fim2 = await ler(pg);
+    R.ok('marcar o compromisso de novo: volta a "14 de 14 passos" e a "Trilha concluída"', fim2.prog === '14 de 14 passos' && fim2.prox.rotulo === 'Trilha concluída' && fim2.prox.titulo === 'Nada pendente por hoje.', JSON.stringify([fim2.prog, fim2.prox]));
     R.ok('nenhum erro de script durante o uso', erros.length === 0, JSON.stringify(erros));
     await ctx.close();
   }
