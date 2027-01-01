@@ -51,7 +51,7 @@
     if (t === 'dark' || t === 'light') r.dataset.theme = t; else delete r.dataset.theme;
     const dark = t === 'dark' || (t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     const m = document.querySelector('meta[name="theme-color"]:not([media])') || document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', dark ? '#0F1218' : '#F8FAFC');
+    if (m) m.setAttribute('content', dark ? '#11100F' : '#F8FAFC');
   }
 
   // cor da linha: mesma regra do app (cores claras pedem mais cor no degradê)

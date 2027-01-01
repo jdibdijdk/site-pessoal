@@ -134,7 +134,7 @@ for (const d of css.matchAll(/(?<![\w-])([a-z][a-z-]*)\s*:\s*([^;{}]+)/g)) {
 }
 R.ok('a cor que já tem variável --c-* usa a variável (nada de #C62F2F escrito à mão)', comNome.length === 0, uma(comNome, 6));
 // o número só pode cair: cor de dado (disciplina, evento, mídia, gráfico) fica na regra do componente, cor de estado vira --c-*
-const TETO_CORES_SOLTAS = 193;
+const TETO_CORES_SOLTAS = 182;
 R.ok('cores escritas no lugar, nas regras, não passam de ' + TETO_CORES_SOLTAS + ' valores diferentes; hoje ' + soltas.size, soltas.size <= TETO_CORES_SOLTAS, 'cor nova: use uma variável --c-* (ou var(--acc), --em…); para baixar este limite, troque cores soltas por variáveis');
 
 // ---- 7) higiene do CSS (item 20): nada morto, e o que é repetido, forçado ou escrito no lugar só pode diminuir
@@ -354,5 +354,34 @@ for (const r of regras) {
   }
 }
 R.ok('as faixas de abas são texto com sublinhado: sem raio de borda, fundo nem moldura (só filtro é pílula)', emPilula.length === 0, 'aba em pílula: ' + uma(emPilula, 6) + '; o destaque da aba ativa é o sublinhado laranja (::after), não o fundo');
+
+// ---- 10) modo escuro quente: nenhum cinza azulado escrito no lugar numa regra do tema escuro
+// Superfície, linha e texto do escuro vêm dos tokens (--bg, --soft, --card, --line, --tx, --mut…), um preto levemente quente que conversa com o
+// laranja da marca e com o off-white do tema claro. Um cinza frio (matiz de azul, pouca saturação) escrito à mão numa regra do escuro traz de volta
+// um bloco azulado no meio do tema quente. Cor de dado (disciplina, evento, mídia, gráfico: azul, verde e roxo saturados) fica de fora da conta.
+const matizDe = (h) => {
+  if (h.length <= 4) h = h.split('').map((c) => c + c).join('');
+  const r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
+  if (!d) return null; // cinza puro, sem matiz
+  const t = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (t * 60 + 360) % 360, s: d / (1 - Math.abs(2 * l - 1)) };
+};
+const friosNoEscuro = [];
+for (const r of regras) {
+  if (!/\[data-theme="dark"\]/.test(r.sel)) continue;
+  for (const d of r.decls) {
+    for (const m of d.valor.matchAll(/#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/g)) {
+      const c = matizDe(m[1]);
+      if (c && c.h >= 195 && c.h <= 265 && c.s <= 0.25) friosNoEscuro.push('#' + m[1].toUpperCase() + ' em ' + r.sel.replace(/html\[data-theme="dark"\]\s*/g, '').slice(0, 34) + ' (linha ' + linha(r.pos) + ')');
+    }
+  }
+}
+R.ok('o tema escuro não escreve cinza azulado no lugar: superfície, linha e texto usam var(--bg|soft|card|line|tx|mut…)', friosNoEscuro.length === 0, 'troque por um token: ' + uma(friosNoEscuro, 6) + '; cor de dado saturada (azul, verde, roxo) não é flagrada');
+// a paleta fria antiga (os 15 tokens do escuro e os cinzas que a copiavam) não volta, nem no JS da cor da barra do navegador
+const RETIRADAS = ['#0F1218', '#181C25', '#171B24', '#242936', '#1E2330', '#323949', '#E8EBF3', '#A4ACBD', '#7C8599', '#14161B', '#33211A', '#2A1A12', '#1B2A23', '#0F1115', '#1A1D25', '#262A34', '#F5F5F7'];
+const textoTodo = html.toUpperCase();
+const voltaram = RETIRADAS.filter((h) => textoTodo.includes(h));
+R.ok('a paleta fria antiga do escuro não aparece mais em lugar nenhum do index.html (CSS, JS e cor da barra do navegador)', voltaram.length === 0, 'voltou: ' + voltaram.join(', ') + '; use o token do escuro (--bg, --card, --line, --tx, --mut…)');
 
 R.resumo();
