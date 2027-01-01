@@ -5,14 +5,14 @@ const API_KEY = 'AIzaSyBU4owCJwloUlcfTP-cOeHjEo5hyzMH2tU';
 const FB_KEY = 'hRM2z3YEF6yPtTwKQyFMIAQs551d6Jwh';
 const BASE = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/rotina/';
 
-const VERSION = 'v132';
+const VERSION = 'v133';
 const CACHE = 'rotina-app-' + VERSION;
 // Fontes (fonts/*.woff2): cache próprio que NÃO é recriado a cada versão do app, então uma atualização não baixa tudo de novo.
 // Se algum arquivo de fonte for substituído, troque o número abaixo.
 const FONTS = 'rotina-fonts-1';
 const FONT_BASE = new URL('fonts/', self.registration.scope).href; // só a pasta fonts/ do app (w/fonts/ dos widgets continua no cache versionado)
-// o que o site usa por padrão fica guardado já na instalação; o resto (Averia, Montserrat…) entra no cache na primeira vez que é usado
-const FONT_NOW = ['poppins-400', 'poppins-500', 'poppins-600', 'poppins-700', 'poppins-400i', 'poppins-700i'].map((n) => 'fonts/' + n + '.woff2');
+// o que o site usa por padrão (Averia Sans na interface e Averia Libre nos títulos) fica guardado já na instalação; o resto (Poppins, Montserrat, Crimson Pro, itálicos…) entra no cache na primeira vez que é usado
+const FONT_NOW = ['averia-sans-libre-400', 'averia-sans-libre-700', 'averia-libre-400', 'averia-libre-700'].map((n) => 'fonts/' + n + '.woff2');
 const META = 'rotina-meta'; // dados dos widgets e avisos recebidos com o app fechado
 const FRONTS = ['painel', 'semana', 'tarefas', 'habitos', 'notas', 'fin'];
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon.svg', 'icons/favicon-light.svg', 'icons/favicon-dark.svg', 'icons/favicon-32.png', 'icons/favicon-32-dark.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/badge-96.png',
