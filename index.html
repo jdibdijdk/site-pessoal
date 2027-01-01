@@ -17527,7 +17527,8 @@ function trlHTML(){
   const d=parseISO(todayISO()),I=trlColeta(),pf=trlPref(),p=I.prox,ed=UI.trlEdit;
   const prog=I.total?'<div class="trl-prog"><b>'+I.feitos+' de '+nPl(I.total,'passo','passos')+'</b>'+(I.min?' · faltam '+hm(I.min):'')+(I.q?' · '+nPl(I.q,'questão','questões')+' nas revisões':'')+
     '<progress class="trl-bar" max="'+I.total+'" value="'+I.feitos+'" aria-hidden="true"></progress></div>':'';
-  const prox=ed||!I.total?'':'<div class="trl-next"><div class="trl-nt"><small>'+(p?'Próximo passo':'Trilha concluída')+'</small><b>'+(p?esc(p.pt):'Nada pendente por hoje.')+'</b>'+(p&&p.ps?'<span>'+p.ps+'</span>':'')+'</div>'+
+  const soEv=!p&&I.feitos<I.total; // sobraram só compromissos: eles não têm botão de começar, então não há nada a fazer agora, mas a trilha ainda não está concluída
+  const prox=ed||!I.total?'':'<div class="trl-next"><div class="trl-nt"><small>'+(p?'Próximo passo':soEv?'Só compromissos':'Trilha concluída')+'</small><b>'+(p?esc(p.pt):soEv?'Nada a fazer agora. Faltam os compromissos de hoje.':'Nada pendente por hoje.')+'</b>'+(p&&p.ps?'<span>'+p.ps+'</span>':'')+'</div>'+
     (p?'<button type="button" class="btn primary" data-a="trl-start" data-k="'+esc(p.id)+'">'+p.ini+'</button>':'')+'</div>';
   const lista=I.B.filter(b=>b[1].length).map(b=>{const m=TRL_BLOCOS.find(z=>z[0]===b[0]);
     return '<section class="trl-g"><div class="trl-gh">'+ic(m[2],14)+m[1]+' <span class="count">'+b[1].length+'</span><span class="sp"></span><em>'+m[3]+'</em></div><ol class="trl-l">'+b[1].map(trlLinha).join('')+'</ol></section>';}).join('');
