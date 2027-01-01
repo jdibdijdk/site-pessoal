@@ -35,7 +35,7 @@ if (!base) {
   // mudanças da base até a pasta de trabalho (inclui o que ainda não foi commitado) + arquivos novos ainda fora do git
   const linhas = (tenta('diff', '--name-status', '--no-renames', base) || '').split('\n').filter(Boolean).map((l) => l.split('\t'));
   for (const novo of (tenta('ls-files', '--others', '--exclude-standard') || '').split('\n').filter(Boolean)) linhas.push(['A', novo]);
-  const doApp = (f) => /^(index\.html|manifest\.webmanifest|favicon\.svg|icons\/|fonts\/|w\/)/.test(f);
+  const doApp = (f) => /^(index\.html|manifest\.webmanifest|favicon\.svg|icons\/|fonts\/|sprites\/|w\/)/.test(f);
   const mudou = linhas.filter(([, f]) => doApp(f));
   const swBase = tenta('show', base + ':sw.js');
   if (!mudou.length) {
