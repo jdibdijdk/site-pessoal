@@ -1958,22 +1958,43 @@ input,select,textarea{border-radius:var(--r-md)}
 .sb-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:var(--fs-16);padding:4px 8px 16px;color:var(--ink)}
 .sb-brand i{width:34px;height:34px;display:grid;place-items:center;flex:none}.sb-brand i svg{width:32px;height:32px}
 #sbnav{flex:1;overflow-y:auto;scrollbar-width:thin;padding-bottom:12px}
-.sbg{margin-bottom:14px}
-.sbh{font-size:var(--fs-11);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut2);padding:6px 10px}
 .sbi{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:9px 12px;border-radius:var(--r-md);color:var(--mut);font-weight:500;font-size:var(--fs-14);text-align:left}
 .sbi:hover{background:var(--soft);color:var(--tx)}
 .sbi.on{color:var(--emd);font-weight:600}
 .sbi.on::before{content:'';position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 var(--r-xs) var(--r-xs) 0;background:var(--em)}
 .sbi .lbl{flex:1;white-space:nowrap}
 .sbi .count{font-size:var(--fs-11);padding:1px 7px;line-height:1.5}
+.sbmais{margin-top:6px}
+.sbmais[aria-expanded="true"]{background:var(--soft);color:var(--tx)}
+.sbmais.hot::after{content:'';position:absolute;left:25px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+.sbfoot{border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.sbm{position:fixed;z-index:var(--z-painel);width:min(448px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-3);padding:14px 12px 8px;animation:rise .15s}
+.sbm-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 8px 0}
+.sbm-h b{font-size:var(--fs-16)}
+.sbm-h span{font-size:var(--fs-13);color:var(--mut)}
+.sbm-t{font-size:var(--fs-11);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:14px 8px 4px}
+.sbm-l{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px}
+.sbm-i{position:relative;display:flex}
+.sbm-go{flex:1;display:flex;align-items:center;gap:10px;min-width:0;border:0;background:none;padding:9px 36px 9px 8px;border-radius:var(--r-md);color:var(--tx);font-size:var(--fs-14);font-weight:500;text-align:left}
+.sbm-go:hover{background:var(--soft)}
+.sbm-go.on{color:var(--emd);font-weight:600}
+.sbm-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbm-pin{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--mut);opacity:0}
+.sbm-i:hover .sbm-pin,.sbm-pin:focus-visible{opacity:1}
+.sbm-pin:hover{background:var(--soft);color:var(--acc)}
+.sbm-cfg{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:12px 8px 6px;border:0;border-top:1px solid var(--line2);border-radius:0;background:none;color:var(--mut);font-size:var(--fs-13);font-weight:500;text-align:left}
+.sbm-cfg:hover{color:var(--tx)}
+.sbl{display:flex;flex-direction:column}
+.sbl-r{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line2);cursor:pointer}
+.sbl-n{flex:1;display:flex;align-items:center;gap:10px;font-weight:500}
+@media (hover:none){.sbm-pin{opacity:1}}
+@media (max-width:760px){.sbm{left:12px;right:12px;bottom:12px;width:auto;max-height:78vh}.sbm-l{grid-template-columns:1fr}.sbm-pin{width:36px;height:36px}}
 .sb-toggle{position:absolute;right:-13px;top:26px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh-1);display:grid;place-items:center;color:var(--mut);padding:0;z-index:2}
 .sb-toggle svg{transition:transform var(--t)}
 .appcol{margin-left:236px;min-width:0;transition:margin-left var(--t) var(--ease)}
 body.sbc .sb{width:72px}
 body.sbc .appcol{margin-left:72px}
-body.sbc .sb-brand span,body.sbc .sbi .lbl,body.sbc .sbi .count,body.sbc .sbh{display:none}
-body.sbc .sbg{border-top:1px solid var(--line);padding-top:8px;margin-bottom:6px}
-body.sbc .sbg:first-child{border-top:0}
+body.sbc .sb-brand span,body.sbc .sbi .lbl,body.sbc .sbi .count{display:none}
 body.sbc .sbi{justify-content:center;padding:11px 0}
 body.sbc .sb-brand{justify-content:center;padding-left:0;padding-right:0}
 body.sbc .sb-toggle svg{transform:rotate(180deg)}
@@ -1996,7 +2017,7 @@ body.sbc .sb-toggle svg{transform:rotate(180deg)}
 @media (max-width:760px){
   .sb{transform:translateX(-102%);width:272px!important;box-shadow:var(--sh-2);transition:transform var(--t) var(--ease)}
   body.sb-open .sb{transform:none}
-  body.sbc .sb-brand span,body.sbc .sbi .lbl,body.sbc .sbh{display:revert}
+  body.sbc .sb-brand span,body.sbc .sbi .lbl,body.sbc .sbi .count{display:revert}
   body.sbc .sbi{justify-content:flex-start;padding:9px 12px}
   .sb-toggle{display:none}
   .sb-scrim{display:block;position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:var(--z-veu);opacity:0;pointer-events:none;transition:opacity var(--t)}
@@ -3749,6 +3770,7 @@ body.vn-mini .gsearch .gst{min-width:0;overflow:hidden;white-space:nowrap;text-o
 <aside id="sb" class="sb" aria-label="Menu principal">
   <div class="sb-brand"><i class="brandlogo"><svg viewBox="0 0 1000 1000" width="30" height="30" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M343.5 999.0C270.9 998.6 237.6 998.1 235.5 997.4C225.7 993.8 219.5 988.5 215.9 980.6C214.1 976.7 214.0 971.3 214.0 866.2C214.0 773.8 213.8 755.4 212.6 752.6C211.8 750.7 207.4 745.0 202.8 739.9C177.2 711.1 152.3 671.9 141.0 642.4C135.4 627.9 133.6 622.8 130.4 612.5C116.7 569.6 112.1 521.6 116.9 473.5C118.4 458.6 120.7 444.5 122.9 436.0C123.5 434.1 124.4 430.2 125.1 427.5C140.0 365.1 177.2 302.5 225.5 258.7C247.2 239.0 262.8 227.4 286.5 213.5C302.2 204.3 339.8 187.0 344.2 187.0C344.7 187.0 346.6 186.4 348.3 185.6C353.4 183.4 372.8 177.8 381.5 176.0C457.8 160.4 530.6 167.3 595.1 196.2C598.9 197.9 602.6 199.0 603.5 198.6C605.4 197.9 605.4 104.9 603.4 104.3C602.8 104.1 599.2 106.7 595.5 110.0C586.8 118.0 581.6 120.3 572.5 120.2C550.9 120.1 537.7 98.8 547.1 79.0C551.1 70.5 612.7 8.4 622.0 3.5C629.8 -0.6 640.0 -0.7 648.0 3.4C656.5 7.8 719.9 71.3 723.4 79.1C729.0 91.2 727.3 102.3 718.5 111.3C706.1 124.0 688.6 123.5 674.6 110.0C669.4 105.0 665.9 103.0 664.8 104.2C664.7 104.4 664.3 133.3 664.0 168.5C663.5 227.5 663.4 232.5 661.8 232.8C660.9 233.0 655.5 230.0 649.8 226.2C636.0 217.0 613.5 204.0 609.9 203.3C607.5 202.8 606.9 203.2 606.0 205.5C605.3 207.3 605.0 261.8 605.0 370.3C605.0 459.5 604.6 534.1 604.1 536.0C603.7 537.9 603.3 539.8 603.2 540.3C599.8 561.9 588.6 587.0 574.6 604.5C550.3 634.7 519.3 652.8 480.3 659.7C470.7 661.3 440.8 660.4 430.5 658.0C361.5 642.4 316.3 588.5 312.6 517.5C311.9 503.0 317.7 471.5 323.1 461.0C323.5 460.2 324.8 457.0 326.0 454.0C342.3 413.3 387.7 378.3 435.2 370.0C458.0 366.0 478.5 367.6 504.0 375.1C515.5 378.5 522.8 378.7 529.3 375.7C553.0 364.9 553.9 334.3 530.8 322.8C522.7 318.8 506.9 314.3 494.5 312.5C469.9 308.9 455.6 308.2 442.7 310.0C438.7 310.6 431.9 311.5 427.5 312.1C383.5 317.7 335.1 344.5 304.9 379.7C280.9 407.8 261.2 448.6 257.5 478.0C257.1 481.0 256.6 484.4 256.3 485.5C254.1 496.1 254.1 528.7 256.4 543.2C256.9 546.5 258.1 553.5 258.7 557.0C260.5 567.4 266.0 583.9 272.3 597.7C294.9 647.7 336.4 687.1 386.5 705.9C389.8 707.2 393.4 708.6 394.5 709.1C399.9 711.4 413.7 714.5 432.3 717.6C445.3 719.7 480.4 719.2 493.0 716.7C540.3 707.3 572.2 690.8 603.6 659.5C634.7 628.5 652.3 594.8 661.7 548.5C663.4 540.1 663.5 529.5 664.0 390.3C664.3 308.3 664.8 240.8 665.2 240.5C669.8 235.9 715.4 280.6 736.6 310.5C749.7 329.0 766.7 358.2 769.5 367.0C769.9 368.4 771.7 372.6 773.5 376.5C775.3 380.3 778.6 388.7 780.8 395.0C784.7 406.0 785.5 408.8 789.9 424.5C798.9 456.9 802.2 495.2 800.0 543.5C799.5 554.3 799.0 553.2 815.0 580.0C816.5 582.5 820.9 590.0 824.8 596.7C834.5 613.2 844.0 629.5 854.3 647.0C858.9 655.0 864.0 663.8 865.5 666.5C867.1 669.2 870.2 674.6 872.5 678.5C889.2 706.2 889.1 724.1 872.1 740.3C860.2 751.6 861.3 751.4 805.4 752.0C765.8 752.4 756.0 752.8 754.7 753.9C753.2 755.1 753.0 759.9 753.0 803.4C753.0 855.6 752.4 863.2 747.6 876.9C739.7 899.3 722.6 915.9 699.2 923.9C691.5 926.4 691.5 926.4 627.8 927.0C568.4 927.5 563.9 927.6 562.3 929.3C560.7 930.9 560.4 933.8 559.9 954.8C559.3 980.9 559.1 982.2 552.7 989.5C550.8 991.7 546.8 994.9 543.9 996.5C537.6 1000.0 534.6 1000.0 343.5 999.0ZM479.4 599.9C511.2 591.5 533.7 570.0 543.6 538.5C547.5 526.2 547.8 502.8 544.2 491.5C535.8 464.5 517.0 443.2 492.8 433.3C471.3 424.5 450.5 424.2 428.4 432.3C368.5 454.3 352.3 532.0 398.3 577.1C410.6 589.2 422.3 595.4 443.0 600.9C450.0 602.7 470.7 602.2 479.4 599.9ZM452.5 542.6C419.1 534.4 425.6 485.2 460.0 485.6C489.0 485.9 498.7 523.9 473.9 539.5C471.0 541.4 460.5 544.3 458.1 543.9C457.8 543.9 455.2 543.3 452.5 542.6Z"/></svg></i><span>Site do Luís</span></div>
   <nav id="sbnav"></nav>
+  <div id="sbfoot" class="sbfoot"></div>
   <button class="sb-toggle" data-a="sb-toggle" aria-label="Recolher o menu" title="Recolher o menu"><span data-ic="chevL" data-s="14"></span></button>
 </aside>
 <div class="sb-scrim" data-a="sb-open"></div>
@@ -4393,6 +4415,7 @@ const ICONS={
  igPencil:'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
  igFountain:'<path d="M12 2l5 8-5 5-5-5z"/><path d="M12 15v6M12 8v2"/>',
  igArrow:'<path d="M5 19L19 5M10 5h9v9"/>',
+ tack:'<path d="M8 3h8"/><path d="M9.5 3v6.5L7 13h10l-2.5-3.5V3"/><path d="M12 13v8"/>',
  igScalpel:'<path d="M3 21l9-9M14 4l6 6-3 1-4-4zM11 7l-6 6 3 3 6-6"/>',
  igKit:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M12 11v6M9 14h6"/>',
  igBrain:'<path d="M9 4a3 3 0 00-3 3 3 3 0 00-2 5 3 3 0 002 5 3 3 0 003 3V4zM15 4a3 3 0 013 3 3 3 0 012 5 3 3 0 01-2 5 3 3 0 01-3 3V4z"/>',
@@ -7977,7 +8000,8 @@ function renderAjustes(){
   SEC.notif=notifHTML();
   SEC.app=appHTML()+icsCardHTML();
   SEC.pingado=pgSettingsHTML();
-  const tabs=[['horas','Horas'],['cats','Categorias'],['objs','Objetos'],['titulo','Título e Listas'],['nk','Tipos de nota'],['notif','Notificações'],['app','App e Widgets'],['pingado','Pingado'],['dados','Dados']];
+  SEC.menu=menuLateralHTML();
+  const tabs=[['horas','Horas'],['cats','Categorias'],['objs','Objetos'],['titulo','Título e Listas'],['nk','Tipos de nota'],['notif','Notificações'],['app','App e Widgets'],['pingado','Pingado'],['menu','Menu'],['dados','Dados']];
   return '<div class="toolbar"><div class="seg">'+tabs.map(t=>'<button class="'+(UI.ajTab===t[0]?'on':'')+'" data-a="aj-tab" data-v="'+t[0]+'">'+t[1]+'</button>').join('')+'</div></div>'+(UI.ajTab==='horas'?hoursHTML():(SEC[UI.ajTab]||SEC.cats));
 }
 
@@ -8018,22 +8042,103 @@ applyAppMode();
   },{passive:true});
 })();
 const SB_GROUPS=[['Execução',['painel','semana','tarefas','vinil']],['Estudo',['revisoes','assuntos','notas','questoes','artigos','docs']],['Estratégia',['metas','habitos','habilidades','datas']],['Gestão',['fin','cul','lazer','desejos']],['Sistema',['links','ajustes']]];
+/* Menu lateral enxuto: ficam fixos só os módulos de uso diário; o resto abre em "Mais módulos" (e segue no Ctrl K).
+   Ajustes fica sempre no rodapé. Em Ajustes › Menu lateral, ou no alfinete do painel, cada um escolhe o que fica fixo (prefs.sbPins). */
+const SB_FIXOS=['painel','semana','tarefas','revisoes','notas','questoes','vinil'];
+const SB_ORDEM=SB_FIXOS.concat(['assuntos','artigos','docs','metas','habitos','habilidades','datas','fin','cul','lazer','desejos','links']);
+const sbTab=id=>TABS.find(x=>x[0]===id);
+function sbFixos(){const p=Array.isArray(S.prefs.sbPins)?S.prefs.sbPins:SB_FIXOS;return SB_ORDEM.filter(id=>p.indexOf(id)>=0);}
+function sbContagens(){ // números ao lado dos módulos: cards a revisar em Notas e revisões da semana
+  let rv=0;try{const T=todayISO();rv=reviewList(addISO(T,-6),T).filter(r=>!r.done&&r.kind==='rv').length;}catch(e){}
+  return {notas:S.prefs.hideDueBadge?0:dueCardCount(),revisoes:rv};
+}
+function sbBotao(id,cls){const t=sbTab(id);return t?'<button class="sbi'+(cls?' '+cls:'')+'" data-a="tab-go" data-v="'+id+'" title="'+t[1]+'">'+ic(t[2],18)+'<span class="lbl">'+t[1]+'</span></button>':'';}
 function renderTabs(){
   const bar=$('#sbnav');if(!bar)return;
-  const due=S.prefs.hideDueBadge?0:dueCardCount();
-  if(bar.dataset.built!=='1'){
-    bar.innerHTML=SB_GROUPS.map(g=>'<div class="sbg"><div class="sbh">'+g[0]+'</div>'+g[1].map(id=>{const t=TABS.find(x=>x[0]===id);return t?'<button class="sbi" data-a="tab-go" data-v="'+id+'" title="'+t[1]+'">'+ic(t[2],18)+'<span class="lbl">'+t[1]+'</span></button>':'';}).join('')+'</div>').join('');
-    bar.dataset.built='1';
+  const fix=sbFixos(),resto=SB_ORDEM.length-fix.length,C=sbContagens();
+  const extra=SB_ORDEM.indexOf(UI.tab)>=0&&fix.indexOf(UI.tab)<0?UI.tab:''; // módulo aberto que não é fixo: aparece marcado até sair dele
+  const sig=fix.join(',')+'|'+extra+'|'+resto;
+  if(bar.dataset.sig!==sig){
+    bar.innerHTML=fix.map(id=>sbBotao(id)).join('')+(extra?sbBotao(extra,'tmp'):'')+(resto?'<button class="sbi sbmais" data-a="menu-mais" aria-haspopup="true" aria-expanded="false" aria-controls="sbm" title="Mais módulos">'+ic('more',18)+'<span class="lbl">Mais módulos</span><span class="count">'+resto+'</span></button>':'');
+    const rod=$('#sbfoot');if(rod&&!rod.firstChild)rod.innerHTML=sbBotao('ajustes');
+    bar.dataset.sig=sig;
   }
-  let rvn=0;try{const T=todayISO();rvn=reviewList(addISO(T,-6),T).filter(r=>!r.done&&r.kind==='rv').length;}catch(e){}
-  $$('.sbi',bar).forEach(b=>{
+  $$('#sb .sbi[data-v]').forEach(b=>{
     const id=b.dataset.v;b.classList.toggle('on',UI.tab===id);
-    const n=id==='notas'?due:id==='revisoes'?rvn:0;let c=$('.count',b);
+    const n=C[id]||0;let c=$('.count',b);
     if(n){if(!c){c=document.createElement('span');c.className='count';b.appendChild(c);}c.textContent=n;}else if(c)c.remove();
   });
+  const mais=$('.sbmais',bar);if(mais)mais.classList.toggle('hot',(C.notas>0&&fix.indexOf('notas')<0)||(C.revisoes>0&&fix.indexOf('revisoes')<0)); // ponto: algo a fazer dentro de "Mais módulos"
   document.body.classList.toggle('sbc',!!S.prefs.sbCollapsed);
   const yr=$('#ctxYear');if(yr)yr.textContent=new Date().getFullYear();
 }
+/* "Mais módulos": painel ao lado do menu com os módulos que não estão fixos; o alfinete fixa no menu */
+const SBM={from:null};
+function sbmHTML(){
+  const fix=sbFixos(),C=sbContagens();
+  const G=SB_GROUPS.map(g=>[g[0],g[1].filter(id=>id!=='ajustes'&&fix.indexOf(id)<0)]).filter(g=>g[1].length);
+  const n=G.reduce((a,g)=>a+g[1].length,0);
+  return '<div class="sbm-h"><b>Mais módulos</b><span>'+n+(n===1?' módulo':' módulos')+'</span></div>'+
+    G.map(g=>'<div class="sbm-t">'+g[0]+'</div><div class="sbm-l">'+g[1].map(id=>{const t=sbTab(id);return '<div class="sbm-i"><button type="button" class="sbm-go'+(UI.tab===id?' on':'')+'" data-a="tab-go" data-v="'+id+'">'+ic(t[2],18)+'<span class="sbm-n">'+t[1]+'</span>'+(C[id]?'<span class="count">'+C[id]+'</span>':'')+'</button><button type="button" class="sbm-pin" data-a="menu-fixar" data-v="'+id+'" aria-label="Fixar '+t[1]+' no menu" title="Fixar no menu">'+ic('tack',14)+'</button></div>';}).join('')+'</div>').join('')+
+    '<button type="button" class="sbm-cfg" data-a="menu-ajustar">'+ic('settings',15)+'Escolher o que fica fixo</button>';
+}
+function sbmPos(){
+  const r=$('#sbm'),b=$('.sbmais'),sb=$('#sb');if(!r||!b||!sb)return;
+  if(window.innerWidth<=760){r.style.left='';r.style.top='';return;} // celular: folha embaixo, pelo CSS
+  const s=sb.getBoundingClientRect(),br=b.getBoundingClientRect();
+  r.style.left=(s.right+8)+'px';
+  r.style.top=Math.max(12,Math.min(br.top,window.innerHeight-r.offsetHeight-12))+'px';
+}
+function sbmOpen(el){
+  if($('#sbm'))return;
+  SBM.from=el&&el.focus?el:document.activeElement;
+  const r=document.createElement('div');r.id='sbm';r.className='sbm';r.tabIndex=-1;r.setAttribute('role','region');r.setAttribute('aria-label','Mais módulos');
+  r.innerHTML=sbmHTML();document.body.appendChild(r);UI.sbm=true;sbmPos();
+  const b=$('.sbmais');if(b)b.setAttribute('aria-expanded','true');
+  const p=r.querySelector('.sbm-go');if(p)p.focus();
+}
+function sbmClose(semFoco){
+  const r=$('#sbm'),de=SBM.from;SBM.from=null;UI.sbm=false;if(r)r.remove();
+  const b=$('.sbmais');if(b)b.setAttribute('aria-expanded','false');
+  if(semFoco)return;
+  const alvo=de&&de.isConnected?de:b;if(alvo&&alvo.focus)alvo.focus();
+}
+function sbmDraw(){ // refaz o painel no lugar (depois de fixar um módulo); o foco fica no alfinete que estava
+  const r=$('#sbm');if(!r)return;
+  const i=$$('.sbm-pin',r).indexOf(document.activeElement);
+  r.innerHTML=sbmHTML();sbmPos();
+  if(i>=0){const p=$$('.sbm-pin',r),a=p[Math.min(i,p.length-1)];if(a)a.focus();}
+}
+function menuLateralHTML(){
+  const fix=sbFixos();
+  return '<div class="card sec"><h3>Menu lateral</h3><p class="muted small">Escolha o que fica fixo no menu. O resto fica em “Mais módulos” e no Ctrl K; Ajustes fica sempre no rodapé.</p><div class="sbl">'+
+    SB_ORDEM.map(id=>{const t=sbTab(id);return '<label class="sbl-r"><span class="sbl-n">'+ic(t[2],18)+t[1]+'</span><input type="checkbox" data-a="menu-fixar" data-v="'+id+'"'+(fix.indexOf(id)>=0?' checked':'')+'></label>';}).join('')+
+    '</div><div class="addrow"><button class="btn" data-a="menu-restaurar">Restaurar o padrão</button></div></div>';
+}
+Object.assign(ACT,{
+  'menu-mais'(el){if(UI.sbm)sbmClose();else sbmOpen(el);},
+  'menu-fixar'(el){
+    const id=el.dataset.v;if(SB_ORDEM.indexOf(id)<0)return;
+    const cur=sbFixos(),i=cur.indexOf(id),quer=el.type==='checkbox'?el.checked:i<0;
+    if(quer&&i<0)cur.push(id);else if(!quer&&i>=0)cur.splice(i,1);
+    S.prefs.sbPins=SB_ORDEM.filter(x=>cur.indexOf(x)>=0);
+    save();renderTabs();
+    if(UI.sbm){if(sbFixos().length>=SB_ORDEM.length)sbmClose();else sbmDraw();}
+  },
+  'menu-restaurar'(){delete S.prefs.sbPins;commit();renderTabs();},
+  'menu-ajustar'(){sbmClose(true);UI.ajTab='menu';ACT['tab-go']({dataset:{v:'ajustes'}});}
+});
+ON.click(e=>{ // clique fora do painel fecha (o caminho do clique vale mesmo se o painel já tiver sido redesenhado)
+  if(!UI.sbm)return;
+  const via=e.composedPath?e.composedPath():[e.target];
+  if(!via.some(n=>n.id==='sbm'||(n.classList&&n.classList.contains('sbmais'))))sbmClose(true);
+});
+ON.keydown(e=>{ // Tab além do último (ou antes do primeiro) item fecha o painel e volta ao botão
+  if(!UI.sbm||e.key!=='Tab')return;
+  const r=$('#sbm'),f=r?$$('button',r):[],a=document.activeElement;
+  if(f.length&&r.contains(a)&&(e.shiftKey?a===f[0]:a===f[f.length-1])){e.preventDefault();sbmClose();}
+});
+window.addEventListener('resize',()=>{if(UI.sbm)sbmClose(true);});
 // Cabeçalho que cabe na tela: se as abas com nome não cabem, mostra só o nome da aba ativa (os ícones continuam)
 function fitTabs(){
   const bar=$('#tabs');if(!bar)return;
@@ -8274,6 +8379,7 @@ function modalHead(t,act,lbl,more){return '<div class="fh"><h2>'+t+'</h2>'+(more
 /* Estado vazio: um texto curto e, se houver o que fazer, um botão. t: texto (HTML); ac: {a: ação, t: rótulo, i: ícone (padrão "plus"; 0 = sem ícone), s: tamanho do ícone (padrão 15), c: classes (padrão "btn primary"), d: atributos a mais}; sm: versão pequena. */
 function emptyState(t,ac,sm){return '<div class="empty'+(sm?' small':'')+'">'+t+(ac?'<br><button type="button" class="'+(ac.c||'btn primary')+'" data-a="'+ac.a+'"'+(ac.d?' '+ac.d:'')+'>'+(ac.i===0?'':ic(ac.i||'plus',ac.s||15)+' ')+ac.t+'</button>':'')+'</div>';}
 function openModal(html,wide){
+  if(UI.sbm)sbmClose(true);
   const sh=$('#sheet');sh.innerHTML=html;const tm=String(html).slice(0,400).match(/data-tint="(#[0-9a-fA-F]{3,8})"/);sh.className='sheet'+(wide?' wide':'')+(tm?' tinted':'');if(tm)sh.style.setProperty('--mg',tm[1]);else sh.style.removeProperty('--mg');
   $('#modal').hidden=false;document.body.classList.add('noscroll');UI.openOcc=null;UI.openTask=null;$('#modal').scrollTop=0;
 }
@@ -13918,7 +14024,7 @@ ON.keydown(e=>{ // Ctrl+P nas telas do site abre o diálogo da tela atual (nunca
    ========================================================================== */
 Object.assign(ACT,{
   'tab-go'(el){
-    if(UI.trl)trlClose();flushNote();rmFlush();if(UI.tab==='metas')UI.rmOpen=false;pdfLeave();slLeave();studyStop();const old=TABS.findIndex(t=>t[0]===UI.tab),nw=TABS.findIndex(t=>t[0]===el.dataset.v),chg=UI.tab!==el.dataset.v;
+    if(UI.trl)trlClose();if(UI.sbm)sbmClose(true);flushNote();rmFlush();if(UI.tab==='metas')UI.rmOpen=false;pdfLeave();slLeave();studyStop();const old=TABS.findIndex(t=>t[0]===UI.tab),nw=TABS.findIndex(t=>t[0]===el.dataset.v),chg=UI.tab!==el.dataset.v;
     UI.tab=el.dataset.v;closeModal();renderTabs();renderMain();window.scrollTo(0,0);if(chg)tabAnim(nw>=old?1:-1);
   },
   'ui-set'(el){UI[el.dataset.k]=el.dataset.v;renderMain();},
@@ -14424,7 +14530,7 @@ ON.keydown(e=>{
     if(/^[1-4]$/.test(e.key)&&UI.study.revealed){e.preventDefault();ACT['st-rate']({dataset:{r:e.key}});return;}
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();ACT['st-undo']();return;}
   }
-  if(e.key==='Escape'){const pop=$('#pdfPop');if(pop){pop.remove();return;}if(!$('#modal').hidden){closeModal();return;}if(UI.trl){trlClose();return;}}
+  if(e.key==='Escape'){if(UI.sbm){sbmClose();return;}const pop=$('#pdfPop');if(pop){pop.remove();return;}if(!$('#modal').hidden){closeModal();return;}if(UI.trl){trlClose();return;}}
   if(e.key==='Enter'&&e.target.id==='newRoot'){e.preventDefault();ACT['root-add']();return;}
   if(e.key==='Enter'&&e.target.classList&&(e.target.classList.contains('x-name')||e.target.classList.contains('x-type'))){e.preventDefault();ACT['extra-add']({dataset:{into:e.target.closest('.xadd').dataset.into}});return;}
   if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('plan-add')){e.preventDefault();ACT['plan-add-app']({dataset:{item:e.target.dataset.item}});return;}
