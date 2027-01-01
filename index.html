@@ -3191,7 +3191,7 @@ body.dens-c .trow .tact{display:none}
 .cw-incard{display:inline-flex;align-items:center;gap:3px;color:var(--cs);font-weight:600}.cw-incard svg{flex:none}
 .cw-ok[hidden]{display:none}
 .invi>span:first-child{display:flex;align-items:center;min-width:0}.invi>span>.cw-rico{flex:none;margin-right:8px}
-/* ----- Coisas a ver: lista compacta (sem espaço entre os itens) ----- */
+/* ----- Backlog: lista compacta (sem espaço entre os itens) ----- */
 .vhint{margin:0 0 8px}
 .vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
 .vquick{display:flex;gap:6px;align-items:center;margin:0 0 8px}
@@ -5003,7 +5003,8 @@ function commit(como){
 
 const UNSENT_KEY='rotina_unsent';
 // Listas que nunca devem encolher de repente sem você saber (a nuvem e o site checam as duas).
-const PROT=[['ver','Coisas a ver'],['inks','Cadernos'],['acts','Eventos'],['tasks','Tarefas'],['docs','Documentos'],['courses','Cursos'],['aulas','Aulas avulsas'],['sessions','Sessões de estudo'],['cad','Caderno de erros'],['sins','Síndromes'],['rvplans','Prazos de revisão'],['skills','Habilidades'],['arts','Artigos'],['lazer','Lazer'],['wishes','Desejos'],['goals','Objetivos'],['notes','Notas'],['pdfs','PDFs'],['decks','Baralhos'],['cards','Questões e cards'],['recipes','Receitas'],['pantry','Estoque'],['meals','Refeições'],['health','Saúde'],['links','Links'],['dates','Datas'],['habits','Hábitos'],['slides','Apresentações'],['docTpls','Modelos de documento'],['rmeet','Reuniões mensais'],['spends','Saídas']];
+const VER_NOME='Backlog'; // nome da aba dos assuntos para estudar (os dados continuam em S.ver)
+const PROT=[['ver',VER_NOME],['inks','Cadernos'],['acts','Eventos'],['tasks','Tarefas'],['docs','Documentos'],['courses','Cursos'],['aulas','Aulas avulsas'],['sessions','Sessões de estudo'],['cad','Caderno de erros'],['sins','Síndromes'],['rvplans','Prazos de revisão'],['skills','Habilidades'],['arts','Artigos'],['lazer','Lazer'],['wishes','Desejos'],['goals','Objetivos'],['notes','Notas'],['pdfs','PDFs'],['decks','Baralhos'],['cards','Questões e cards'],['recipes','Receitas'],['pantry','Estoque'],['meals','Refeições'],['health','Saúde'],['links','Links'],['dates','Datas'],['habits','Hábitos'],['slides','Apresentações'],['docTpls','Modelos de documento'],['rmeet','Reuniões mensais'],['spends','Saídas']];
 const getL=(st,k)=>k==='spends'?(st&&st.fin&&st.fin.spends)||[]:(st&&st[k])||[];
 function lossInfo(L,R){ // listas em que um lado tem menos da metade do outro (com pelo menos 3 no maior)
   const out=[];
@@ -11053,7 +11054,7 @@ function gsBuild(){
   (S.focos||[]).forEach(f=>P('foco',f.id,'Focos','tag',f.name,f.mod+' '+((areaById(f.area)||{}).name||'')));
   S.acts.forEach(a=>P('act',a.id,'Atividades','calendar',aT(a),[a.teacher,a.obs,a.place,a.doWhat,a.where,a.bring,a.link,a.kind,gsFlat(a.extras,SK).join(' ')].join(' '),a.slots&&a.slots[0]&&a.slots[0].mode==='date'?fmtDM(a.slots[0].date):'semanal'));
   S.tasks.forEach(t=>P('task',t.id,'Tarefas','tasks',t.title,[t.notes,t.obs,t.where,t.link].join(' '),t.done?'concluída':(tDue(t)?fmtDM(tDue(t)):'')));
-  (S.ver||[]).forEach(v=>P('ver',v.id,'Coisas a ver','list',v.title,v.notes,VER_O[v.origin]||''));
+  (S.ver||[]).forEach(v=>P('ver',v.id,VER_NOME,'list',v.title,v.notes,VER_O[v.origin]||''));
   (S.wishes||[]).forEach(x=>P('wish',x.id,'Desejos','gift',x.title,[x.note,x.store,x.url].join(' '),''));
   (S.arts||[]).forEach(a=>P('art',a.id,'Artigos','flask',a.title,[a.authors,a.journal,a.year,a.question,a.topics.join(' '),a.conclusion,a.results,a.notes,a.doi,a.intro.concat(a.disc).map(i=>i.author+' '+i.point).join(' ')].join(' '),a.journal||''));
   crsList().forEach(c=>{P('curso',c.id,'Aulas','pastaMenos',c.title,c.desc,'Curso');crsLessons(c).forEach(x=>P('aula',c.id+'|'+x.m.id+'|'+x.l.id,'Aulas','play',x.l.t,[x.l.url].concat(x.l.parts.map(q=>q.t+' '+q.url)).join(' '),c.title));});
@@ -15834,7 +15835,7 @@ function docLinksHTML(d){
 }
 const noteItems=()=>S.notes.map(n=>({id:n.id,label:n.title||'Sem título',sub:n.type==='questao'?'Questão':n.type==='caso'?'Caso Clínico':n.type==='bula'?'Bulário':''}));
 /* ==========================================================================
-   COISAS A VER: assuntos para estudar (visto em estágio, plantão, aula…), em lista compacta.
+   BACKLOG: assuntos para estudar (visto em estágio, plantão, aula…), em lista compacta.
    Fica em Tarefas, numa aba própria (não entra nas tarefas imediatas). Cada assunto pode ser
    ligado a eventos passados (onde vi) e futuros (quando vou estudar), documentos, livros,
    notas, flashcards e outros itens. Não reaparece sozinho: você coloca no evento quando quiser.
@@ -15872,7 +15873,7 @@ function verOpenRef(k,id){
   if(k==='doc'){const d=docById(id);if(!d){toast(MSG.esteDocumentoNaoExiste);return;}const kk=d.link?crsEmbed(d.link).k:'';if(kk==='drive'||kk==='gdoc'||kk==='pdf')docReadDlg(id);else openDocView(id);return;}
   openRef(k+':'+id);
 }
-const taskSegHTML=(np,nd)=>'<div class="seg">'+[['todo','A fazer ('+np+')'],['done','Concluídas ('+nd+')'],['all','Todas'],['ver','Coisas a ver ('+verPendN()+')']].map(v=>'<button class="'+(UI.taskTab===v[0]?'on':'')+'" data-a="ui-set" data-k="taskTab" data-v="'+v[0]+'">'+v[1]+'</button>').join('')+'</div>';
+const taskSegHTML=(np,nd)=>'<div class="seg">'+[['todo','A fazer ('+np+')'],['done','Concluídas ('+nd+')'],['all','Todas'],['ver',VER_NOME+' ('+verPendN()+')']].map(v=>'<button class="'+(UI.taskTab===v[0]?'on':'')+'" data-a="ui-set" data-k="taskTab" data-v="'+v[0]+'">'+v[1]+'</button>').join('')+'</div>';
 
 /* ----- a aba: lista compacta, sem espaço entre os itens ----- */
 function verPass(v){
@@ -16065,13 +16066,13 @@ const verOfOcc=o=>{const id=o.act.id+'|'+o.key;return (S.ver||[]).filter(v=>hasR
 function verOccSection(o){
   const l=verOfOcc(o);if(!l.length)return '';
   const t=todayISO(),past=o.date<t;
-  return secHTML('Coisas a ver <span class="count">'+l.length+'</span>','<div class="vocc">'+l.map(v=>{
+  return secHTML(VER_NOME+' <span class="count">'+l.length+'</span>','<div class="vocc">'+l.map(v=>{
     const mat=verRefs(v).filter(r=>r.k!=='ev');
     return '<div class="vorow'+(v.done?' done':'')+'"><button type="button" class="chk sm '+(v.done?'on':'')+'" data-a="ver-done" data-id="'+v.id+'" aria-label="'+(v.done?'Voltar para a estudar':'Marcar como estudado')+'" title="'+(v.done?'Estudado: toque para voltar':'Marcar como estudado')+'">'+ic('check',12)+'</button>'+
       '<div class="vob"><div class="vot"><b>'+esc(v.title)+'</b><span class="vtag '+(v.origin==='ext'?'ext':'fac')+'">'+(v.origin==='ext'?'Ext':'Fac')+'</span></div>'+
       (v.notes?'<div class="muted small">'+esc(v.notes)+'</div>':'')+(mat.length?'<div class="vchips">'+mat.map(r=>verChip(r)).join('')+'</div>':'')+'</div></div>';}).join('')+'</div>');
 }
-const verOccBtn=o=>'<div class="ovrow"><button type="button" class="btn sm" data-a="ver-occ" data-aid="'+o.act.id+'" data-key="'+esc(o.key)+'">'+ic('list',14)+' Coisas a ver'+(verOfOcc(o).length?' <span class="count">'+verOfOcc(o).length+'</span>':'')+'</button></div>';
+const verOccBtn=o=>'<div class="ovrow"><button type="button" class="btn sm" data-a="ver-occ" data-aid="'+o.act.id+'" data-key="'+esc(o.key)+'">'+ic('list',14)+' '+VER_NOME+(verOfOcc(o).length?' <span class="count">'+verOfOcc(o).length+'</span>':'')+'</button></div>';
 function openVerOcc(aid,key){UI.vo={aid:aid,key:key,q:''};voShow();}
 function voListHTML(){
   const id=UI.vo.aid+'|'+UI.vo.key,nq=norm(UI.vo.q||'');
@@ -16081,7 +16082,7 @@ function voListHTML(){
 }
 function voShow(){
   const {aid,key}=UI.vo,a=actById(aid),e=key.split('|')[1]||'',past=e&&e<todayISO();
-  openModal('<div class="form vpick"><div class="fh"><div style="min-width:0"><h2>Coisas a ver neste evento</h2><div class="muted small vptt">'+esc(a?aT(a):'Evento')+(e?' | '+fmtDM(e):'')+'</div></div><button type="button" class="icon-btn" data-a="vo-done" aria-label="Concluir">'+ic('x')+'</button></div>'+
+  openModal('<div class="form vpick"><div class="fh"><div style="min-width:0"><h2>'+VER_NOME+' neste evento</h2><div class="muted small vptt">'+esc(a?aT(a):'Evento')+(e?' | '+fmtDM(e):'')+'</div></div><button type="button" class="icon-btn" data-a="vo-done" aria-label="Concluir">'+ic('x')+'</button></div>'+
     '<p class="muted small vpe" style="margin:0">'+(past?'Marque o que você viu neste evento. O assunto fica ligado a ele para estudar depois.':'Marque o que você vai estudar neste evento. Depois é só marcar como estudado.')+'</p>'+
     '<div class="vquick"><input id="voNew" placeholder="Novo assunto e Enter" autocomplete="off" maxlength="160" aria-label="Novo assunto"><select id="voNewO" aria-label="Origem">'+Object.keys(VER_O).map(o=>'<option value="'+o+'">'+VER_O[o]+'</option>').join('')+'</select><button type="button" class="btn" data-a="vo-add">'+ic('plus',14)+' Adicionar</button></div>'+
     '<input id="voQ" class="vsearch" type="search" placeholder="Buscar assunto" autocomplete="off" value="'+esc(UI.vo.q||'')+'" aria-label="Buscar assunto"><div id="voList" class="vplist">'+voListHTML()+'</div>'+
@@ -18808,7 +18809,7 @@ function wTask(t){
   if(m.fo){r.fo=m.fo;r.fc=m.fc;r.fi=m.fi;}
   return r;
 }
-/* Revisões de hoje (ainda não feitas), Coisas a ver pendentes e próximas contas: o relógio e os widgets do Android mostram */
+/* Revisões de hoje (ainda não feitas), Backlog pendente e próximas contas: o relógio e os widgets do Android mostram */
 function wExtras(T){
   let rv=[],ver=[],fin=[];
   try{rv=reviewList(addISO(T,-3),T).filter(r=>r.kind==='rv'&&!r.done).slice(0,8).map(r=>({k:r.key,t:r.theme||'Revisão',n:r.n,m:r.min||0,d:r.date,c:catColor(r.catId)||''}));}catch(e){}
