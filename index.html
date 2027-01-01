@@ -4070,6 +4070,7 @@ const MSG={
   horarioFinalPrecisaSer:'O horário final precisa ser depois do início.',
   itensMovidosPasta:(nn,skip)=>nn-skip+' item(ns) movido(s).'+(skip?' '+skip+' pasta(s) não podem ir para dentro de si mesmas.':''),
   jaEstaListaDesejos:'Já está na lista de desejos.',
+  jaExisteAreaEsse:'Já existe uma área com esse nome.',
   jaExisteCompraMarcada:'Já existe uma compra marcada para esta semana. Abrindo-a.',
   jaExisteIngredienteEsse:'Já existe um ingrediente com esse nome.',
   limite40Memorias:'Limite de 40 memórias.',
@@ -4767,6 +4768,42 @@ function fxNormalize(fx){
   });
   return {nodes:nodes,edges:edges};
 }
+/* Quem guarda vínculos com focos (focoIds): qualquer lista do estado, mais os módulos e as aulas dos cursos */
+function focoHolders(st){
+  const out=[];
+  Object.keys(st).forEach(k=>{if(Array.isArray(st[k]))st[k].forEach(o=>{if(o&&typeof o==='object'&&!Array.isArray(o))out.push(o);});});
+  const w=ms=>(ms||[]).forEach(m=>{if(!m||typeof m!=='object')return;out.push(m);(m.lessons||[]).forEach(l=>{if(l&&typeof l==='object')out.push(l);});w(m.subs);});
+  (st.courses||[]).forEach(c=>{if(c)w(c.mods);});
+  return out;
+}
+/* Áreas com o mesmo nome viram uma só. O "Alinhar ao MedFisher" já criou uma área nova para cada foco (centenas de "Cirurgia"): focos, síndromes, vínculos e dobras passam para a primeira da lista, e focos repetidos na mesma subárea também viram um só (fica o que tem mais vínculos). */
+function areasDedup(st){
+  const first={},amap={};
+  (st.areas||[]).forEach(a=>{if(!a||!a.id)return;const k=norm(a.name).trim();if(!k)return;if(first[k])amap[a.id]=first[k].id;else first[k]=a;});
+  if(!Object.keys(amap).length)return st;
+  const surv=new Set(Object.keys(amap).map(i=>amap[i]));
+  st.areas=st.areas.filter(a=>!(a&&amap[a.id]));
+  (st.focos||[]).forEach(f=>{if(amap[f.area])f.area=amap[f.area];});
+  (st.sins||[]).forEach(x=>{if(amap[x.area])x.area=amap[x.area];});
+  const H=focoHolders(st);
+  H.forEach(o=>{if(!Array.isArray(o.focoIds))return;o.focoIds=o.focoIds.map(x=>{if(typeof x!=='string'||x.indexOf('mod:')!==0)return x;const q=x.slice(4).split('|');return amap[q[0]]?'mod:'+[amap[q[0]]].concat(q.slice(1)).join('|'):x;});});
+  const fold=st.prefs&&st.prefs.ftFold;
+  if(fold&&typeof fold==='object'){const nf={};Object.keys(fold).forEach(k=>{const m=/^([am]):([^|]+)(.*)$/.exec(k);nf[m&&amap[m[2]]?m[1]+':'+amap[m[2]]+m[3]:k]=fold[k];});st.prefs.ftFold=nf;}
+  const refs={},keep={},fmap={};
+  H.forEach(o=>{if(Array.isArray(o.focoIds))o.focoIds.forEach(i=>{refs[i]=(refs[i]||0)+1;});});
+  (st.focos||[]).forEach(f=>{
+    if(f.sk||!surv.has(f.area))return;
+    const k=f.area+'|'+norm(f.mod).trim()+'|'+norm(f.name).trim(),c=keep[k];
+    if(!c)keep[k]=f;
+    else if((refs[f.id]||0)>(refs[c.id]||0)){fmap[c.id]=f.id;keep[k]=f;}else fmap[f.id]=c.id;
+  });
+  if(Object.keys(fmap).length){
+    const to=i=>{for(let n=0;fmap[i]&&n<20;n++)i=fmap[i];return i;};
+    st.focos=st.focos.filter(f=>!fmap[f.id]);
+    H.forEach(o=>{if(!Array.isArray(o.focoIds))return;const out=[];o.focoIds.forEach(i=>{const t=typeof i==='string'?to(i):i;if(out.indexOf(t)<0)out.push(t);});o.focoIds=out;});
+  }
+  return st;
+}
 function normalize(o){
   o=(o&&typeof o==='object')?o:{};
   const arr=k=>Array.isArray(o[k])?o[k]:[];
@@ -4814,7 +4851,7 @@ function normalize(o){
   st.tasks.forEach(t=>{t.group=String(t.group||'');t.subs=(Array.isArray(t.subs)?t.subs:[]).filter(x=>x&&x.t).map(x=>({id:x.id||uid(),t:String(x.t),done:!!x.done,doneAt:x.doneAt||0}));});
   const pmx=st.prefs.pomo; // subtarefas do Pomodoro de uma tarefa passam a ser as da própria tarefa
   if(pmx&&pmx.subs&&typeof pmx.subs==='object')Object.keys(pmx.subs).forEach(k=>{const t=st.tasks.find(x=>x.id===k);if(t&&Array.isArray(pmx.subs[k])){pmx.subs[k].forEach(x=>{if(x&&x.t&&!t.subs.some(y=>y.id===x.id))t.subs.push({id:x.id||uid(),t:String(x.t),done:!!x.done,doneAt:x.doneAt||0});});delete pmx.subs[k];}});
-  return st;
+  return areasDedup(st);
 }
 
 /* ==========================================================================
@@ -18372,7 +18409,8 @@ function mfRemapTarget(f,pairs,keep){
 function mfFocosSync(removeExtra){
   const d=mfFocoDiff();if(!d)return null;S.focos=S.focos||[];
   d.fix.concat(d.move).forEach(w=>{w.hit.mod=w.mod;w.hit.name=w.name;});
-  d.create.forEach(w=>{let ar=w.ar;if(!ar){ar={id:'ar_'+uid(),name:w.area,icon:'tag',color:'#5B6B85'};S.areas=S.areas||[];S.areas.push(ar);w.ar=ar;}S.focos.push({id:'fc_'+uid(),area:ar.id,mod:w.mod,name:w.name});});
+  const novas={}; // uma área só por nome (antes cada foco criava a sua: centenas de "Cirurgia")
+  d.create.forEach(w=>{const k=norm(w.area).trim();let ar=w.ar||novas[k];if(!ar){ar={id:'ar_'+uid(),name:w.area,icon:'tag',color:'#5B6B85'};S.areas=S.areas||[];S.areas.push(ar);}novas[k]=ar;w.ar=ar;S.focos.push({id:'fc_'+uid(),area:ar.id,mod:w.mod,name:w.name});});
   const qa=mfQAlign();
   let removed=0,remapped=0;
   if(removeExtra&&d.extra.length){
@@ -23758,6 +23796,7 @@ Object.assign(ACT,{
 const MOD_ICO=[[/cardiolog/i,'heart'],[/pneumolog/i,'lungs'],[/pediatr|neonat|puericult/i,'mamadeira'],[/reumat/i,'ligamento'],[/psiquiatr/i,'puzzle'],[/neurolog/i,'igBrain'],[/nefrolog/i,'igKidney'],[/urolog/i,'prostata'],[/gastro/i,'estomago'],[/hepat/i,'figado'],[/coloproct|proctolog/i,'intestino'],[/ginec|obstet/i,'uterus'],[/mastolog/i,'mama'],[/dermat/i,'pele'],[/oftalm/i,'eye'],[/otorrino/i,'ear'],[/hematolog/i,'hemacia'],[/oncolog/i,'celula'],[/endocrinolog/i,'hormonio'],[/diabet/i,'glicosimetro'],[/infectolog|parasit/i,'igBug'],[/vascular|angiolog/i,'vaso'],[/ortoped|trauma/i,'igBone'],[/fisiatr|reabilit/i,'cadeira_rodas'],[/geriatr/i,'muleta'],[/anestes/i,'mask'],[/urg[eê]nc|emerg|terapia intensiva/i,'ambulance'],[/cirurgi/i,'igScalpel'],[/radiolog|imagem/i,'igXray'],[/imuniz|vacin/i,'vacina'],[/hemoter|transfus/i,'bolsa_sangue']];
 const focoById=id=>{if(isModTok(id)){const p=id.slice(4).split('|');return {id:id,area:p[0],mod:p[1],name:p[1],pseudo:true};}return (S.focos||[]).find(f=>f.id===id);};
 const areaById=id=>(S.areas||[]).find(a=>a.id===id);
+const ftAreaSel=()=>{const id=UI.ftArea||'';return areaById(id)?id:'';};
 const isModTok=x=>typeof x==='string'&&x.indexOf('mod:')===0;
 const modTok=(area,mod)=>'mod:'+area+'|'+mod;
 // "mod:área|módulo" vale para todos os focos daquela subárea, inclusive os que forem criados depois
@@ -23826,7 +23865,7 @@ const sinDxCount=(s,k)=>s[k].filter(d=>d.name.trim()).length;
 
 function asSubBar(){return '<div class="seg" style="margin-bottom:12px" aria-label="Assuntos">'+[['focos','Focos','tag'],['sind','Síndromes','steth']].map(x=>'<button class="'+((UI.asSub||'focos')===x[0]?'on':'')+'" data-a="as-sub" data-v="'+x[0]+'">'+ic(x[2],15)+' '+x[1]+'</button>').join('')+'</div>';}
 function renderSindromes(){
-  const q=norm(UI.sinq||''),ar=UI.ftArea||'',all=S.sins||[];
+  const q=norm(UI.sinq||''),ar=ftAreaSel(),all=S.sins||[];
   const match=c=>{if(!q)return true;const grp=[c].concat(sinKids(c.id));return grp.some(s=>norm(s.name).includes(q)||SIN_DX.some(d=>s[d[0]].some(x=>norm(x.name).includes(q))));};
   let h=asSubBar()+'<div class="toolbar"><div class="sbox" style="max-width:300px">'+ic('search',15)+'<input id="sinq" type="search" placeholder="Buscar síndrome ou diagnóstico" value="'+esc(UI.sinq||'')+'"></div><span class="sp"></span>'+
     '<button class="btn sm ghost" data-a="sin-foldall" data-v="1">Expandir tudo</button><button class="btn sm ghost" data-a="sin-foldall" data-v="0">Recolher tudo</button><button class="btn primary" data-a="sin-new">'+ic('plus',15)+' Nova síndrome</button></div>'+
@@ -23850,7 +23889,7 @@ const sinChips=s=>SIN_DX.map(d=>{const n=sinDxCount(s,d[0]);return n?'<span clas
 function sinForm(id,parent){
   const s=id?sinById(id):null,p=parent?sinById(parent):(s&&s.parentId?sinById(s.parentId):null),areas=S.areas||[];
   if(!areas.length){toast(MSG.cadastreGrandesAreasAssuntos);return;}
-  const ac=s?(sinArea(s)||{}).id:(p?(sinArea(p)||{}).id:(UI.ftArea||areas[0].id));
+  const ac=s?(sinArea(s)||{}).id:(p?(sinArea(p)||{}).id:(ftAreaSel()||areas[0].id));
   openModal('<form id="fSin" class="form">'+modalHead(s?'Editar síndrome':(p?'Nova síndrome precisa':'Nova síndrome'))+
     '<label class="f">Nome<input name="name" required value="'+esc(s?s.name:'')+'" autocomplete="off" placeholder="Ex.: Síndrome coronariana aguda"></label>'+
     '<div class="fgrid"><div class="f"><span>Grande área</span><div class="frow">'+areas.map(a=>'<label class="chip cb"><input type="radio" name="area" value="'+a.id+'" '+(a.id===ac?'checked':'')+'><span>'+icoHTML(a.icon,13)+' '+esc(a.name)+'</span></label>').join('')+'</div></div>'+
@@ -24035,7 +24074,7 @@ Object.assign(ACT,{
 
 function renderAssuntos(){
   if(UI.asSub==='sind')return renderSindromes();
-  const q=norm(UI.ftq||''),ar=UI.ftArea||'';
+  const q=norm(UI.ftq||''),ar=ftAreaSel();
   const list=(S.focos||[]).filter(f=>(!ar||f.area===ar)&&(!q||norm(f.name+' '+f.mod).includes(q)));
   let h=asSubBar()+'<div class="toolbar"><div class="sbox" style="max-width:300px">'+ic('search',15)+'<input id="ftq" type="search" placeholder="Buscar foco" value="'+esc(UI.ftq||'')+'"></div><span class="sp"></span>'+
     '<button class="btn sm ghost" data-a="as-foldall" data-v="0">Expandir tudo</button><button class="btn sm ghost" data-a="as-foldall" data-v="1">Recolher tudo</button><button class="btn sm ghost" data-a="mf-focodlg" title="Comparar e alinhar os focos com os do MedFisher">'+ic('repeat',14)+' Alinhar ao MedFisher</button><button class="btn sm ghost" data-a="ar-manage">'+ic('settings',14)+' Áreas</button><button class="btn primary" data-a="ft-new">'+ic('plus',15)+' Novo foco</button></div>'+
@@ -24107,7 +24146,7 @@ function focoForm(id){
   const f=id?focoById(id):null,areas=S.areas||[];
   openModal('<form id="fFoco" class="form">'+modalHead(f?'Editar foco':'Novo foco')+
     '<label class="f">Nome<input name="name" required value="'+esc(f?f.name:'')+'" autocomplete="off"></label>'+
-    '<div class="fgrid"><label class="f">Grande área<select name="area">'+areas.map(a=>'<option value="'+a.id+'" '+((f?f.area:UI.ftArea||areas[0].id)===a.id?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select></label>'+
+    '<div class="fgrid"><label class="f">Grande área<select name="area">'+areas.map(a=>'<option value="'+a.id+'" '+((f?f.area:ftAreaSel()||areas[0].id)===a.id?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select></label>'+
     '<label class="f">Módulo<input name="mod" list="ftmods" value="'+esc(f?f.mod:'')+'" autocomplete="off"><datalist id="ftmods">'+Array.from(new Set((S.focos||[]).map(x=>x.mod))).map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist></label></div>'+
     '<div class="f"><span>Focos correlatos <small>temas que se sobrepõem em outras áreas</small></span>'+pickerHTML('relf',focoItems().filter(i=>!isModTok(i.id)&&(!f||i.id!==f.id)),(f&&f.relatedFocoIds)||[],'Escolher focos correlatos')+'</div>'+
     iconPickHTML(f&&f.icon,'')+
@@ -24151,6 +24190,7 @@ Object.assign(ACT,{
       '<div class="ff"><span class="sp"></span><button type="button" class="btn" data-a="modal-close">Cancelar</button><button class="btn primary">Salvar</button></div></form>');
     iconPickBind($('#fArea'));
     $('#fArea').addEventListener('submit',e=>{e.preventDefault();const E=e.target.elements,ic0=E.icon.value||'tag',d={name:E.name.value.trim(),icon:ic0,color:E.color.value};if(!d.name)return;
+      if((S.areas||[]).some(x=>x!==a&&norm(x.name).trim()===norm(d.name).trim())){toast(MSG.jaExisteAreaEsse);return;}
       if(a)Object.assign(a,d);else S.areas.push(Object.assign({id:uid()},d));commit('closeModal');});
   }
 });
