@@ -5,7 +5,7 @@ const API_KEY = 'AIzaSyBU4owCJwloUlcfTP-cOeHjEo5hyzMH2tU';
 const FB_KEY = 'hRM2z3YEF6yPtTwKQyFMIAQs551d6Jwh';
 const BASE = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/rotina/';
 
-const VERSION = 'v137';
+const VERSION = 'v138';
 const CACHE = 'rotina-app-' + VERSION;
 // Fontes (fonts/*.woff2): cache próprio que NÃO é recriado a cada versão do app, então uma atualização não baixa tudo de novo.
 // Se algum arquivo de fonte for substituído, troque o número abaixo.
@@ -15,8 +15,10 @@ const FONT_BASE = new URL('fonts/', self.registration.scope).href; // só a past
 const FONT_NOW = ['averia-sans-libre-400', 'averia-sans-libre-700', 'averia-libre-400', 'averia-libre-700'].map((n) => 'fonts/' + n + '.woff2');
 const META = 'rotina-meta'; // dados dos widgets e avisos recebidos com o app fechado
 const FRONTS = ['painel', 'semana', 'tarefas', 'habitos', 'notas', 'fin'];
+// sprites dos objetos (sprites/*.webp): pequenos, ficam guardados na instalação
+const SPRITE_FILES = ['mochila', 'pasta', 'carro', 'cracha', 'jaleco', 'ssd', 'tab', 'estetoscopio', 'fones', 'celular'].map((n) => 'sprites/' + n + '.webp');
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon.svg', 'icons/favicon-light.svg', 'icons/favicon-dark.svg', 'icons/favicon-32.png', 'icons/favicon-32-dark.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/badge-96.png',
-  'w/widget.css', 'w/widget.js', 'w/card.json', 'w/fonts/poppins-400.woff2', 'w/fonts/poppins-500.woff2', 'w/fonts/poppins-600.woff2'].concat(FRONTS.map((f) => 'w/' + f + '/'));
+  'w/widget.css', 'w/widget.js', 'w/card.json', 'w/fonts/poppins-400.woff2', 'w/fonts/poppins-500.woff2', 'w/fonts/poppins-600.woff2'].concat(FRONTS.map((f) => 'w/' + f + '/')).concat(SPRITE_FILES);
 
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(CACHE);

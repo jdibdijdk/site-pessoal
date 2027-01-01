@@ -296,7 +296,7 @@ const nImportant = regras.reduce((s, r) => s + r.decls.filter((d) => d.imp).leng
 const TETO_IMPORTANT = 72;
 R.ok('declarações com !important não passam de ' + TETO_IMPORTANT + '; hoje ' + nImportant + ' (impressão, movimento reduzido, [hidden] e o que vence style="" são os usos certos)', nImportant <= TETO_IMPORTANT, 'prefira um seletor mais específico a um !important novo');
 const nInline = (restoDoArquivo.match(/style=\\?"/g) || []).length;
-const TETO_STYLE_INLINE = 705;
+const TETO_STYLE_INLINE = 703;
 R.ok('style="" escrito na marcação e no JS não passa de ' + TETO_STYLE_INLINE + ' usos; hoje ' + nInline, nInline <= TETO_STYLE_INLINE, 'estilo novo vai para uma classe no CSS; style="" só para valor que muda (cor de dado, largura, posição)');
 
 // ---- 8) superfícies chapadas: barra lateral de no máximo 3px e sombra só no que flutua

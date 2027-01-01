@@ -698,7 +698,7 @@ body.nserif .olt,body.nserif .exres,body.nserif .exresv{font-size:var(--fs-18)}
 .tpc{padding:0 9px;font-size:var(--fs-11)}
 .ci{display:inline-flex;margin-right:6px;color:var(--mut);vertical-align:middle}
 .irow{padding:8px 0;border-bottom:1px solid var(--line2)}
-.irow .in{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.irow .in{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px}
 .lm .clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bds.row{margin:0}
 .mv{display:flex;gap:10px;align-items:baseline;font-size:var(--fs-15);padding:2px 0;flex-wrap:wrap}
@@ -1441,6 +1441,26 @@ main.wide{max-width:none;padding-left:18px;padding-right:18px}
 .irow .bag{flex:1 1 100%;margin:6px 0 4px 22px;padding:10px 12px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .irow .bagsub{margin-left:14px;display:flex;flex-direction:column;gap:4px}
 .irow .bag .addrow{margin:0}
+/* ----- Objetos: sprites e "onde está cada objeto" ----- */
+.spr{display:block;flex:none;object-fit:contain}
+.spr.ph{box-sizing:content-box;padding:5px;border-radius:var(--r-sm);background:var(--soft);color:var(--mut2)}
+.onm{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+html[data-theme="dark"] img.spr{filter:drop-shadow(0 0 1px rgba(255,248,240,.85)) drop-shadow(0 0 1px rgba(255,248,240,.5))}
+.ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.olc{min-width:0;display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-md)}
+.olc.sem{border-style:dashed}
+.olc h4{margin:0;display:flex;align-items:center;gap:8px;font-size:var(--fs-14);font-weight:600}
+.olc h4 .count{margin-left:auto}
+.olb{display:flex;flex-wrap:wrap;gap:6px}
+.olo,.iloc{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--tx);font:inherit;font-size:var(--fs-13);cursor:pointer}
+.olo{padding:2px 10px 2px 3px}
+.olo>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iloc{min-height:30px;padding:3px 8px}
+.olo:hover,.iloc:hover,.olo[aria-expanded="true"],.iloc[aria-expanded="true"]{background:var(--soft)}
+.irow .gact{opacity:1}
+.f.ig{margin-bottom:10px}
+.iopts{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+@media(max-width:600px){.irow .in>b,.irow .in>.bagname{flex:1 1 0;min-width:0}.irow .iopts{order:1;flex:1 1 100%}}
 .bagname{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:2px 4px;border-radius:var(--r-sm);color:var(--tx);font-size:inherit}
 .bagname:hover{background:var(--soft)}
 
@@ -4676,6 +4696,10 @@ function seedItems(){
 }
 // Kits prontos (mochila e pasta) com o conteúdo de sempre: no evento basta marcar o kit
 const KIT_SEED=[['Mochila',['notebook','mouse','extensao','tab s9','buds']],['Pasta',['caderno','cracha']]];
+// Onde cada objeto está agora: quatro lugares fixos (valor vazio = sem local). `sp` é o sprite do lugar (sprites/<sp>.webp).
+const LOCAIS=[{k:'pasta',nome:'Bolsa-Pasta',sp:'pasta'},{k:'mochila',nome:'Mochila',sp:'mochila'},{k:'carro',nome:'Mobi-Fiat',sp:'carro'},{k:'casa',nome:'Casa',ic:'home'}];
+// Sprites dos objetos (pixel art 128×128 sem fundo, em sprites/), reconhecidos pelo nome. Sprite novo = um arquivo + uma linha aqui (e em SPRITE_FILES, no sw.js).
+const SPRITES=[['mochila',/mochila/],['pasta',/\bpasta\b(?!\s+(de\b|dental|termica))/],['cracha',/crach/],['jaleco',/jaleco|avental/],['ssd',/\bssd\b/],['tab',/\btab\b|tablet/],['estetoscopio',/estetosc|littman/],['fones',/\bfones?\b|\bbuds\b|airpods?/],['celular',/celular|telefone|smartphone|iphone|\bs2\d\b/]];
  // tipos de nota (diferenciados por ícone): lista editável em Ajustes
 function seedNk(){return [['pat','Patologia','microscope'],['fis','Fisiologia','pulse'],['img','Imagem','image'],['lab','Laboratório','flask'],['sem','Semiologia','steth'],['top','Tópico','list'],['org','Organização','layers'],['pes','Pesquisa','search']].map(x=>({id:'nk_'+x[0],name:x[1],icon:x[2]}));}
 function seedKits(items){
@@ -4846,7 +4870,7 @@ function normalize(o){
   const st={v:10,
     cats:migrateCats(arr('cats').length?o.cats:seedCats(),ver),
     kinds:addKinds(arr('kinds').length?o.kinds:KINDS.slice(),ver),tipos:tipos,
-    items:(Array.isArray(o.items)?o.items:seedItems()).map(i=>{const x=Object.assign({apps:[],inside:[]},i);if(!Array.isArray(x.inside))x.inside=[];if(x.container===undefined)x.container=/^bolsa/i.test(x.name)||norm(x.group||'')==='bolsas';if(ver<5&&x.group==='Eletrônicos'&&(x.name==='Mouse Logitech'||x.name==='Extensão'))x.group='Acessórios';return x;}),
+    items:(Array.isArray(o.items)?o.items:seedItems()).map(i=>{const x=Object.assign({apps:[],inside:[]},i);if(!Array.isArray(x.inside))x.inside=[];if(x.container===undefined)x.container=/^bolsa/i.test(x.name)||norm(x.group||'')==='bolsas';if(ver<5&&x.group==='Eletrônicos'&&(x.name==='Mouse Logitech'||x.name==='Extensão'))x.group='Acessórios';x.loc=LOCAIS.some(l=>l.k===x.loc)?x.loc:'';return x;}),
     links:arr('links'),
     linkCats:(Array.isArray(o.linkCats)&&o.linkCats.length)?o.linkCats:LINKCATS.slice(),
     packed:o.packed||{},kits:Array.isArray(o.kits)?o.kits.filter(k=>k&&k.id):[],mfCause:(o.mfCause&&typeof o.mfCause==='object'&&!Array.isArray(o.mfCause))?o.mfCause:{},mfSims:Array.isArray(o.mfSims)?o.mfSims.slice(-100):[],ver:arr('ver').filter(v=>v&&v.id).map(v=>Object.assign({title:'',notes:'',origin:'fac',done:false,doneAt:'',created:Date.now()},v,{refs:Array.isArray(v.refs)?v.refs.filter(r=>r&&r.k&&r.id!=null):[]})),wishes:arr('wishes').map(x=>Object.assign({img:'',title:'',url:'',price:0,qty:1,store:'',priority:2,catId:'',note:'',status:'quero',paid:0,created:Date.now(),updated:Date.now(),boughtAt:0},x)),courses:arr('courses').map(normCrs),aulas:arr('aulas').map(normLesson),sessions:arr('sessions').map(normSess),cad:arr('cad'),sins:arr('sins').map(normSin),rvplans:arr('rvplans').map(normRvPlan),skills:arr('skills').map(normSk),skimg:arr('skimg').filter(x=>x&&x.id),arts:arr('arts').map(normArt),artimg:arr('artimg').filter(x=>x&&x.id),artproj:arr('artproj').filter(x=>x&&x.id),lazer:arr('lazer').map(x=>Object.assign({thumb:'',type:'outro',title:'',scope:'pessoal',status:'todo',catId:'',link:'',total:0,progress:0,unit:'',plannedMin:0,stars:0,review:'',noteId:'',note:'',created:Date.now(),updated:Date.now(),doneAt:0},x)),templates:Array.isArray(o.templates)?o.templates.filter(t=>t&&t.id):[],taskHist:Array.isArray(o.taskHist)?o.taskHist.slice(-500):[],revx:(o.revx&&typeof o.revx==='object'&&!Array.isArray(o.revx))?o.revx:{},bagRules:(Array.isArray(o.bagRules)?o.bagRules:[]).filter(r=>r&&r.value&&Array.isArray(r.itemIds)),health:arr('health'),hprefs:Object.assign({weeklyMin:150,sleepH:7,heightCm:''},o.hprefs||{}),fin:normFin(o.fin),rmeet:arr('rmeet').filter(m=>m&&m.id&&/^\d{4}-\d{2}$/.test(String(m.ym))).map(normRm),rmcfg:normRmCfg(o.rmcfg),
@@ -5414,6 +5438,14 @@ const aT=a=>actParts(a).full||'Sem título';
 const composeTitle=o=>actParts(o).full;
 const textLines=(t,semi)=>String(t||'').split(semi?/\n|;/:/\n/).map(s=>s.replace(/^\s*(?:[-•*]|\d+[.)])\s+/,'').trim()).filter(Boolean);
 const isEletro=it=>!!it&&norm(it.group||'')==='eletronicos';
+const localDe=it=>LOCAIS.find(l=>l.k===(it&&it.loc))||null;
+const spriteDe=it=>{const n=norm((it&&it.name)||''),s=SPRITES.find(x=>x[1].test(n));return s?s[0]:'';};
+const spriteHTML=(k,px)=>'<img class="spr" src="sprites/'+k+'.webp" width="'+px+'" height="'+px+'" alt="" decoding="async">';
+// o "rosto" do objeto: o sprite quando há; senão um quadradinho neutro (ou o ícone `fb`) do mesmo tamanho
+const objFace=(it,px,fb)=>{const k=spriteDe(it);return k?spriteHTML(k,px):(fb||'<span class="spr ph">'+ic('tag',px-10)+'</span>');};
+const locFace=(l,px)=>l.sp?spriteHTML(l.sp,px):ic(l.ic,px);
+const locBtnAt=i=>' data-a="menu-toggle" data-mk="iloc" data-id="'+i.id+'" aria-haspopup="menu" aria-expanded="false"';
+const locChip=i=>{const l=localDe(i),nome=l?l.nome:'Sem local';return '<button type="button" class="iloc"'+locBtnAt(i)+' aria-label="'+esc('Local de '+i.name+': '+nome+'. Mudar')+'">'+(l?locFace(l,18):ic('pin',16))+'<span>'+esc(nome)+'</span>'+ic('chevD',12)+'</button>';};
 function catDesc(id,acc){acc=acc||[id];S.cats.filter(c=>c.parentId===id).forEach(c=>{acc.push(c.id);catDesc(c.id,acc);});return acc;}
 function tagHTML(id){
   const c=catById(id);if(!c)return '';
@@ -5601,6 +5633,14 @@ function kitItems(a){
     if(hit)(k.itemIds||[]).forEach(i=>{if(ids.indexOf(i)<0)ids.push(i);});
   });
   return ids;
+}
+// visão por lugar: onde está cada objeto agora; tocar num objeto abre o menu para mudar de lugar
+function objLocaisHTML(){
+  const col=(l,its)=>{const nome=l?l.nome:'Sem local';
+    return '<div class="olc'+(l?'':' sem')+'" role="group" aria-label="'+esc(nome+', '+nPl(its.length,'objeto','objetos'))+'"><h4>'+(l?locFace(l,28):ic('pin',20))+'<span>'+esc(nome)+'</span><span class="count">'+its.length+'</span></h4><div class="olb">'+
+      (its.length?its.map(i=>'<button type="button" class="olo"'+locBtnAt(i)+' aria-label="'+esc(i.name+', '+nome+'. Mudar de local')+'">'+objFace(i,24)+'<span>'+esc(i.name)+'</span></button>').join(''):'<span class="muted small">Nada aqui.</span>')+'</div></div>';};
+  const sem=S.items.filter(i=>!localDe(i));
+  return '<div class="card sec"><h3>Onde está cada objeto</h3><div class="ol">'+LOCAIS.map(l=>col(l,S.items.filter(i=>i.loc===l.k))).join('')+(sem.length?col(null,sem):'')+'</div></div>';
 }
 function kitsHTML(){
   const ks=S.kits||[];
@@ -5907,11 +5947,12 @@ function packRows(a,ctl,date){
   const apps=it=>{const pl=(a.plan||{})[it.id];return isEletro(it)&&pl&&pl.apps.length?'<span class="sub">'+esc(pl.apps.map(x=>x.name).join(', '))+'</span>':'';};
   const ex=x=>'<span class="xt">'+esc(x.type||'Objeto')+'</span>'+esc(x.name);
   const exRow=x=>ctl?'<div class="orow"><span>'+ex(x)+'</span>'+rmBtn('data-a="extra-remove" data-aid="'+a.id+'" data-id="'+x.id+'" data-n="'+esc(x.name)+'"'+dd,'Retirar objeto')+'</div>':ex(x);
+  const nm=it=>{const k=spriteDe(it);return k?'<span class="onm">'+spriteHTML(k,18)+esc(it.name)+'</span>':esc(it.name);};
   function node(it){
     seen[it.id]=1;
     const kids=sel.filter(k=>parentOf(k)===it.id&&!seen[k.id]).map(k=>'<li>'+node(k)+'</li>').concat(extras.filter(x=>x.into===it.id).map(x=>'<li>'+exRow(x)+'</li>'));
     const open=true;
-    const head=ctl?'<div class="orow"><span>'+esc(it.name)+'</span>'+rmBtn('data-a="obj-remove" data-aid="'+a.id+'" data-id="'+it.id+'"'+dd,date?'Retirar do dia':'Retirar objeto do evento')+'</div>':esc(it.name);
+    const head=ctl?'<div class="orow"><span>'+nm(it)+'</span>'+rmBtn('data-a="obj-remove" data-aid="'+a.id+'" data-id="'+it.id+'"'+dd,date?'Retirar do dia':'Retirar objeto do evento')+'</div>':nm(it);
     return head+apps(it)+(kids.length&&open?'<ul class="inner">'+kids.join('')+'</ul>':'');
   }
   const rows=[];
@@ -6258,14 +6299,14 @@ function packHTML(date,os){
   const seen={},list=[];
   if(os.length){
     const a=bagOf({itemIds:[],extras:[],stow:{},bring:''},date),st=a.stow||{};
-    a.itemIds.forEach(i=>{const it=itemById(i);if(!it||seen[i])return;seen[i]=1;const c=st[i]&&itemById(st[i]);list.push({k:i,l:it.name+(c?' (em '+c.name+')':'')});});
+    a.itemIds.forEach(i=>{const it=itemById(i);if(!it||seen[i])return;seen[i]=1;const c=st[i]&&itemById(st[i]);list.push({k:i,l:it.name+(c?' (em '+c.name+')':''),sp:spriteDe(it)});});
     a.extras.forEach(x=>{if(seen[x.id])return;seen[x.id]=1;const c=x.into&&itemById(x.into);list.push({k:x.id,l:(x.type&&x.type!=='Outro'?x.type+': ':'')+x.name+(c?' (em '+c.name+')':'')});});
     textLines(a.bring,true).forEach(l=>{const k='b:'+norm(l).slice(0,40);if(seen[k])return;seen[k]=1;list.push({k:k,l:l});});
   }
   if(!list.length)return '';
   const left=list.filter(x=>!S.packed[date+'|'+x.k]).length;
   return '<div class="card sec" style="padding:13px 17px"><h3 style="display:flex;gap:8px;align-items:center">'+ic('bag',16)+'Para levar neste dia <span class="count">'+(left?left+' Faltando':'Tudo Separado')+'</span></h3><div class="dtodo" style="margin-top:8px">'+
-    list.map(x=>'<button class="pill '+(S.packed[date+'|'+x.k]?'ok':'')+'" data-a="pack-check" data-date="'+date+'" data-id="'+x.k+'">'+ic('check',12)+esc(x.l)+'</button>').join('')+'</div></div>';
+    list.map(x=>'<button class="pill '+(S.packed[date+'|'+x.k]?'ok':'')+'" data-a="pack-check" data-date="'+date+'" data-id="'+x.k+'">'+ic('check',12)+(x.sp?spriteHTML(x.sp,18):'')+esc(x.l)+'</button>').join('')+'</div></div>';
 }
 function diaHTML(ws,occ,dues,dts,rev){
   rev=rev||[];
@@ -6864,6 +6905,10 @@ MENU.tk=()=>{
     nd>0&&'-',
     nd>0&&{a:'tasks-clear-done',i:'trash',t:'Excluir concluídas ('+nd+')',x:true}
   ];
+};
+// mudar o objeto de lugar: os quatro lugares e "Sem local" (uma bolsa não fica dentro dela mesma)
+MENU.iloc=d=>{const it=itemById(d.id);if(!it)return [];const sp=spriteDe(it);
+  return LOCAIS.filter(l=>l.sp!==sp).map(l=>({a:'item-move',d:{id:it.id,v:l.k},h:locFace(l,18),t:l.nome,on:it.loc===l.k})).concat(['-',{a:'item-move',d:{id:it.id,v:''},i:'pin',t:'Sem local',on:!localDe(it)}]);
 };
 MENU.wk=()=>[
   UI.view!=='mes'&&{a:'wk-repeat',i:'repeat',t:'Repetir semana',tip:'Copiar os eventos avulsos da semana passada para esta'},
@@ -8111,10 +8156,10 @@ function renderAjustes(){
     '<div class="card sec"><h3>Tipos de atividade</h3><div class="addrow"><input type="text" id="newTipo" placeholder="Novo tipo de atividade" autocomplete="off"><button class="btn primary sm" data-a="tipo-add">Adicionar</button></div>'+
     '<div class="kinds">'+S.tipos.map((k,i)=>'<span class="chip">'+esc(k)+'<button data-a="tipo-del" data-i="'+i+'" aria-label="Remover '+esc(k)+'">'+ic('x',13)+'</button></span>').join('')+'</div></div>';
   const ruleTxt=r=>(r.by==='place'?'Local “'+r.value+'”':'Categoria '+((catById(r.value)||{}).name||'?'))+' → '+r.itemIds.map(i=>(itemById(i)||{}).name).filter(Boolean).join(', ');
-  SEC.objs=kitsHTML()+'<div class="card sec"><h3>Regras de “O que levar”</h3>'+(S.bagRules||[]).map(r=>'<div class="nkrow"><span>'+esc(ruleTxt(r))+'</span><span class="sp"></span><button class="icon-btn sm" data-a="rule-del" data-id="'+r.id+'" aria-label="Remover regra">'+ic('trash',14)+'</button></div>').join('')+'<div class="addrow"><button class="btn primary sm" data-a="rule-new">'+ic('plus',14)+' Nova regra</button></div></div>'+'<div class="card sec"><h3>O que levar (kits, objetos e aplicativos)</h3>'+
+  SEC.objs=objLocaisHTML()+kitsHTML()+'<div class="card sec"><h3>Regras de “O que levar”</h3>'+(S.bagRules||[]).map(r=>'<div class="nkrow"><span>'+esc(ruleTxt(r))+'</span><span class="sp"></span><button class="icon-btn sm" data-a="rule-del" data-id="'+r.id+'" aria-label="Remover regra">'+ic('trash',14)+'</button></div>').join('')+'<div class="addrow"><button class="btn primary sm" data-a="rule-new">'+ic('plus',14)+' Nova regra</button></div></div>'+'<div class="card sec"><h3>O que levar (kits, objetos e aplicativos)</h3>'+
     '<div class="addrow"><input type="text" id="newItem" placeholder="Novo objeto" autocomplete="off"><input type="text" id="newItemG" list="itemGroups" placeholder="Grupo" autocomplete="off"><datalist id="itemGroups">'+itemGroups().map(g=>'<option value="'+esc(g)+'"></option>').join('')+'</datalist><button class="btn primary sm" data-a="item-add">Adicionar</button></div>'+
-    itemGroups().map(g=>'<div class="f" style="margin-bottom:10px"><span>'+esc(g)+'</span>'+S.items.filter(i=>(i.group||'Geral')===g).map(i=>
-      '<div class="irow"><div class="in">'+(i.container?'<button class="bagname" data-a="item-open" data-id="'+i.id+'" aria-expanded="'+(UI.itOpen[i.id]?'true':'false')+'">'+ic(UI.itOpen[i.id]?'chevD':'chevR',15)+'<b>'+esc(i.name)+'</b>'+((i.inside||[]).length?'<span class="count">'+i.inside.length+'</span>':'')+'</button>':'<b>'+esc(i.name)+'</b>')+'<label class="chip cb" title="Permite guardar outros objetos dentro, só em cada atividade"><input type="checkbox" data-icont="'+i.id+'" '+(i.container?'checked':'')+'><span>Guarda outros objetos</span></label><span class="gact" style="opacity:1;margin-left:auto"><button class="icon-btn sm" data-a="item-rename" data-id="'+i.id+'" title="Renomear" aria-label="Renomear">'+ic('edit',15)+'</button><button class="icon-btn sm" data-a="item-del" data-id="'+i.id+'" title="Remover" aria-label="Remover">'+ic('trash',15)+'</button></span></div>'+
+    itemGroups().map(g=>'<div class="f ig"><span>'+esc(g)+'</span>'+S.items.filter(i=>(i.group||'Geral')===g).map(i=>
+      '<div class="irow"><div class="in">'+objFace(i,32)+(i.container?'<button class="bagname" data-a="item-open" data-id="'+i.id+'" aria-expanded="'+(UI.itOpen[i.id]?'true':'false')+'">'+ic(UI.itOpen[i.id]?'chevD':'chevR',15)+'<b>'+esc(i.name)+'</b>'+((i.inside||[]).length?'<span class="count">'+i.inside.length+'</span>':'')+'</button>':'<b>'+esc(i.name)+'</b>')+'<span class="iopts"><label class="chip cb" title="Permite guardar outros objetos dentro, só em cada atividade"><input type="checkbox" data-icont="'+i.id+'" '+(i.container?'checked':'')+'><span>Guarda outros objetos</span></label>'+locChip(i)+'</span><span class="gact"><button class="icon-btn sm" data-a="item-rename" data-id="'+i.id+'" title="Renomear" aria-label="Renomear">'+ic('edit',15)+'</button><button class="icon-btn sm" data-a="item-del" data-id="'+i.id+'" title="Remover" aria-label="Remover">'+ic('trash',15)+'</button></span></div>'+
       (isEletro(i)?'<div class="kinds">'+(i.apps||[]).map((ap,k)=>'<span class="chip">'+esc(ap)+'<button data-a="app-del" data-id="'+i.id+'" data-i="'+k+'" aria-label="Remover '+esc(ap)+'">'+ic('x',13)+'</button></span>').join('')+
       '<span class="padd"><input type="text" class="app-new" data-id="'+i.id+'" placeholder="+ aplicativo" autocomplete="off"><button class="icon-btn sm" data-a="app-add" data-id="'+i.id+'" aria-label="Adicionar aplicativo">'+ic('plus',14)+'</button></span></div>':'')+(i.container&&UI.itOpen[i.id]?bagHTML(i,0):'')+'</div>').join('')+'</div>').join('')+'</div>';
   SEC.titulo+='<div class="card sec"><h3>Naturezas</h3><div class="addrow"><input type="text" id="newKind" placeholder="Nova natureza" autocomplete="off"><button class="btn primary sm" data-a="kind-add">Adicionar</button></div>'+
@@ -8595,7 +8640,7 @@ function bagPickHTML(sel){
   const set=new Set(sel||[]),kits=S.items.filter(i=>i.container),loose=S.items.filter(i=>!i.container);
   const kitTxt=k=>{const n=(k.inside||[]).map(itemById).filter(Boolean).map(i=>i.name);return n.length?n.slice(0,4).join(', ')+(n.length>4?' +'+(n.length-4):''):'Defina o conteúdo em Ajustes';};
   return '<div hidden>'+S.items.map(i=>'<input type="checkbox" name="it" value="'+i.id+'" '+(set.has(i.id)?'checked':'')+'>').join('')+'</div>'+
-    (kits.length?'<div class="kits">'+kits.map(k=>'<button type="button" class="kit'+(set.has(k.id)?' on':'')+'" data-a="kit-toggle" data-id="'+k.id+'" aria-pressed="'+set.has(k.id)+'">'+ic('bag',18)+'<span><b>'+esc(k.name)+'</b></span><i class="kck">'+ic('check',13)+'</i></button>').join('')+'</div>':'')+
+    (kits.length?'<div class="kits">'+kits.map(k=>'<button type="button" class="kit'+(set.has(k.id)?' on':'')+'" data-a="kit-toggle" data-id="'+k.id+'" aria-pressed="'+set.has(k.id)+'">'+objFace(k,20,ic('bag',18))+'<span><b>'+esc(k.name)+'</b></span><i class="kck">'+ic('check',13)+'</i></button>').join('')+'</div>':'')+
     '<div id="bagsel" class="bagsel"></div>'+
     '<div class="bagadd"><input type="text" id="bagIn" list="bagList" placeholder="+ Item avulso" autocomplete="off" aria-label="Adicionar item avulso"><button type="button" class="btn sm" data-a="bagx-add">'+ic('plus',14)+' Adicionar</button>'+
     '<datalist id="bagList">'+loose.map(i=>'<option value="'+esc(i.name)+'"></option>').join('')+'</datalist></div><div class="bagday muted small" id="bagday"></div>';
@@ -8605,7 +8650,7 @@ function renderBagSel(){
   const f=box.closest('form'),ids=$$('input[name=it]:checked',f).map(i=>i.value),kits=ids.map(itemById).filter(i=>i&&i.container);
   const inKit=new Set();kits.forEach(k=>(k.inside||[]).forEach(i=>inKit.add(i)));
   $$('.kit',f).forEach(b=>{const on=ids.indexOf(b.dataset.id)>=0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
-  const chips=ids.map(itemById).filter(i=>i&&!i.container&&!inKit.has(i.id)).map(i=>'<span class="chip on">'+esc(i.name)+'<button type="button" data-a="bagx-rm" data-id="'+i.id+'" aria-label="Remover '+esc(i.name)+'">'+ic('x',12)+'</button></span>')
+  const chips=ids.map(itemById).filter(i=>i&&!i.container&&!inKit.has(i.id)).map(i=>'<span class="chip on">'+(spriteDe(i)?objFace(i,18):'')+esc(i.name)+'<button type="button" data-a="bagx-rm" data-id="'+i.id+'" aria-label="Remover '+esc(i.name)+'">'+ic('x',12)+'</button></span>')
     .concat(FORMPACK.extras.map(x=>'<span class="chip on">'+esc(x.name)+'<button type="button" data-a="bagx-rm" data-x="'+x.id+'" aria-label="Remover '+esc(x.name)+'">'+ic('x',12)+'</button></span>'));
   box.innerHTML=chips.length?chips.join(''):'';
   // o que outros eventos do mesmo dia já levam (entra automaticamente)
@@ -14504,6 +14549,7 @@ Object.assign(ACT,{
     const n={id:uid(),name:v,group:c.group||'Geral',apps:[],inside:[]};S.items.push(n);c.inside=(c.inside||[]).concat(n.id);commit();const f=$('.bag-new[data-id="'+c.id+'"]');if(f)f.focus();},
   'bag-out'(el){const c=itemById(el.dataset.id);if(!c)return;c.inside=(c.inside||[]).filter(x=>x!==el.dataset.it);commit();},
   'item-del'(el){const id=el.dataset.id;S.items=S.items.filter(i=>i.id!==id);S.items.forEach(i=>{if(i.inside)i.inside=i.inside.filter(x=>x!==id);});S.acts.concat(S.tasks).forEach(a=>{a.itemIds=(a.itemIds||[]).filter(x=>x!==id);if(a.plan)delete a.plan[id];});commit();},
+  'item-move'(el){const it=itemById(el.dataset.id),v=el.dataset.v||'';if(!it||(v&&!LOCAIS.some(l=>l.k===v)))return;it.loc=v;commit();const b=$('.olo[data-id="'+it.id+'"]')||$('.iloc[data-id="'+it.id+'"]');if(b)b.focus();},
   'item-rename'(el){const it=itemById(el.dataset.id);if(!it)return;askText('Renomear objeto',it.name,v=>{it.name=v;commit();});},
   'app-add'(el){const id=el.dataset.id,inp=$('.app-new[data-id="'+id+'"]'),it=itemById(id);if(!inp||!it)return;const v=inp.value.trim();if(!v){inp.focus();return;}it.apps=it.apps||[];if(it.apps.indexOf(v)<0)it.apps.push(v);commit();const n=$('.app-new[data-id="'+id+'"]');if(n)n.focus();},
   'app-del'(el){const it=itemById(el.dataset.id);if(!it)return;const nm=(it.apps||[])[Number(el.dataset.i)];it.apps.splice(Number(el.dataset.i),1);S.acts.concat(S.tasks).forEach(a=>{const pl=a.plan&&a.plan[it.id];if(pl)pl.apps=pl.apps.filter(x=>x.name!==nm);});commit();},
@@ -16879,7 +16925,7 @@ function pgRead(name,a){
     return {entradas_30d:r2(ev.filter(e=>e.kind==='in').reduce((t,e)=>t+e.amount,0)),saidas_30d:r2(ev.filter(e=>e.kind!=='in').reduce((t,e)=>t+e.amount,0)),a_vencer:ev.filter(e=>e.kind!=='in'&&!e.paid).slice(0,25).map(e=>({data:e.date,nome:e.name,valor:e.amount})),saldo_por_categoria:by,mercado_semana:{itens:mk.length,custo_estimado:r2(tot)}};
   }
   if(name==='ver_despensa')return {despensa:S.pantry.map(p=>{const i=ingById(p.ingId)||{};const dd=p.exp?Math.round((parseISO(p.exp)-parseISO(today))/864e5):null;return {ingrediente:i.name||'?',quantidade:p.gosto?'a gosto':p.qty,unidade:i.unit||'',local:p.loc||'',validade:p.exp||'',dias_para_vencer:dd};}),ingredientes:S.ingr.map(i=>({nome:i.name,unidade:i.unit,preco_embalagem:i.price,embalagem:i.pack}))};
-  if(name==='listar_materiais')return {materiais:S.items.map(i=>({id:i.id,nome:i.name,grupo:i.group||'',recipiente:!!i.container,dentro:(i.inside||[]).map(itemById).filter(Boolean).map(x=>x.name)}))};
+  if(name==='listar_materiais')return {materiais:S.items.map(i=>({id:i.id,nome:i.name,grupo:i.group||'',recipiente:!!i.container,local:(localDe(i)||{}).nome||'',dentro:(i.inside||[]).map(itemById).filter(Boolean).map(x=>x.name)}))};
   if(name==='ver_financas'){const de=a.de||today,ate=a.ate||addISO(de,30);let ev=[];try{ev=finEvents(de,ate);}catch(e){}return {contas:(S.fin.accounts||[]).map(c=>c.name),movimentos:ev.slice(0,120).map(e=>({data:e.date,tipo:e.kind==='in'?'entrada':'saida',nome:e.name,valor:e.amount,pago:!!e.paid}))};}
   if(name==='ver_habitos_objetivos')return {texto:pgClip(iaHabitos()+'\n'+iaObjetivos(),9000)};
   if(name==='questoes_erradas'){
@@ -17908,7 +17954,7 @@ function iaFin(ws,we){
   return L.join('\n');
 }
 function iaItens(){
-  return itemGroups().map(gr=>'- '+gr+': '+S.items.filter(i=>(i.group||'Geral')===gr).map(i=>i.name+(i.container?' (guarda outros)':'')+((i.apps||[]).length?' [apps: '+i.apps.join(', ')+']':'')).join('; ')).join('\n')||iaMiss('os objetos salvos');
+  return itemGroups().map(gr=>'- '+gr+': '+S.items.filter(i=>(i.group||'Geral')===gr).map(i=>i.name+(i.container?' (guarda outros)':'')+(localDe(i)?' [local: '+localDe(i).nome+']':'')+((i.apps||[]).length?' [apps: '+i.apps.join(', ')+']':'')).join('; ')).join('\n')||iaMiss('os objetos salvos');
 }
 function iaBuild(pr){
   pr=pr||iaPrefs();const ws=UI.weekStart,we=addISO(ws,6),on=k=>pr.secs.indexOf(k)>=0,P=[];
