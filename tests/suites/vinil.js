@@ -90,7 +90,7 @@ const irPara = (pg, aba) => pg.evaluate((a) => { ACT['tab-go']({ dataset: { v: a
     const lugar = await pg.evaluate(() => ({ tabs: TABS.map((t) => t[0]), grupo: SB_GROUPS[0], item: TABS.find((t) => t[0] === 'vinil'), rot: [...document.querySelectorAll('.sbi')].map((b) => b.textContent.trim()) }));
     R.ok('a aba Vinil está no grupo Execução, depois de Tarefas', JSON.stringify(lugar.grupo) === JSON.stringify(['Execução', ['painel', 'semana', 'tarefas', 'vinil']]), JSON.stringify(lugar.grupo));
     R.ok('Vinil tem rótulo e ícone próprios', lugar.item && lugar.item[1] === 'Vinil' && lugar.item[2] === 'disc' && (await pg.evaluate(() => ic('disc').indexOf('<circle') > 0)));
-    R.ok('na barra lateral, Vinil vem logo depois de Tarefas', lugar.rot.indexOf('Vinil') === lugar.rot.indexOf('Tarefas') + 1 && lugar.rot.indexOf('Tarefas') >= 0, lugar.rot.join('|'));
+    R.ok('na barra lateral, Vinil é um dos 7 módulos fixos (o último, depois de Questões)', lugar.rot.indexOf('Vinil') === lugar.rot.indexOf('Questões') + 1 && lugar.rot.indexOf('Questões') >= 0, lugar.rot.join('|'));
     const antes = await mini(pg);
     R.ok('o disco do cabeçalho existe e está escondido enquanto nada toca', antes.existe && !antes.visivel);
 
