@@ -2529,6 +2529,24 @@ html[data-theme="dark"] .dp.dt{background:#232C52;color:#B8C7FF}
 .gs-cap-h{display:flex;align-items:center;gap:6px;font-weight:700;margin-bottom:8px}
 .gs-caprow{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--line2);font-size:var(--fs-14)}
 .gs-caprow span{color:var(--mut)}
+.gs-sbox{max-width:none}
+.gs-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gs-ch{gap:6px;padding:3px 11px 3px 4px;background:var(--card);font-size:var(--fs-13)}
+.gs-ch.on,.gs-po.on{background:var(--pbg);border-color:var(--pbd);color:var(--pfg);animation:none}
+.gs-k{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:20px;padding:0 5px;border:1px solid var(--pbd);border-radius:var(--r-sm);background:var(--accs);color:var(--acc);font-size:var(--fs-12);font-weight:700;font-style:normal}
+.gs-at .gs-k{min-width:30px;height:24px}
+.gs-at .gs-s{max-width:48%}
+#gsList .cite-g{color:var(--mut)}
+.gs-dica{margin:0;padding:10px 10px 0}
+.gs-tags{padding:4px 4px 10px}
+.gs-keys{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line2);color:var(--mut);font-size:var(--fs-12)}
+.gs-keys kbd{margin:0 5px 0 0;opacity:1;color:var(--mut);font-size:var(--fs-11)}
+.gs-st{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gs-cap-f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 0;color:var(--mut);font-size:var(--fs-12)}
+.gs-caprow b small{margin-left:4px;color:var(--mut);font-size:var(--fs-12);font-weight:400}
+.gs-pay{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+@media (max-width:600px){.gs-at .gs-s{display:none}}
+@media (max-width:760px){.gs-keys,.gs-cap-f span{display:none}.gs-cap-f .btn{margin-left:auto}}
 html[data-theme="dark"] .trvwarn{background:rgba(224,160,48,.16)}
 
 /* ===== Lazer ===== */
@@ -3841,7 +3859,11 @@ const MSG={
   escrevaSuaResposta:'Escreva a sua resposta.',
   escrevaTemaTipoEvento:'Escreva o tema ou o tipo do evento antes.',
   escrevaTitulo:'Escreva um título.',
-  escrevaTituloDepois:k=>'Escreva o título depois de +'+k+'.',
+  escrevaTituloDepois:k=>'Escreva o título depois de “'+k+':”.',
+  escrevaValorDepois:'Escreva o valor do gasto depois de “g:”.',
+  escrevaTextoDepois:'Escreva o texto da nota depois de “n:”.',
+  notaCriadaCaixaEntrada:'Nota criada na Caixa de entrada.',
+  questaoSemAlternativas:'Esta questão não tem a alternativa certa e a errada preenchidas.',
   escrevaTituloTarefaAntes:'Escreva o título da tarefa antes.',
   escrevaVersoCard:'Escreva o verso do card.',
   informeAutorCitado:'Informe o autor citado.',
@@ -5522,7 +5544,7 @@ function refazLinhaModelos(f){
   const nova=$('.tplrow',f);
   if(tipo&&nova)nova.insertBefore(tipo,nova.firstChild);
 }
-// captura rápida (Ctrl+K): +t tarefa, +e atividade
+// captura rápida (Ctrl+K): t: tarefa, e: atividade (o antigo +t e +e continua valendo)
 function capParse(txt){
   let s=' '+txt+' ',date='',time='',dur=0;const T=todayISO();
   const take=(re,fn)=>{const m=s.match(re);if(!m)return false;fn(m);s=s.replace(m[0],' ');return true;};
@@ -5532,7 +5554,11 @@ function capParse(txt){
   take(/\s(?:por|dura[cç][aã]o:?)\s+(\d{1,2})\s*h(?:\s*(\d{1,2}))?(?=\s)/i,m=>{dur=Number(m[1])*60+(Number(m[2])||0);});
   // horário: 14:30, 19h, 19h30 (6h a 23h); 1h30 sem "m" e abaixo de 6h vale como duração
   take(/\s(\d{1,2}):(\d{2})(?=\s)/,m=>{if(+m[1]<=23&&+m[2]<=59)time=pad(+m[1])+':'+m[2];});
-  take(/\s(\d{1,2})\s*h\s*(\d{2})?(?=\s)/i,m=>{const h=Number(m[1]),mi=Number(m[2]||0);if(h>=6&&h<=23&&mi<=59){if(!time)time=pad(h)+':'+pad(mi);}else if(h<=5&&!dur)dur=h*60+mi;});
+  for(let mh;(mh=s.match(/\s(\d{1,2})\s*h\s*(\d{2})?(?=\s)/i));){ // o primeiro de 6h a 23h é o horário; "2h" depois dele (ou abaixo de 6h) é a duração
+    const h=Number(mh[1]),mi=Number(mh[2]||0);s=s.replace(mh[0],' ');
+    if(mi>59)continue;
+    if(!time&&h>=6&&h<=23)time=pad(h)+':'+pad(mi);else if(!dur&&h<=12)dur=h*60+mi;
+  }
   const WDN={domingo:0,dom:0,segunda:1,seg:1,terca:2,ter:2,quarta:3,qua:3,quinta:4,qui:4,sexta:5,sex:5,sabado:6,sab:6};
   take(/\sdepois de amanh[ãa](?=\s)/i,()=>{date=addISO(T,2);})||
   take(/\samanh[ãa](?=\s)/i,()=>{date=addISO(T,1);})||
@@ -5549,19 +5575,18 @@ function capParse(txt){
   s=s.replace(/\s(?:às|as|dia)(?=\s)/gi,' ').replace(/\s+/g,' ').trim();
   return {title:s?s.charAt(0).toUpperCase()+s.slice(1):'',date:date,time:time,dur:dur};
 }
-function capPreviewHTML(q){
-  const m=q.match(/^\+([te])\s*(.*)$/is);if(!m)return '';
-  const k=m[1].toLowerCase(),p=capParse(m[2]),row=(l,v)=>'<div class="gs-caprow"><span>'+l+'</span><b>'+(v?esc(v):'<i class="muted">não informado</i>')+'</b></div>';
-  if(!p.title)return '<div class="gs-cap"><div class="gs-cap-h">'+ic(k==='t'?'tasks':'calendar',15)+(k==='t'?' Nova tarefa':' Nova atividade')+'</div><p class="muted small">Escreva o título depois de +'+k+'. Ex.: +'+k+' revisar slides amanhã 19h 30m</p></div>';
+function capPreviewHTML(k,txt){
+  const p=capParse(txt),row=(l,v)=>gsCapLinha(l,v?esc(v):''),cab=gsCapCab(k==='t'?'tasks':'calendar',k==='t'?'Nova tarefa':'Nova atividade');
+  if(!p.title)return '<div class="gs-cap">'+cab+'<p class="muted small">Escreva o título depois de '+k+':. Ex.: '+k+': revisar slides amanhã 19h 30m</p></div>';
   const T=todayISO(),dtxt=p.date?WDL[parseISO(p.date).getDay()]+', '+fmtDM(p.date):'';
-  return '<div class="gs-cap"><div class="gs-cap-h">'+ic(k==='t'?'tasks':'calendar',15)+(k==='t'?' Nova tarefa':' Nova atividade')+'</div>'+
+  const direto=k==='t'||(p.date&&p.time);
+  return '<div class="gs-cap">'+cab+
     row(k==='t'?'Título':'Tema',p.title)+
     (k==='t'?row('Prazo',dtxt+(p.time?' às '+p.time:''))+row('Duração estimada',p.dur?hm(p.dur):''):row('Dia',dtxt||'hoje ('+fmtDM(T)+')')+row('Horário',p.time||'próximo horário livre')+row('Duração',hm(p.dur||60)))+
-    '<p class="muted small" style="margin:8px 0 0">Enter para '+(k==='t'?'criar':(p.date&&p.time?'criar':'abrir o formulário preenchido'))+'</p></div>';
+    gsCapRodape('Enter para '+(direto?'criar':'abrir o formulário preenchido'),k==='t'?'Criar tarefa':(direto?'Criar atividade':'Abrir o formulário'))+'</div>';
 }
-function capCommit(q){
-  const m=q.match(/^\+([te])\s*(.*)$/is);if(!m)return false;
-  const k=m[1].toLowerCase(),p=capParse(m[2]);
+function capCommit(k,txt){
+  const p=capParse(txt);
   if(!p.title){toast(MSG.escrevaTituloDepois(k));return true;}
   closeModal();
   if(k==='t'){
@@ -10776,6 +10801,7 @@ function gsBuild(){
   const out=[],P=(k,id,g,icon,title,body,sub)=>out.push({k:k,id:id,g:g,icon:icon,title:String(title||''),body:String(body||'').replace(/\s+/g,' '),sub:sub||'',tn:norm(title||''),bn:norm(body||'')});
   const SK=['id','color','rects','page','created','updated','ids','pts','vp'];
   TABS.forEach(t=>P('tab',t[0],'Seções',t[2],t[1],'',''));
+  P('acao','trilha','Ações','sprout','Trilha do dia','o que fazer hoje revisões hábitos habilidades tarefas compromissos','');
   Object.keys(S.diary||{}).forEach(d=>P('diary',d,'Diário','note',WDL[parseISO(d).getDay()]+' '+fmtDM(d),S.diary[d].text||''));
   (S.focos||[]).forEach(f=>P('foco',f.id,'Focos','tag',f.name,f.mod+' '+((areaById(f.area)||{}).name||'')));
   S.acts.forEach(a=>P('act',a.id,'Atividades','calendar',aT(a),[a.teacher,a.obs,a.place,a.doWhat,a.where,a.bring,a.link,a.kind,gsFlat(a.extras,SK).join(' ')].join(' '),a.slots&&a.slots[0]&&a.slots[0].mode==='date'?fmtDM(a.slots[0].date):'semanal'));
@@ -10835,40 +10861,295 @@ function gsSearch(q){
 function gsTagsHTML(q){
   const s=norm(q.trim());if(s.charAt(0)!=='#'||s.length<2)return '';
   const tg=s.slice(1),m=allTags().filter(x=>x.t.indexOf(tg)===0).slice(0,12);if(!m.length)return '';
-  return '<div class="cite-g">Marcadores</div><div class="frow" style="padding:4px 4px 10px">'+m.map(x=>'<button class="chip tagc" data-a="tag-go" data-t="'+esc(x.t)+'">#'+esc(x.t)+' <small>'+x.n+'</small></button>').join('')+'</div>';
+  return '<div class="cite-g">Marcadores</div><div class="frow gs-tags">'+m.map(x=>'<button class="chip tagc" data-a="tag-go" data-t="'+esc(x.t)+'">#'+esc(x.t)+' <small>'+x.n+'</small></button>').join('')+'</div>';
+}
+// busca vazia: os atalhos de ação rápida e uma linha sobre o que a busca cobre
+function gsInicioHTML(){
+  return '<div class="cite-g">Atalhos de ação rápida</div>'+GS_AT.map(a=>'<button type="button" class="gs-i gs-at" data-a="gs-atalho" data-k="'+a[0]+'"><span class="gs-k">'+a[0]+':</span><span class="gs-t"><b>'+a[3]+'</b></span><span class="gs-s">'+esc(a[4])+'</span></button>').join('')+
+    '<div class="cite-g">Ou digite para procurar em tudo</div><p class="muted small gs-dica">Atividades, tarefas, documentos, notas, receitas, datas, objetivos, links e mais. Use # para marcadores.</p>';
 }
 function gsResultsHTML(q){
   const r=gsSearch(q);
-  if(!r.terms.length)return '<p class="muted small" style="padding:14px 4px">Digite para procurar em atividades, tarefas, documentos, notas (inclusive o texto), fluxogramas, PDFs, baralhos, receitas, datas, objetivos, links e mais.</p>';
-  if(!r.res.length)return gsTagsHTML(q)||'<p class="muted small" style="padding:14px 4px">Nada encontrado para "'+esc(q)+'".</p>';
+  if(!r.terms.length)return gsInicioHTML();
+  if(!r.res.length)return gsTagsHTML(q)||'<p class="muted small gs-dica">Nada encontrado para “'+esc(q)+'”.</p>';
   const shown=r.res.slice(0,60),by={},order=[];
   shown.forEach(x=>{if(!by[x.it.g]){by[x.it.g]=[];order.push(x.it.g);}by[x.it.g].push(x.it);});
   let h=gsTagsHTML(q),n=0;
   order.forEach(g=>{
     h+='<div class="cite-g">'+esc(g)+'</div>';
     by[g].slice(0,12).forEach(it=>{
-      const sn=it.tn.indexOf(r.terms[0])<0||r.terms.some(t=>it.tn.indexOf(t)<0)?gsSnip(it,r.terms):'';
-      h+='<button class="gs-i'+(n===GS_SEL?' sel':'')+'" data-a="gs-go" data-i="'+GS_IDX.indexOf(it)+'">'+ic(it.icon,15)+'<span class="gs-t"><b>'+gsMark(it.title||'Sem título',r.terms)+'</b>'+(sn?'':'')+'</span>'+(it.sub?'<span class="gs-s">'+esc(it.sub)+'</span>':'')+'</button>';
+      h+='<button class="gs-i'+(n===GS_SEL?' sel':'')+'" data-a="gs-go" data-i="'+GS_IDX.indexOf(it)+'">'+ic(it.icon,15)+'<span class="gs-t"><b>'+gsMark(it.title||'Sem título',r.terms)+'</b></span>'+(it.sub?'<span class="gs-s">'+esc(it.sub)+'</span>':'')+'</button>';
       n++;
     });
   });
-  if(r.res.length>shown.length)h+='<p class="muted small" style="padding:8px 4px">Mostrando os '+shown.length+' melhores de '+r.res.length+'. Refine a busca.</p>';
+  if(r.res.length>shown.length)h+='<p class="muted small gs-dica">Mostrando os '+shown.length+' melhores de '+r.res.length+'. Refine a busca.</p>';
   return h;
 }
+/* ----- Ctrl+K: atalhos de ação rápida (t: e: g: n: q:) ----- */
+// letra, ícone, rótulo do botão, título na lista e exemplo
+const GS_AT=[
+  ['t','tasks','tarefa','Criar tarefa','t: revisar slides amanhã 19h'],
+  ['e','calendar','atividade','Criar atividade na agenda','e: tutoria sexta 8h 2h'],
+  ['g','dollar','gasto','Lançar gasto em Finanças','g: 45,90 mercado ontem'],
+  ['n','note','nota','Criar nota rápida','n: ideia para o caso clínico'],
+  ['q','help','questão','Pular para uma questão','q: uepa 2023 12']
+];
+let GS_PEND=false,GS_PAYSEL='',GS_Q=null;
+// "t: texto" (ou o antigo "+t texto"): devolve a letra e o resto do texto
+function gsAtalho(q){
+  const m=String(q||'').match(/^\s*(?:\+([te])(?=\s|$)|([tegnq]):)\s*([\s\S]*)$/i);
+  return m?{k:(m[1]||m[2]).toLowerCase(),rest:m[3]}:null;
+}
+const gsDiaTxt=iso=>{const d=diffDays(iso,todayISO()),rel=d===0?'hoje':d===-1?'ontem':d===-2?'anteontem':'',dw=WDL[parseISO(iso).getDay()].toLowerCase()+', '+fmtDM(iso);return rel?rel+' ('+dw+')':dw;};
+function gsCapRodape(dica,rotulo){return '<div class="gs-cap-f"><span>'+dica+'</span><button type="button" class="btn primary sm" data-a="gs-confirmar">'+rotulo+'</button></div>';}
+function gsCapCab(k,titulo){return '<div class="gs-cap-h">'+ic(k,15)+' '+titulo+'</div>';}
+const gsCapLinha=(l,v,x)=>'<div class="gs-caprow"><span>'+l+'</span><b>'+(v?v:'<i class="muted">não informado</i>')+(x?' '+x:'')+'</b></div>';
+
+/* g: gasto: valor, o que foi, dia, cartão ou conta. A categoria vem dos seus lançamentos ou da descrição. */
+const GS_WDN={domingo:0,dom:0,segunda:1,seg:1,terca:2,ter:2,quarta:3,qua:3,quinta:4,qui:4,sexta:5,sex:5,sabado:6,sab:6};
+const GS_STOP=['com','para','uma','uns','das','dos','por','que','pra','nos','nas'];
+const GS_KW=[
+  ['Mercado',/\b(mercado|supermercado|feira|hortifruti|atacadao|sacolao)\b/],
+  ['Alimentação',/\b(almoco|jantar|janta|lanche|cafe|restaurante|ifood|pizza|sorvete|comida|marmita|hamburguer|padaria)\b/],
+  ['Saúde',/\b(farmacia|drogaria|remedio|consulta|medico|exame|dentista|vacina|terapia|psicologo|psicologa)\b/],
+  ['Locomoção',/\b(uber|taxi|onibus|metro|gasolina|combustivel|estacionamento|passagem|pedagio|99)\b/],
+  ['Assinatura',/\b(netflix|spotify|disney|prime|assinatura|youtube|icloud|deezer|hbo)\b/],
+  ['Utilitários',/\b(luz|energia|agua|internet|celular|telefone|gas)\b/],
+  ['Lazer',/\b(cinema|bar|show|festival|viagem|festa|jogo|teatro|balada|ingresso)\b/],
+  ['Educação',/\b(livro|curso|apostila|faculdade|mensalidade|inscricao|congresso|material)\b/],
+  ['Moradia',/\b(aluguel|condominio|iptu|reforma|moveis)\b/],
+  ['Vestuário',/\b(roupa|sapato|tenis|camisa|calca|jaleco|vestido)\b/],
+  ['Presentes',/\b(presente|aniversario)\b/]
+];
+const gsNum=t=>{t=String(t);if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t))t=t.replace(/\./g,'');const n=parseFloat(t.replace(',','.'));return isNaN(n)?0:Math.round(n*100)/100;};
+function gsCatGasto(desc){
+  const limpa=t=>norm(t).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(),n=limpa(desc);
+  if(!n)return {cat:'',why:''};
+  const ws=n.split(' ').filter(w=>w.length>2&&GS_STOP.indexOf(w)<0);
+  const past=S.fin.spends.filter(s=>s.cat&&s.desc).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const hit=past.find(s=>limpa(s.desc)===n)||past.find(s=>{const pw=limpa(s.desc).split(' ');return ws.some(w=>pw.indexOf(w)>=0);});
+  if(hit)return {cat:hit.cat,why:'sugerida pelos seus últimos lançamentos'};
+  const cats=spendCats();
+  for(let i=0;i<GS_KW.length;i++)if(GS_KW[i][1].test(n)&&cats.indexOf(GS_KW[i][0])>=0)return {cat:GS_KW[i][0],why:'sugerida pela descrição'};
+  return {cat:'',why:''};
+}
+function gastoOpcoes(){const F=S.fin;return F.accounts.map(a=>({k:'acc:'+a.id,t:a.name,pay:'debit',id:a.id})).concat(F.cards.map(c=>({k:'card:'+c.id,t:c.name+' (crédito)',pay:'credit',id:c.id})));}
+function gastoParse(txt){
+  const F=S.fin,T=todayISO(),last=S.prefs.finLast||{};
+  let s=' '+String(txt||'').replace(/\s+/g,' ')+' ',date='',n=1,pay='',card='',acc='',amount=0;
+  const take=(re,fn)=>{const m=s.match(re);if(!m)return false;fn(m);s=s.replace(m[0],' ');return true;};
+  // dia que já passou: hoje, ontem, anteontem, 15/12, 15/12/25 ou "sexta" (a última sexta)
+  take(/\santeontem(?=\s)/i,()=>{date=addISO(T,-2);})||
+  take(/\sontem(?=\s)/i,()=>{date=addISO(T,-1);})||
+  take(/\shoje(?=\s)/i,()=>{date=T;})||
+  take(/\s(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=\s)/,m=>{
+    const d=+m[1],mo=+m[2];let y=m[3]?(m[3].length===2?2000+(+m[3]):+m[3]):parseISO(T).getFullYear();
+    let iso=y+'-'+pad(mo)+'-'+pad(d);if(!m[3]&&iso>T){y--;iso=y+'-'+pad(mo)+'-'+pad(d);}
+    if(mo>=1&&mo<=12&&d>=1&&toISO(parseISO(iso))===iso)date=iso;
+  })||
+  take(/\s(domingo|segunda|ter[cç]a|quarta|quinta|sexta|s[aá]bado|dom|seg|ter|qua|qui|sex|s[aá]b)(?:-feira)?(?=\s)/i,m=>{
+    const w=GS_WDN[norm(m[1])];if(w==null)return;
+    for(let i=1;i<=7;i++){const d=addISO(T,-i);if(parseISO(d).getDay()===w){date=d;break;}}
+  });
+  take(/\s(?:parcelad[oa]\s+)?(?:em\s+)?(\d{1,2})\s*(?:x|vezes)(?=\s)/i,m=>{n=Math.max(1,Math.min(48,+m[1]));});
+  s=s.replace(/\s(?:reais|real)(?=\s)/gi,' ');
+  // valor: o que vem com R$, senão o que tem centavos, senão o primeiro número
+  const cand=[],re=/\s(r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?=\s)/gi;let mm;
+  while((mm=re.exec(s)))cand.push({raw:mm[0],rs:!!mm[1],txt:mm[2],dec:/[.,]\d{1,2}$/.test(mm[2])});
+  const c=cand.find(x=>x.rs)||cand.find(x=>x.dec)||cand[0];
+  if(c){amount=gsNum(c.txt);s=s.replace(c.raw,' ');}
+  // cartão ou conta citados pelo nome (sem acento e sem maiúsculas), com o "no" ou "cartão" que vem antes
+  const ws=s.trim().split(/\s+/).filter(Boolean),nw=ws.map(norm);
+  const achar=nome=>{const t=norm(nome).split(/\s+/).filter(Boolean);if(!t.length)return null;for(let i=0;i+t.length<=nw.length;i++){let ok=true;for(let j=0;j<t.length&&ok;j++)if(nw[i+j]!==t[j])ok=false;if(ok)return [i,t.length];}return null;};
+  const tirar=(de,qt)=>{let i=de;while(i>0&&/^(no|na|em|pelo|pela|com|cartao|conta|do|da)$/.test(nw[i-1]))i--;ws.splice(i,de-i+qt);nw.splice(i,de-i+qt);};
+  const cc=F.cards.map(x=>({x:x,at:achar(x.name)})).find(o=>o.at);
+  if(cc){card=cc.x.id;pay='credit';tirar(cc.at[0],cc.at[1]);}
+  else{const aa=F.accounts.map(x=>({x:x,at:achar(x.name)})).find(o=>o.at);if(aa){acc=aa.x.id;pay='debit';tirar(aa.at[0],aa.at[1]);}}
+  const mp=nw.findIndex(w=>/^(credito|debito|pix|dinheiro)$/.test(w));
+  if(mp>=0){if(!pay)pay=nw[mp]==='credito'?'credit':'debit';ws.splice(mp,1);nw.splice(mp,1);}
+  let desc=ws.join(' ').replace(/^(?:de|do|da|no|na|em|com|para|pra|por|pelo|pela)\s+/i,'').replace(/\s+(?:no|na|em|de|do|da|com|pelo|pela|por)$/i,'').trim();
+  desc=desc?desc.charAt(0).toUpperCase()+desc.slice(1):'';
+  if(!pay)pay=(n>1&&F.cards.length)?'credit':(last.pay||(F.cards.length?'credit':'debit'));
+  if(pay==='credit'&&!F.cards.length)pay='debit';
+  if(pay==='credit'){if(!card)card=F.cards.some(x=>x.id===last.card)?last.card:((F.cards[0]||{}).id||'');}
+  else{if(!acc)acc=F.accounts.some(x=>x.id===last.acc)?last.acc:((F.accounts[0]||{}).id||'');n=1;}
+  const o=gastoOpcoes().find(x=>x.k===GS_PAYSEL);
+  if(o){pay=o.pay;if(pay==='credit'){card=o.id;acc='';}else{acc=o.id;card='';n=1;}}
+  const ct=gsCatGasto(desc);
+  return {amount:amount,date:date||T,n:n,desc:desc,cat:ct.cat,why:ct.why,pay:pay,card:pay==='credit'?card:'',acc:pay==='debit'?acc:'',sel:pay==='credit'?'card:'+card:'acc:'+acc};
+}
+function gastoPreviewHTML(rest){
+  const F=S.fin,p=gastoParse(rest),cab=gsCapCab('dollar','Lançar gasto');
+  if(!(p.amount>0))return '<div class="gs-cap">'+cab+'<p class="muted small">Escreva o valor, o que foi e, se quiser, o dia e o cartão. Ex.: g: 45,90 mercado ontem</p></div>';
+  const o=gastoOpcoes(),cart=(F.cards.find(x=>x.id===p.card)||{}).name||'';
+  const como=p.pay==='credit'?gsCapLinha('Cartão',esc(cart)+(p.n>1?' | '+p.n+'x de '+money(p.amount/p.n):'')):gsCapLinha('Conta',esc(accName(p.acc)));
+  const ex=F.cards.length?' · no cartão: <b>g: 89,90 livro no '+esc(F.cards[0].name.toLowerCase())+'</b>':'';
+  return '<div class="gs-cap">'+cab+gsCapLinha('Valor',money(p.amount))+gsCapLinha('Descrição',esc(p.desc))+
+    (p.cat?gsCapLinha('Categoria',esc(p.cat),'<small>'+p.why+'</small>'):gsCapLinha('Categoria','<i class="muted">escolher ao lançar</i>'))+
+    gsCapLinha('Data',esc(gsDiaTxt(p.date)))+como+
+    (o.length>1?'<div class="gs-pay" role="group" aria-label="Como pagou">'+o.map(x=>'<button type="button" class="chip gs-po'+(x.k===p.sel?' on':'')+'" data-a="gs-pagar" data-k="'+esc(x.k)+'" aria-pressed="'+(x.k===p.sel)+'">'+esc(x.t)+'</button>').join('')+'</div>':'')+
+    gsCapRodape(p.cat?'Enter para lançar'+(o.length>1?' · Tab troca a conta':''):'Enter abre o formulário para escolher a categoria',p.cat?'Lançar':'Abrir o formulário')+'</div>'+
+    '<p class="muted small gs-dica">Também aceito: <b>g: 120 farmácia 15/12</b>'+ex+'</p>';
+}
+function gastoCommit(rest){
+  const p=gastoParse(rest);
+  if(!(p.amount>0)){toast(MSG.escrevaValorDepois);return true;}
+  closeModal();
+  if(!p.cat){openSpendForm(null,{amount:p.amount,desc:p.desc,date:p.date,pay:p.pay,card:p.card,acc:p.acc,n:p.n});return true;}
+  const last=S.prefs.finLast||{};
+  S.fin.spends.push({id:uid(),date:p.date,desc:p.desc,amount:p.amount,cat:p.cat,pay:p.pay,card:p.card,acc:p.acc,n:p.n});
+  S.prefs.finLast={pay:p.pay,card:p.card||(last.card||''),acc:p.acc||(last.acc||'')};
+  commit('rerender');toast(p.pay==='credit'?MSG.saidaLancadaFaturaCartao:MSG.saidaDescontadaConta);
+  return true;
+}
+
+/* n: nota rápida na pasta "Caixa de entrada"; os #marcadores do texto viram marcadores da nota */
+function notaParse(txt){
+  const t=String(txt||'').replace(/\s+/g,' ').trim(),tags=tagsOfText(t);
+  let titulo=t.replace(TAG_RE,(m,pre)=>pre).replace(/\s+/g,' ').trim()||t;
+  titulo=titulo.charAt(0).toUpperCase()+titulo.slice(1);
+  return {titulo:clip(titulo,120),completo:titulo,tags:tags};
+}
+function notaPreviewHTML(rest){
+  const p=notaParse(rest),cab=gsCapCab('note','Nota rápida');
+  if(!p.titulo)return '<div class="gs-cap">'+cab+'<p class="muted small">Escreva a ideia depois de n:. Use #marcador no texto para marcar a nota. Ex.: n: ideia para o caso clínico #cardiologia</p></div>';
+  return '<div class="gs-cap">'+cab+gsCapLinha('Título',esc(p.titulo))+gsCapLinha('Onde fica','Notas › Caixa de entrada')+
+    gsCapLinha('Marcadores',p.tags.length?p.tags.map(x=>'#'+esc(x)).join(' '):'<i class="muted">nenhum (use #cardiologia no texto)</i>')+
+    gsCapRodape('Enter para criar e abrir · Ctrl+Enter para criar sem sair daqui','Criar e abrir')+'</div>';
+}
+function notaCommit(rest,ficar){
+  const p=notaParse(rest);
+  if(!p.titulo){toast(MSG.escrevaTextoDepois);return true;}
+  let f=S.folders.find(x=>!x.parentId&&norm(x.name)==='caixa de entrada');
+  if(!f){f={id:uid(),name:'Caixa de entrada',parentId:''};S.folders.push(f);}
+  const now=Date.now(),corpo=(p.completo.length>120?'<div>'+esc(p.completo)+'</div>':'')+(p.tags.length?'<div>'+p.tags.map(x=>'#'+esc(x)).join(' ')+'</div>':'');
+  const n=normNote({id:uid(),type:'nota',title:p.titulo,html:corpo,folderId:f.id,catId:'',cd:null,deckIds:[],focoIds:[],created:now,updated:now});
+  S.notes.push(n);
+  if(ficar){closeModal();commit('rerender');toast(MSG.notaCriadaCaixaEntrada);return true;}
+  flushNote();pdfLeave();slLeave();UI.tab='notas';UI.nview={type:'note',id:n.id,edit:true};closeModal();renderTabs();commit();window.scrollTo(0,0);
+  return true;
+}
+
+/* q: pula para uma questão do banco (Notas do tipo questão) pela prova, o ano e o número */
+function gsQIndex(){
+  if(GS_Q)return GS_Q;
+  GS_Q=questions().map(q=>{
+    const num=((q.title||'').match(/^Q\s*(\d+)/i)||[])[1]||'',txt=noteText(q);
+    return {q:q,num:num?String(Number(num)):'',head:norm([q.prova,q.ano,q.qgroup,q.title].filter(Boolean).join(' ')),txt:txt,bn:norm(txt)};
+  });
+  return GS_Q;
+}
+function gsQuestoes(rest){
+  const terms=norm(rest).split(/\s+/).filter(Boolean),res=[];
+  if(!terms.length)return {terms:terms,res:res};
+  gsQIndex().forEach(x=>{
+    let sc=0;
+    for(let i=0;i<terms.length;i++){
+      const t=terms[i];
+      if(/^\d+$/.test(t)){ // número ou ano: quem acerta pontua mais; quem erra continua na lista, mais abaixo
+        const inteiro=new RegExp('(^|[^0-9])'+t+'([^0-9]|$)').test(x.head);
+        if(t.length===4)sc+=x.q.ano===t?30:inteiro?15:0;
+        else if(x.num&&Number(t)===Number(x.num))sc+=40;
+        else if(x.num&&t.length<=3&&x.num.indexOf(String(Number(t)))>=0)sc+=10;
+        else if(inteiro)sc+=25;
+        continue;
+      }
+      const a=x.head.indexOf(t),b=x.bn.indexOf(t);
+      if(a<0&&b<0){sc=-1;break;}
+      sc+=a===0?30:a>0?20:5;
+    }
+    if(sc>0)res.push({x:x,sc:sc});
+  });
+  res.sort((a,b)=>b.sc-a.sc||(Number(a.x.num)||0)-(Number(b.x.num)||0));
+  return {terms:terms,res:res};
+}
+// destaca os termos; número só quando é o número inteiro (12 não marca o 12 de 2012)
+function gsQMark(txt,terms){
+  const nums=terms.filter(t=>/^\d+$/.test(t)).map(Number),ws=terms.filter(t=>!/^\d+$/.test(t));
+  return String(txt).split(/(\d+)/).map(sg=>/^\d+$/.test(sg)?(nums.indexOf(Number(sg))>=0?'<mark>'+esc(sg)+'</mark>':esc(sg)):gsMark(sg,ws)).join('');
+}
+function gsQLinha(x,terms,sel){
+  const q=x.q,tit=[q.prova,q.ano].filter(Boolean).join(' ')+(x.num?' · Questão '+x.num:''),pal=terms.filter(t=>!/^\d+$/.test(t));
+  return '<button type="button" class="gs-i'+(sel?' sel':'')+'" data-a="gs-questao" data-id="'+q.id+'">'+ic('help',15)+'<span class="gs-t"><b>'+gsQMark(tit||q.title||'Sem título',terms)+'</b><small>'+esc(gsSnip({body:x.txt},pal))+'</small></span>'+(q.qgroup?'<span class="gs-s">'+esc(q.qgroup)+'</span>':'')+'</button>';
+}
+function questaoHTML(rest){
+  const r=gsQuestoes(rest);
+  if(!r.terms.length)return '<div class="gs-cap">'+gsCapCab('help','Pular para uma questão')+'<p class="muted small">'+(gsQIndex().length?'Escreva a prova, o ano e o número. Ex.: q: uepa 2023 12':'Você ainda não tem questões nas Notas.')+'</p></div>';
+  if(!r.res.length)return '<p class="muted small gs-dica">Nenhuma questão encontrada para “'+esc(rest.trim())+'”.</p>';
+  const ver=r.res.slice(0,8);
+  return '<div class="cite-g">Questões</div>'+ver.map((m,i)=>gsQLinha(m.x,r.terms,i===GS_SEL)).join('')+
+    (r.res.length>ver.length?'<p class="muted small gs-dica">Mostrando '+ver.length+' de '+r.res.length+'. Acrescente a prova, o ano ou o número.</p>':'')+
+    '<p class="gs-cap-f"><span>Enter abre a questão no banco · Shift+Enter responde direto, sem sair daqui</span></p>';
+}
+
+function gsAtalhoHTML(a){
+  if(a.k==='t'||a.k==='e')return capPreviewHTML(a.k,a.rest);
+  if(a.k==='g')return gastoPreviewHTML(a.rest);
+  if(a.k==='n')return notaPreviewHTML(a.rest);
+  return questaoHTML(a.rest);
+}
+function gsAtalhoCommit(a,e){
+  if(a.k==='t'||a.k==='e')return capCommit(a.k,a.rest);
+  if(a.k==='g')return gastoCommit(a.rest);
+  if(a.k==='n')return notaCommit(a.rest,!!(e&&(e.ctrlKey||e.metaKey)));
+  return false;
+}
+function gsAtalhoPut(k){
+  const i=$('#gsq');if(!i||!GS_AT.some(a=>a[0]===k))return;
+  i.value=k+': ';i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(e){}
+  clearTimeout(GS_TIMER);gsRefresh();
+}
+// Tab completa o atalho (a letra sozinha vira "t: ") e, no gasto, troca a conta ou o cartão
+function gsTab(e,a){
+  if(!a){
+    const m=e.target.value.trim().match(/^([tegnq])$/i);
+    if(m){gsAtalhoPut(m[1].toLowerCase());return true;}
+    const b=$$('#gsList .gs-i')[GS_SEL];
+    if(b&&b.dataset.a==='gs-atalho'){gsAtalhoPut(b.dataset.k);return true;}
+    return false;
+  }
+  if(a.k==='g'){
+    const o=gastoOpcoes();if(o.length<2)return false;
+    const i=o.findIndex(x=>x.k===gastoParse(a.rest).sel);
+    GS_PAYSEL=o[(i+1)%o.length].k;gsRefresh();return true;
+  }
+  return false;
+}
+function gsChips(k){$$('#gsChips .gs-ch').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});}
+// resumo para quem usa leitor de tela: o cartão de prévia ou a contagem de resultados
+function gsStatus(l,vazio){
+  const st=$('#gsSt');if(!st)return;
+  const cap=$$('.gs-cap-h,.gs-caprow',l);
+  if(vazio)st.textContent='';
+  else if(cap.length)st.textContent=cap.map(e=>e.classList.contains('gs-caprow')?[...e.children].map(c=>c.textContent.trim()).join(': '):e.textContent.trim()).join('. ');
+  else{const n=$$('.gs-i',l).length;st.textContent=n?n+(n===1?' resultado':' resultados'):'Nenhum resultado';}
+}
 function openGSearch(){
-  flushNote();GS_IDX=null;GS_SEL=0;
-  openModal(modalHead('Buscar em tudo')+'<div class="sbox" style="max-width:none">'+ic('search',15)+'<input id="gsq" type="search" autocomplete="off" placeholder="Procurar em todo o site…" aria-label="Buscar em todo o site"></div><div id="gsList" class="cite-list gs-list">'+gsResultsHTML('')+'</div>',true);
+  flushNote();GS_IDX=null;GS_SEL=-1;GS_PEND=false;GS_PAYSEL='';GS_Q=null;
+  openModal(modalHead('Buscar em tudo')+'<div class="sbox gs-sbox">'+ic('search',15)+'<input id="gsq" type="search" autocomplete="off" enterkeyhint="go" placeholder="Procurar em todo o site…" aria-label="Buscar em todo o site"></div>'+
+    '<div class="gs-chips" id="gsChips" role="group" aria-label="Atalhos de ação rápida">'+GS_AT.map(a=>'<button type="button" class="chip gs-ch" data-a="gs-atalho" data-k="'+a[0]+'" aria-pressed="false"><span class="gs-k">'+a[0]+':</span> '+a[2]+'</button>').join('')+'</div>'+
+    '<div id="gsList" class="cite-list gs-list">'+gsResultsHTML('')+'</div><p id="gsSt" class="gs-st" role="status"></p>'+
+    '<p class="gs-keys"><span><kbd>↑</kbd><kbd>↓</kbd>escolher</span><span><kbd>Enter</kbd>confirmar</span><span><kbd>Tab</kbd>completar o atalho</span><span><kbd>Esc</kbd>fechar</span></p>',true);
   setTimeout(()=>{const i=$('#gsq');if(i)i.focus();},40);
 }
-function gsRefresh(){const l=$('#gsList'),i=$('#gsq');if(l&&i){GS_SEL=0;if(/^\+[te](\s|$)/i.test(i.value)){GS_IDX=[];l.innerHTML=capPreviewHTML(i.value);return;}l.innerHTML=gsResultsHTML(i.value);}}
+function gsRefresh(){
+  const l=$('#gsList'),i=$('#gsq');if(!l||!i)return;
+  GS_PEND=false;const a=gsAtalho(i.value),vazio=!a&&!i.value.trim();
+  if(!a||a.k!=='g')GS_PAYSEL='';
+  GS_SEL=vazio||(a&&a.k!=='q')?-1:0;
+  l.innerHTML=a?gsAtalhoHTML(a):gsResultsHTML(i.value);
+  gsChips(a?a.k:'');gsStatus(l,vazio);
+}
 function gsMove(d){
   const items=$$('#gsList .gs-i');if(!items.length)return;
-  GS_SEL=(GS_SEL+d+items.length)%items.length;items.forEach((e,i)=>e.classList.toggle('sel',i===GS_SEL));
+  GS_SEL=GS_SEL<0?(d>0?0:items.length-1):(GS_SEL+d+items.length)%items.length;
+  items.forEach((e,i)=>e.classList.toggle('sel',i===GS_SEL));
   items[GS_SEL].scrollIntoView({block:'nearest'});
 }
 function gsOpen(it){
   if(!it)return;closeModal();
   if(it.k==='tab'){ACT['tab-go']({dataset:{v:it.id}});return;}
+  if(it.k==='acao'){ACT['trl-open']({dataset:{}});return;}
   if(it.k==='recipe'){ACT['rc-open']({dataset:{id:it.id}});return;}
   if(it.k==='rm'){ACT['rm-open']({dataset:{id:it.id}});return;}
   if(it.k==='habit'){ACT['tab-go']({dataset:{v:'habitos'}});return;}
@@ -10876,14 +11157,19 @@ function gsOpen(it){
   if(it.k==='foco'){UI.tab='assuntos';renderTabs();renderMain();ACT['ft-open']({dataset:{id:it.id}});return;}
   openRef(it.k+':'+it.id);
 }
-ON.input(e=>{if(e.target&&e.target.id==='gsq'){clearTimeout(GS_TIMER);GS_TIMER=setTimeout(gsRefresh,e.isTrusted===false?0:120);}});
+ON.input(e=>{if(e.target&&e.target.id==='gsq'){GS_PEND=true;clearTimeout(GS_TIMER);GS_TIMER=setTimeout(gsRefresh,e.isTrusted===false?0:120);}});
 ON.keydown(e=>{
   const inp=e.target&&e.target.id==='gsq';
   if(inp){
+    const a=gsAtalho(e.target.value);
     if(e.key==='ArrowDown'){e.preventDefault();gsMove(1);}
     else if(e.key==='ArrowUp'){e.preventDefault();gsMove(-1);}
-    else if(e.key==='Enter'&&/^\+[te](\s|$)/i.test(e.target.value)){e.preventDefault();clearTimeout(GS_TIMER);capCommit(e.target.value);}
-    else if(e.key==='Enter'){e.preventDefault();clearTimeout(GS_TIMER);gsRefresh();const b=$$('#gsList .gs-i')[GS_SEL];if(b)gsOpen(GS_IDX[Number(b.dataset.i)]);}
+    else if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(gsTab(e,a))e.preventDefault();}
+    else if(e.key==='Enter'&&!e.isComposing){
+      e.preventDefault();clearTimeout(GS_TIMER);
+      if(a&&a.k!=='q')gsAtalhoCommit(a,e);
+      else{if(GS_PEND)gsRefresh();const b=$$('#gsList .gs-i')[GS_SEL];if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b,e);}
+    }
     return;
   }
   const ed=e.target&&(e.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
@@ -10898,7 +11184,16 @@ Object.assign(ACT,{
   'more-do'(el){const x=el.dataset.x;closeModal();if(ACT[x])ACT[x]({dataset:{}});},
   'theme-cycle'(){flushNote();const o=['auto','light','dark'],c=(S.prefs.theme==='dark'||S.prefs.theme==='light')?S.prefs.theme:'auto';S.prefs.theme=o[(o.indexOf(c)+1)%3];save();applyLook();toast(MSG.tema());},
   'contrast-toggle'(){S.prefs.contrast=S.prefs.contrast==='high'?'':'high';save();applyLook();toast(MSG.altoContraste());},
-  'gs-go'(el){gsOpen(GS_IDX&&GS_IDX[Number(el.dataset.i)]);}
+  'gs-go'(el){gsOpen(GS_IDX&&GS_IDX[Number(el.dataset.i)]);},
+  'gs-atalho'(el){gsAtalhoPut(el.dataset.k);},
+  'gs-confirmar'(el,e){const i=$('#gsq'),a=i&&gsAtalho(i.value);if(a)gsAtalhoCommit(a,e);},
+  'gs-pagar'(el){GS_PAYSEL=el.dataset.k;gsRefresh();const i=$('#gsq');if(i)i.focus();},
+  'gs-questao'(el,e){
+    const id=el.dataset.id,q=noteById(id);
+    if(e&&e.shiftKey&&!(q&&qReady(q))){toast(MSG.questaoSemAlternativas);return;}
+    closeModal();
+    if(e&&e.shiftKey)qtStartIds([id]);else openRef('note:'+id);
+  }
 });
 
 function citeItems(){
@@ -11903,9 +12198,9 @@ const SPEND_DEF=['Saúde','Alimentação','Mercado','Locomoção','Assinatura','
 const spendCats=()=>{const o=[];SPEND_DEF.concat(S.fin.spendCats||[],S.fin.spends.map(s=>s.cat)).forEach(c=>{if(c&&o.indexOf(c)<0)o.push(c);});return o;};
 const MES_L=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const spendHow=s=>s.pay==='credit'?'Crédito | '+((S.fin.cards.find(c=>c.id===s.card)||{}).name||'cartão')+(s.n>1?' | '+s.n+'x de '+money(s.amount/s.n):''):'Débito | '+(accName(s.acc)||'conta');
-function openSpendForm(id){
+function openSpendForm(id,pre){
   const F=S.fin,e0=id?F.spends.find(x=>x.id===id):null,last=S.prefs.finLast||{};
-  const d=Object.assign({date:todayISO(),pay:last.pay||(F.cards.length?'credit':'debit'),card:last.card||'',acc:last.acc||'',n:1,cat:'',desc:'',amount:''},e0||{});
+  const d=Object.assign({date:todayISO(),pay:last.pay||(F.cards.length?'credit':'debit'),card:last.card||'',acc:last.acc||'',n:1,cat:'',desc:'',amount:''},e0||{},pre||{});
   if(!F.cards.some(c=>c.id===d.card))d.card=(F.cards[0]||{}).id||'';
   if(!F.accounts.some(a=>a.id===d.acc))d.acc=(F.accounts[0]||{}).id||'';
   if(d.pay==='credit'&&!F.cards.length)d.pay='debit';
