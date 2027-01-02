@@ -207,10 +207,13 @@ const menuLugar = async (pg, nome) => {
     await enviar(pg, await desenhar(pg, 'ruido')); await esperaPrevia(pg);
     const mr = await medida(pg);
     R.ok('uma imagem que quase não comprime (ruído colorido) encolhe (128, 96 ou 64 px) até caber em 40 mil caracteres', [128, 96, 64].includes(mr.w) && mr.w === mr.h && mr.chars <= 40000, JSON.stringify(mr));
-    // duas imagens em seguida: vale a última
-    await enviar(pg, anel); await enviar(pg, await desenhar(pg, 'transparente')); await pg.waitForTimeout(1200);
+    // duas imagens em seguida: vale a última, mesmo quando a primeira é a que termina por último (aqui ela é atrasada de propósito, senão
+    // a ordem de chegada costuma coincidir com a de envio e o teste não distingue "vale a última" de "vale a que terminar por último")
+    await pg.evaluate(() => { window.__sprOrig = spriteFromFile; let n = 0; spriteFromFile = (f, k) => { const primeira = n++ === 0; return window.__sprOrig(f, k).then((r) => (primeira ? new Promise((ok) => setTimeout(() => ok(r), 900)) : r)); }; });
+    await enviar(pg, anel); await enviar(pg, await desenhar(pg, 'transparente')); await pg.waitForTimeout(1800);
     const mu = await medida(pg);
-    R.ok('se a pessoa troca de imagem enquanto a anterior ainda é processada, vale a última (a do círculo, sem furo)', mu.centro === 255, JSON.stringify(mu));
+    await pg.evaluate(() => { spriteFromFile = window.__sprOrig; });
+    R.ok('se a pessoa troca de imagem enquanto a anterior ainda é processada, vale a última (a do círculo, sem furo), mesmo que a primeira termine depois', mu.centro === 255, JSON.stringify(mu));
     await pg.click('#fSpr .sprpick[data-v=""]'); await pg.waitForTimeout(300);
 
     // a imagem enviada volta ao automático
@@ -287,9 +290,15 @@ const menuLugar = async (pg, nome) => {
     await pg.waitForTimeout(450); await pg.screenshot({ path: path.join(SAIDA, 'pr16', 'sprite-janela-celular.png') });
     await pg.tap('#fSpr [data-a="sprite-browse"]').catch(() => {});
     await enviar(pg, await desenhar(pg, 'anel')); await esperaPrevia(pg);
-    await pg.locator('#sprUse').scrollIntoViewIfNeeded(); await pg.waitForTimeout(200);
-    const u = await pg.evaluate(() => { const r = document.querySelector('#sprUse').getBoundingClientRect(); return { visivel: r.top >= 0 && r.bottom <= innerHeight, alto: r.height }; });
-    R.ok('no celular o botão "Usar esta imagem" aparece inteiro na tela e tem ao menos 40 px de altura', u.visivel && u.alto >= 40, JSON.stringify(u));
+    await pg.locator('#sprUse').scrollIntoViewIfNeeded(); await pg.waitForTimeout(300);
+    // "inteiro na tela" como o navegador entende (IntersectionObserver: conta o corte da própria janela que rola e o da tela); os números
+    // entram no detalhe para o caso de falhar
+    const u = await pg.evaluate(() => new Promise((ok) => {
+      const b = document.querySelector('#sprUse'), r = b.getBoundingClientRect(), sh = document.querySelector('#sheet'), s = sh.getBoundingClientRect(), vv = window.visualViewport;
+      const io = new IntersectionObserver((es) => { io.disconnect(); ok({ ratio: es[es.length - 1].intersectionRatio, alto: r.height, botao: [r.top, r.bottom].map(Math.round), janela: [s.top, s.bottom].map(Math.round), rolagem: [sh.scrollTop, sh.scrollHeight, sh.clientHeight], tela: [innerWidth, innerHeight, document.documentElement.clientHeight], visual: vv ? [vv.width, vv.height, vv.scale, vv.offsetTop] : null }); }, { threshold: [0, 1] });
+      io.observe(b);
+    }));
+    R.ok('no celular o botão "Usar esta imagem" aparece inteiro na tela e tem ao menos 40 px de altura', u.ratio >= 0.99 && u.alto >= 40, JSON.stringify(u));
     await pg.tap('#sprUse'); await pg.waitForTimeout(500);
     const cel = await rosto(pg, 'Carteira');
     R.ok('no celular, tocar em "Usar esta imagem" guarda o sprite e a linha o mostra', /^data:image/.test(cel.src) && cel.w === 128, JSON.stringify(cel).slice(0, 120));
