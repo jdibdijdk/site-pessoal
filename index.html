@@ -2213,6 +2213,11 @@ html[data-theme="dark"] .fpill{color:color-mix(in srgb,var(--fc) 50%,var(--c-bra
 .ftarea{margin-bottom:22px}.fth{display:flex;align-items:center;gap:10px;margin:0 0 6px}
 .ftfo{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}.ftfo .ic{color:var(--mut)}.ftmod.ftfo{width:100%;padding:4px 0}.ftmod .count{margin-left:2px}.ftmod{display:flex;align-items:center;gap:6px;font-size:var(--fs-12);font-weight:600;color:var(--mut);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.04em}
 .ftlist{display:flex;flex-direction:column}
+.ftmodrow{display:flex;align-items:center;gap:4px;margin:10px 0 2px}.ftmodrow .ftmod{flex:1;min-width:0;width:auto;margin:0}
+/* trocar o ícone: o botão aparece ao passar o mouse ou ao focar; no toque (sem hover) fica sempre à vista */
+.ftic{flex:none;opacity:0;transition:opacity var(--t-fast)}
+.fth:hover .ftic,.ftmodrow:hover .ftic,.ftic:focus-visible{opacity:1}
+@media (hover:none){.ftic{opacity:.7}}
 .ftrow{display:grid;grid-template-columns:minmax(0,1fr) auto 80px;gap:12px;align-items:center;border:0;border-bottom:1px solid var(--line2);background:none;padding:6px 4px;text-align:left;font-size:var(--fs-13)}
 .ftrow:hover{background:var(--soft)}
 .ftn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4858,6 +4863,10 @@ function focoHolders(st){
   (st.courses||[]).forEach(c=>{if(c)w(c.mods);});
   return out;
 }
+/* Ícone válido: um nome da biblioteca (ICONS) ou um emoji guardado como "e:🫀". */
+function icoVal(v){return typeof v==='string'&&(Object.prototype.hasOwnProperty.call(ICONS,v)||/^e:.{1,8}$/.test(v));}
+/* Ícones que a pessoa escolheu para as subáreas dos focos (S.prefs.modIcons): só chaves "área|módulo" com ícone válido */
+function modIconsLimpos(m){const o={};if(m&&typeof m==='object'&&!Array.isArray(m))Object.keys(m).slice(0,2000).forEach(k=>{if(k.indexOf('|')>0&&icoVal(m[k]))o[k]=m[k];});return o;}
 /* Áreas com o mesmo nome viram uma só. O "Alinhar ao MedFisher" já criou uma área nova para cada foco (centenas de "Cirurgia"): focos, síndromes, vínculos e dobras passam para a primeira da lista, e focos repetidos na mesma subárea também viram um só (fica o que tem mais vínculos). */
 function areasDedup(st){
   const first={},amap={};
@@ -4871,6 +4880,8 @@ function areasDedup(st){
   H.forEach(o=>{if(!Array.isArray(o.focoIds))return;o.focoIds=o.focoIds.map(x=>{if(typeof x!=='string'||x.indexOf('mod:')!==0)return x;const q=x.slice(4).split('|');return amap[q[0]]?'mod:'+[amap[q[0]]].concat(q.slice(1)).join('|'):x;});});
   const fold=st.prefs&&st.prefs.ftFold;
   if(fold&&typeof fold==='object'){const nf={};Object.keys(fold).forEach(k=>{const m=/^([am]):([^|]+)(.*)$/.exec(k);nf[m&&amap[m[2]]?m[1]+':'+amap[m[2]]+m[3]:k]=fold[k];});st.prefs.ftFold=nf;}
+  const mic=st.prefs&&st.prefs.modIcons;
+  if(mic&&typeof mic==='object'){const ni={};Object.keys(mic).forEach(k=>{const i=k.indexOf('|'),n=amap[k.slice(0,i)]?amap[k.slice(0,i)]+k.slice(i):k;if(n===k||!(n in mic))ni[n]=mic[k];});st.prefs.modIcons=ni;}
   const refs={},keep={},fmap={};
   H.forEach(o=>{if(Array.isArray(o.focoIds))o.focoIds.forEach(i=>{refs[i]=(refs[i]||0)+1;});});
   (st.focos||[]).forEach(f=>{
@@ -4933,6 +4944,7 @@ function normalize(o){
   st.tasks.forEach(t=>{t.group=String(t.group||'');t.subs=(Array.isArray(t.subs)?t.subs:[]).filter(x=>x&&x.t).map(x=>({id:x.id||uid(),t:String(x.t),done:!!x.done,doneAt:x.doneAt||0}));});
   const pmx=st.prefs.pomo; // subtarefas do Pomodoro de uma tarefa passam a ser as da própria tarefa
   if(pmx&&pmx.subs&&typeof pmx.subs==='object')Object.keys(pmx.subs).forEach(k=>{const t=st.tasks.find(x=>x.id===k);if(t&&Array.isArray(pmx.subs[k])){pmx.subs[k].forEach(x=>{if(x&&x.t&&!t.subs.some(y=>y.id===x.id))t.subs.push({id:x.id||uid(),t:String(x.t),done:!!x.done,doneAt:x.doneAt||0});});delete pmx.subs[k];}});
+  if(st.prefs.modIcons!==undefined){const mi=modIconsLimpos(st.prefs.modIcons);if(Object.keys(mi).length)st.prefs.modIcons=mi;else delete st.prefs.modIcons;}
   return areasDedup(st);
 }
 
@@ -7232,9 +7244,9 @@ function iconGridHTML(st,def,q){
   });
   return out||'<span class="muted small">Nenhum ícone encontrado.</span>';
 }
-function iconPickHTML(cur,def){
-  const emo=/^e:/.test(cur||'')?String(cur).slice(2):'';
-  return '<div class="f icopick" data-def="'+esc(def)+'"><span>Ícone <small>opcional: sem escolher, segue o módulo</small></span><input type="hidden" name="icon" value="'+esc(cur||'')+'"><input type="search" class="icoq" placeholder="Buscar ícone" autocomplete="off">'+
+function iconPickHTML(cur,def,dica){
+  const emo=/^e:/.test(cur||'')?String(cur).slice(2):'',dc=dica===undefined?'opcional: sem escolher, segue o módulo':dica;
+  return '<div class="f icopick" data-def="'+esc(def)+'"><span>Ícone'+(dc?' <small>'+esc(dc)+'</small>':'')+'</span><input type="hidden" name="icon" value="'+esc(cur||'')+'"><input type="search" class="icoq" placeholder="Buscar ícone" autocomplete="off">'+
     '<div class="icotabs">'+ICON_SETS.map(g=>'<button type="button" data-g="'+g[0]+'" class="'+(UI.icoTab===g[0]?'on':'')+'">'+g[0]+'</button>').join('')+'</div><div class="icons icogrid">'+iconGridHTML({icon:cur||''},def,'')+'</div>'+
     '<label class="f"><small>ou um emoji</small><input class="icoemo" maxlength="8" value="'+esc(emo)+'" style="max-width:120px" autocomplete="off"></label></div>';
 }
@@ -24074,9 +24086,13 @@ function focoExpand(raw){
   return out;
 }
 const focoIdsOf=o=>focoExpand(Array.isArray(o&&o.focoIds)?o.focoIds:[]);
+/* Ícone da subárea (o "módulo" dos focos): vale o que a pessoa escolheu (S.prefs.modIcons, chave "área|módulo"); sem escolha, o do nome (MOD_ICO). */
+const modIconPick=(area,mod)=>{const v=((S.prefs||{}).modIcons||{})[area+'|'+mod];return icoVal(v)?v:'';};
+const modIconAuto=mod=>{const m=MOD_ICO.find(x=>mod!=='Princípios'&&x[0].test(mod));return m?m[1]:'';};
+const modIcon=(area,mod)=>modIconPick(area,mod)||modIconAuto(mod);
 function focoStyle(f){
-  const ar=areaById(f.area)||{name:'',icon:'tag',color:'#5B6B85'},m=MOD_ICO.find(x=>f.mod!=='Princípios'&&x[0].test(f.mod));
-  return {icon:f.icon||(m?m[1]:ar.icon),color:ar.color,area:ar};
+  const ar=areaById(f.area)||{name:'',icon:'tag',color:'#5B6B85'};
+  return {icon:f.icon||modIcon(f.area,f.mod)||ar.icon,color:ar.color,area:ar};
 }
 function focoPill(f,short){
   if(!f)return '';const st=focoStyle(f),path=f.pseudo?[st.area.name,f.mod+' (toda a subárea)']:[st.area.name,f.mod,f.name],txt=short?(f.pseudo?f.mod+' (subárea)':f.name):path.join(' › ');
@@ -24353,11 +24369,12 @@ function renderAssuntos(){
     const fs=list.filter(f=>f.area===a.id);if(!fs.length)return;
     const mods={};fs.forEach(f=>{(mods[f.mod]=mods[f.mod]||[]).push(f);});
     const aK='a:'+a.id,aClosed=isF(aK);
-    h+='<section class="ftarea"><h3 class="fth" style="--fc:'+esc(a.color)+'"><button class="ftfo" data-a="as-fold" data-k="'+esc(aK)+'" aria-expanded="'+!aClosed+'" title="'+(aClosed?'Expandir':'Recolher')+'">'+ic(aClosed?'chevR':'chevD',16)+'<span class="fpill big">'+ic(a.icon,18)+'<span>'+esc(a.name)+'</span></span></button><span class="muted small">'+fs.length+'</span>'+(function(){const am=mfStatOf(fs.reduce((x,f)=>x.concat(mfFocoList(f)),[]));return am.pct!=null?'<span class="muted small">acerto '+am.pct+'% no banco</span>':'';})()+'</h3>';
+    h+='<section class="ftarea"><h3 class="fth" style="--fc:'+esc(a.color)+'"><button class="ftfo" data-a="as-fold" data-k="'+esc(aK)+'" aria-expanded="'+!aClosed+'" title="'+(aClosed?'Expandir':'Recolher')+'">'+ic(aClosed?'chevR':'chevD',16)+'<span class="fpill big">'+icoHTML(a.icon,18)+'<span>'+esc(a.name)+'</span></span></button><span class="muted small">'+fs.length+'</span>'+(function(){const am=mfStatOf(fs.reduce((x,f)=>x.concat(mfFocoList(f)),[]));return am.pct!=null?'<span class="muted small">acerto '+am.pct+'% no banco</span>':'';})()+'<button class="icon-btn sm ftic" data-a="ar-icon" data-id="'+esc(a.id)+'" aria-label="Mudar o ícone de '+esc(a.name)+'" title="Mudar o ícone">'+ic('edit',13)+'</button></h3>';
     Object.keys(mods).sort((x,y)=>{if(x==='Princípios')return -1;if(y==='Princípios')return 1;const o=mfModOrder(a),i=o.indexOf(x),j=o.indexOf(y);if(i>=0&&j>=0)return i-j;if(i>=0)return -1;if(j>=0)return 1;return x.localeCompare(y,'pt-BR');}).forEach(m=>{
       if(aClosed)return;
-      const ms=MOD_ICO.find(x=>m!=='Princípios'&&x[0].test(m)),mK='m:'+a.id+'|'+m,mClosed=isF(mK);
-      h+='<button class="ftmod ftfo" data-a="as-fold" data-k="'+esc(mK)+'" aria-expanded="'+!mClosed+'">'+ic(mClosed?'chevR':'chevD',13)+(ms?ic(ms[1],14):'')+'<span>'+esc(m)+'</span><span class="count">'+mods[m].length+'</span></button>'+(mClosed?'':'<div class="ftlist">')+(mClosed?'':mods[m].sort((x,y)=>x.name.localeCompare(y.name,'pt-BR')).map(f=>{
+      const mi=modIcon(a.id,m),mK='m:'+a.id+'|'+m,mClosed=isF(mK);
+      h+='<div class="ftmodrow"><button class="ftmod ftfo" data-a="as-fold" data-k="'+esc(mK)+'" aria-expanded="'+!mClosed+'">'+ic(mClosed?'chevR':'chevD',13)+(mi?icoHTML(mi,14):'')+'<span>'+esc(m)+'</span><span class="count">'+mods[m].length+'</span></button>'+
+        '<button class="icon-btn sm ftic" data-a="sub-icon" data-ar="'+esc(a.id)+'" data-m="'+esc(m)+'" aria-label="Mudar o ícone de '+esc(m)+'" title="Mudar o ícone">'+ic('edit',12)+'</button></div>'+(mClosed?'':'<div class="ftlist">')+(mClosed?'':mods[m].sort((x,y)=>x.name.localeCompare(y.name,'pt-BR')).map(f=>{
         const p=focoProg(f);
         return '<button class="ftrow" data-a="ft-open" data-id="'+f.id+'"><span class="ftn">'+esc(f.name)+'</span>'+(p.any?'<span class="ftm">'+(p.ttot?ic('tasks',12)+p.tdone+'/'+p.ttot:'')+(p.etot?ic('calendar',12)+p.edone+'/'+p.etot:'')+(p.L.notes.length?ic('note',12)+p.L.notes.length:'')+(p.L.files.length?ic('file',12)+p.L.files.length:'')+'</span>'+(p.mf.pct!=null?'<span class="ftm acc" title="Acerto no banco MedFisher">'+p.mf.pct+'% acerto</span>':'')+'<span class="ftbar"><i style="width:'+p.pct+'%"></i></span>':'<span class="ftm"></span><span></span>')+'</button>';
       }).join(''))+(mClosed?'':'</div>');
@@ -24446,7 +24463,7 @@ Object.assign(ACT,{
   'n-goto'(el){closeModal();UI.tab='notas';UI.nsub='notas';UI.nview={type:el.dataset.k==='doc'?'doc':el.dataset.k,id:el.dataset.id,edit:false};if(el.dataset.k==='doc'){UI.tab='docs';UI.nview=null;renderTabs();renderMain();openDocView(el.dataset.id);return;}renderTabs();renderMain();window.scrollTo(0,0);},
   'ar-manage'(){
     openModal('<div class="form">'+modalHead('Grandes áreas')+
-      (S.areas||[]).map(a=>'<div class="nkrow"><span class="fpill" style="--fc:'+esc(a.color)+'">'+ic(a.icon,14)+'<span>'+esc(a.name)+'</span></span><span class="sp"></span><button class="icon-btn sm" data-a="ar-edit" data-id="'+a.id+'" aria-label="Editar">'+ic('edit',14)+'</button></div>').join('')+
+      (S.areas||[]).map(a=>'<div class="nkrow"><span class="fpill" style="--fc:'+esc(a.color)+'">'+icoHTML(a.icon,14)+'<span>'+esc(a.name)+'</span></span><span class="sp"></span><button class="icon-btn sm" data-a="ar-edit" data-id="'+a.id+'" aria-label="Editar">'+ic('edit',14)+'</button></div>').join('')+
       '<div class="ff"><button class="btn" data-a="ar-edit" data-id="">'+ic('plus',14)+' Nova área</button></div></div>');
   },
   'ar-edit'(el){
@@ -24460,8 +24477,25 @@ Object.assign(ACT,{
     $('#fArea').addEventListener('submit',e=>{e.preventDefault();const E=e.target.elements,ic0=E.icon.value||'tag',d={name:E.name.value.trim(),icon:ic0,color:E.color.value};if(!d.name)return;
       if((S.areas||[]).some(x=>x!==a&&norm(x.name).trim()===norm(d.name).trim())){toast(MSG.jaExisteAreaEsse);return;}
       if(a)Object.assign(a,d);else S.areas.push(Object.assign({id:uid()},d));commit('closeModal');});
-  }
+  },
+  'ar-icon'(el){iconeFocoDlg(el.dataset.id,null);},
+  'sub-icon'(el){iconeFocoDlg(el.dataset.ar,el.dataset.m);},
+  'sub-padrao'(el){const m=S.prefs.modIcons;if(m){delete m[el.dataset.ar+'|'+el.dataset.m];if(!Object.keys(m).length)delete S.prefs.modIcons;}commit('closeModal');}
 });
+/* Mudar o ícone de uma grande área (S.areas[].icon) ou de uma subárea (S.prefs.modIcons["área|módulo"]); a subárea sem escolha segue o nome do módulo */
+function iconeFocoDlg(areaId,mod){
+  const a=areaById(areaId);if(!a)return;
+  const sub=mod!=null,pick=sub?modIconPick(a.id,mod):a.icon,def=sub?modIconAuto(mod):'tag';
+  UI.icoTab=UI.icoTab||ICON_SETS[0][0];
+  openModal('<form id="fIcoFoco" class="form">'+modalHead(esc((sub?'Ícone da subárea ':'Ícone da área ')+(sub?mod:a.name)))+
+    iconPickHTML(pick,def,sub?'opcional: sem escolher, segue o nome da subárea':'')+
+    '<div class="ff">'+(sub&&pick?'<button type="button" class="btn" data-a="sub-padrao" data-ar="'+esc(a.id)+'" data-m="'+esc(mod)+'">Voltar ao padrão</button>':'')+'<span class="sp"></span><button type="button" class="btn" data-a="modal-close">Cancelar</button><button class="btn primary">Salvar</button></div></form>');
+  iconPickBind($('#fIcoFoco'));
+  $('#fIcoFoco').addEventListener('submit',e=>{e.preventDefault();const v=e.target.elements.icon.value||'';
+    if(sub){const m=S.prefs.modIcons=S.prefs.modIcons||{},k=a.id+'|'+mod;if(v&&icoVal(v))m[k]=v;else delete m[k];if(!Object.keys(m).length)delete S.prefs.modIcons;}
+    else a.icon=icoVal(v)?v:'tag';
+    commit('closeModal');});
+}
 /* ----- Diário: o que fiz no dia, por alto ----- */
 const diaryOf=d=>((S.diary||{})[d]||{}).text||'';
 function diaryBoxHTML(d){
