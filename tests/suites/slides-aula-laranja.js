@@ -199,6 +199,15 @@ const itensTxt = (s) => s.itens.map((i) => txtRuns(i.r || i));
       // títulos: uma linha em maiúsculas; encolhe até 17 pt e só então corta
       const tits = await pg.evaluate(() => ({ curto: slTitulo('Definição'), medio: slTitulo('Um título de slide bem mais comprido do que o normal para caber'), longo: slTitulo('Um título de seção muito muito longo que passa de uma linha no slide inteiro e precisa encolher ou cortar de qualquer jeito'), larg: slLarg(slTitulo('Um título de seção muito muito longo que passa de uma linha no slide inteiro e precisa encolher ou cortar de qualquer jeito').t, 't', slTitulo('Um título de seção muito muito longo que passa de uma linha no slide inteiro e precisa encolher ou cortar de qualquer jeito').tam) }));
       R.ok('título de slide: maiúsculas em 25,2 pt quando cabe; encolhe até 17 pt quando é grande; passando disso, corta com "…" e nunca passa da largura', tits.curto.t === 'DEFINIÇÃO' && tits.curto.tam === 25.2 && tits.medio.tam < 25.2 && tits.medio.tam >= 17 && !tits.medio.t.endsWith('…') && tits.longo.tam === 17 && tits.longo.t.endsWith('…') && tits.larg * 1.02 <= 572, JSON.stringify(tits));
+      // tamanho do texto: uma ideia sozinha e longa fica em 14 pt se cabe, em 12 pt se só assim cabe e em 11 pt quando é bem grande
+      const ideiaLonga = (n) => Array.from({ length: n }, (_, k) => ['cardíaca', 'pressão', 'volume', 'sistólica', 'débito', 'ventrículo', 'perfusão'][k % 7]).join(' ');
+      const tams = [];
+      for (const n of [100, 145, 190]) tams.push((await conv(pg, '<h2>Tema</h2><ul><li>' + ideiaLonga(n) + '</li></ul>')).slides.filter((x) => x.t === 'texto').map((x) => x.tam).join('/'));
+      R.ok('tamanho do texto: uma ideia longa fica em 14 pt se cabe, em 12 pt se só assim cabe e em 11 pt quando é bem grande (um slide em cada caso)', tams.join('|') === '14|12|11', tams.join('|'));
+      // "Pontos-chave": até 5 itens viram cartões; com 6 ou mais segue como lista ✓
+      const pk = async (n) => (await conv(pg, '<h2>Pontos-chave</h2><ul>' + Array.from({ length: n }, (_, k) => '<li>Ponto ' + (k + 1) + '</li>').join('') + '</ul>')).slides.map((x) => x.t).join();
+      const [p5, p6, p9] = [await pk(5), await pk(6), await pk(9)];
+      R.ok('"Pontos-chave" com até 5 itens vira cartões numerados; com 6 ou mais segue como lista ✓ em slides de texto', p5 === 'capa,pontos' && /texto/.test(p6) && !/pontos/.test(p6) && !/pontos/.test(p9), [p5, p6, p9].join(' | '));
       // capa: título grande encolhe até 36 pt e fica em, no máximo, 2 linhas
       const capaGrande = await conv(pg, '<p>x</p>', { title: 'Título extremamente longo de uma nota de estudo que continua por muitas palavras para testar o encolhimento da capa e o corte com reticências quando isso for necessário de verdade' });
       const capaArq = await arquivo(pg, '<p>x</p>', { title: 'Título extremamente longo de uma nota de estudo que continua por muitas palavras para testar o encolhimento da capa e o corte com reticências quando isso for necessário de verdade' });
@@ -210,6 +219,12 @@ const itensTxt = (s) => s.itens.map((i) => txtRuns(i.r || i));
       const div = await arquivo(pg, '<h1>Nota</h1><h1>' + longo + '</h1><p>x</p><h1>Outro</h1><p>y</p>');
       const dv = div.slides.find((x) => x.layout === '1.2. Divisor de seção'), dLin = await pg.evaluate(([t, tam]) => slLin([{ t: t }], 640, tam, 't'), [dv.textos[0], dv.sz0]);
       R.ok('o divisor numerado com título gigante fica em até 2 linhas (fonte dos títulos) e entre 32 e 44 pt', dLin <= 2 && dv.sz0 >= 32 && dv.sz0 <= 44 && dv.textos[0].endsWith('…'), JSON.stringify({ linhas: dLin, pt: dv.sz0, t: dv.textos[0] }));
+      // a medida dos títulos é a da fonte dos títulos (Roboto Condensed Black, mais estreita que a do texto): o que cabe em 2 linhas nela não é cortado
+      const medio = 'Abordagem ST hipertensão coronariana ST tratamento diagnóstico';
+      const dmed = await arquivo(pg, '<h1>Nota</h1><h1>' + medio + '</h1><p>x</p><h1>Outro</h1><p>y</p>');
+      const dmv = dmed.slides.find((x) => x.layout === '1.2. Divisor de seção');
+      const lm = await pg.evaluate((t) => [slLin([{ t: t }], 640, 32, 't'), slLin([{ t: t }], 640, 32)], medio.toUpperCase());
+      R.ok('divisor com título que cabe em 2 linhas na fonte dos títulos (e passaria de 2 na do texto) sai inteiro, em 32 pt e sem "…"', lm[0] === 2 && lm[1] === 3 && dmv.textos[0] === medio.toUpperCase() && dmv.sz0 === 32, JSON.stringify({ linhas: lm, t: dmv.textos[0], pt: dmv.sz0 }));
       const lin = await pg.evaluate(() => ({ longa: slLin([{ t: 'A'.repeat(400) }], 636, 14), normal: slLin([{ t: 'duas palavras' }], 636, 14) }));
       R.ok('uma palavra sem espaços maior que a caixa conta as linhas que ocupa quebrada por letras (400 letras em 636 pt: 4 ou mais), e texto curto continua em 1', lin.longa >= 4 && lin.normal === 1, JSON.stringify(lin));
       // caso clínico em modo SOAP: as seções S, O, A e P viram Título 2 (como já era), com uma frase por ideia
