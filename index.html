@@ -2494,6 +2494,7 @@ html[data-theme="dark"] .pgh{background:linear-gradient(180deg,#33200F,transpare
 
 .slmat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}.slmb{display:flex;align-items:center;gap:10px;padding:14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);font-size:var(--fs-14);text-align:left}
 .slmb i{width:22px;height:22px;border-radius:var(--r-xs);background:var(--c);flex:none}.slmb:hover{background:var(--soft);border-color:var(--c)}
+.slintro{margin:0} .slregras{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--mut);font-size:var(--fs-14)}
 
 .pgsugg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 8px;padding:8px 10px;border:1px dashed #FF8A3D;border-radius:var(--r-md);background:var(--soft);font-size:var(--fs-13)}
 .pgsugg .pgst{flex:1 1 220px;min-width:0;overflow-wrap:anywhere;color:var(--tx)}.pgsugg .pgst b{color:var(--c-laranja-txt)}.pgsugg .pgsi{display:inline-flex;width:16px;height:16px}
@@ -4064,6 +4065,7 @@ const MSG={
   naoConseguiUsarImagem:'Não consegui usar essa imagem.',
   naoEncontreiSlides:'Não encontrei slides.',
   naoEncontreiTextoSlides:'Não encontrei texto nos slides.',
+  notaSemTextoSlides:'Esta nota ainda não tem texto para virar slides.',
   naoConseguiInserirImagem:'Não consegui inserir a imagem.',
   naoConseguiUsarFoto:'Não consegui usar essa foto.',
   naoOuviNadaTente:'Não ouvi nada. Tente de novo.',
@@ -10024,7 +10026,7 @@ function noteViewHTML(n){
   const edit=UI.nview.edit,hasHide=!UI.nview.edit&&/class="nhide"/.test(n.html||''),isQ=n.type==='questao',isC=n.type==='caso',isF=n.type==='fluxo',isB=n.type==='bula';
   let h='<div class="nhead"><button class="btn sm ghost" data-a="n-back">'+ic('chevL',14)+(UI.noteReturn?' Voltar às Questões':' Notas')+'</button><span class="sp"></span>'+(hasHide?'<button class="btn sm" data-a="n-hide-all" data-v="show">'+ic('eye',14)+' Revelar tudo</button>':'')+(isC?'<button class="btn sm soapbtn '+(n.soapOn?'on':'')+'" data-a="soap-toggle" aria-pressed="'+(n.soapOn?'true':'false')+'" title="Mostra os campos S, O, A e P do caso">'+ic('layers',14)+' Modo SOAP</button>':'')+
     '<button class="btn sm ghost serifbtn '+(((S.prefs.noteFont||(S.prefs.noteSerif?'serif':'poppins'))!=='poppins')?'on':'')+'" data-a="n-serif" aria-pressed="'+(((S.prefs.noteFont||(S.prefs.noteSerif?'serif':'poppins'))!=='poppins')?'true':'false')+'" title="Escolher a fonte do texto das notas (Poppins, Averia, Averia Sans, Averia Gruesa, Serifada ou Montserrat)">'+ic('type',14)+' '+fName(fEff(nFont()))+'</button>'+
-    (isF||isQ?'':pgBtn('nota_cards','Flashcards',' data-id="'+n.id+'"')+(edit?'':'<button class="btn sm" data-a="n-slides" title="Gera um rascunho de apresentação com os títulos desta nota">'+ic('layers',14)+' Slides</button>'))+'<button class="icon-btn" data-a="n-pdf" title="Exportar esta nota em PDF" aria-label="Exportar em PDF">'+ic('download',18)+'</button>'+
+    (isF||isQ?'':pgBtn('nota_cards','Flashcards',' data-id="'+n.id+'"')+(edit?'':'<button class="btn sm" data-a="n-slides" title="Gera uma apresentação no modelo Aula Laranja a partir desta nota">'+ic('layers',14)+' Slides</button>'))+'<button class="icon-btn" data-a="n-pdf" title="Exportar esta nota em PDF" aria-label="Exportar em PDF">'+ic('download',18)+'</button>'+
     (edit?'<button class="btn sm primary" data-a="n-edit">'+ic('check',14)+' Concluir edição</button>':'<button class="icon-btn" data-a="n-edit" title="Editar" aria-label="Editar">'+ic('edit',19)+'</button>')+
     '<button class="icon-btn" data-a="n-del" title="Excluir" aria-label="Excluir">'+ic('trash',18)+'</button></div>';
   if(edit){
@@ -23923,64 +23925,379 @@ function zipWrite(map){ // sem compressão (STORE): simples e aceito por qualque
   return new Blob(parts.concat(cen,[end])).arrayBuffer();
 }
 const xmlEsc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-// estrutura da nota: título e lista de slides {title, bullets:[{t,l}]}
-function noteOutline(n){
+/* ----- Criar slides desta nota: modelo "Aula Laranja" (títulos em Roboto Condensed Black, texto em Averia) -----
+   A nota vira um rascunho em slides-templates/aula-laranja.pptx (tema, cores, fontes e os layouts do menu "Layout"). Tudo é automático:
+   capa, roteiro, divisores numerados, lista ✓ com poucas ideias por slide, esquema em etapas, tabela, pontos-chave e referências.
+   Os números (slide de 720 x 405 pt, linhas de 25 pt, limite de 397 pt) são os do modelo; as larguras das letras vêm da tabela SL_LG. */
+const SL_TPL='slides-templates/aula-laranja.pptx',SL_LIM=397;
+const SL_COR={preto:'tx1',papel:'bg1',cinza:'tx2',cinza_claro:'bg2',laranja:'accent1',pessego:'accent2',apoio:'accent3',esmaecido:'accent4',fonte:'accent5'};
+const SL_REC={14:32.3,12:24,11:20,10.4:28.6};
+/* largura de cada letra em milésimos do corpo: l Averia Sans Light, b Bold, i Light Italic, j Bold Italic, t Roboto Condensed Black */
+const SL_LG={c:" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜàáâãäçèéêëìíîïñòóôõöùúûüÿ“”‘’–—…•✓°±×≥≤→↑↓µºª§½¼¾²³¹αβγδΔμπσΩ≈≠",l:[289,278,354,615,542,768,640,215,338,337,452,515,246,410,248,406,570,387,529,526,559,530,543,499,543,542,257,257,506,530,504,470,821,622,593,589,638,543,521,631,643,301,445,603,510,800,668,661,571,678,601,550,540,638,591,864,591,560,578,372,409,373,499,528,318,500,531,461,533,491,361,535,530,252,257,503,258,781,532,516,534,531,389,448,359,531,479,708,480,494,472,361,270,364,517,609,608,609,610,604,589,541,541,541,540,288,289,293,290,658,667,666,666,668,665,642,642,643,642,502,502,503,501,500,480,507,507,507,505,257,256,263,261,535,534,533,535,535,530,538,538,538,536,498,393,390,237,234,517,737,674,423,562,391,542,504,562,562,562,562,562,541,396,383,494,788,781,827,382,383,317,562,562,562,562,562,562,562,562,562,562,562],b:[289,306,393,628,562,796,653,243,349,350,465,525,272,413,275,430,591,444,557,558,569,559,568,529,572,572,290,290,523,549,521,496,829,647,614,620,661,568,546,655,666,317,458,625,532,813,690,691,595,696,617,578,562,671,638,907,628,603,585,371,431,375,513,524,321,535,557,483,554,524,378,554,558,277,282,523,293,806,558,547,556,552,397,473,376,559,510,744,510,519,484,372,300,374,522,641,639,640,643,638,628,570,569,569,569,313,316,320,321,689,688,688,688,693,692,665,666,665,668,537,537,537,537,537,523,538,538,537,537,288,287,301,298,572,560,560,562,562,560,569,570,569,569,529,419,416,257,250,539,784,730,465,562,399,552,540,562,562,562,562,562,566,418,413,515,798,749,803,400,407,340,562,562,562,562,562,562,562,562,562,562,562],i:[289,293,358,604,553,753,670,228,344,348,438,546,257,388,258,390,579,429,529,529,543,529,545,507,541,544,278,275,544,585,541,465,842,616,571,604,638,552,534,641,669,303,384,587,508,816,684,695,548,718,573,552,546,664,609,900,598,560,579,358,394,359,544,516,329,523,523,451,527,483,342,532,521,265,263,482,262,766,526,516,524,522,369,439,351,527,475,708,464,489,457,361,290,366,516,635,635,630,635,630,621,558,557,555,556,286,288,292,292,698,711,711,711,711,711,673,673,673,673,524,524,524,525,526,470,472,472,472,473,253,254,263,265,527,515,515,515,515,514,525,525,525,525,482,385,393,243,252,531,800,713,444,562,352,551,546,562,562,562,562,562,533,383,386,487,829,812,868,395,391,329,562,562,562,562,562,562,562,562,562,562,562],j:[289,300,396,625,556,764,678,231,355,355,453,540,268,405,269,410,602,434,539,540,567,544,556,518,560,555,290,279,530,572,528,486,857,628,599,606,655,557,542,658,673,320,390,617,523,826,697,711,571,714,603,565,563,669,627,919,623,585,583,368,419,371,553,524,329,539,538,458,543,496,364,540,540,275,276,499,277,786,539,536,542,536,383,446,362,540,493,714,496,515,470,375,302,377,514,644,636,644,644,644,609,556,554,556,557,297,303,305,304,718,733,736,733,733,733,679,681,679,679,541,542,541,541,541,460,476,479,476,478,254,256,266,272,537,525,529,525,525,525,534,539,534,534,508,404,398,243,244,540,792,761,447,562,351,543,533,562,562,562,562,562,552,394,389,498,819,804,879,360,356,287,562,562,562,562,562,562,562,562,562,562,562],t:[230,265,317,513,511,643,596,154,325,323,465,464,270,421,303,310,511,511,511,511,511,511,511,511,511,511,292,279,448,516,451,459,767,605,568,572,562,488,475,591,609,280,494,558,479,759,608,604,575,604,567,551,555,578,585,744,563,552,534,268,386,268,401,396,340,466,495,458,495,483,332,507,497,261,255,491,261,737,497,494,495,494,345,453,312,497,460,625,458,461,458,293,256,293,542,605,605,605,605,605,572,488,488,488,488,280,280,280,280,608,604,604,604,604,604,578,578,578,578,466,466,466,466,466,458,483,483,483,483,273,273,273,273,497,494,494,494,494,494,497,497,497,497,461,408,410,244,238,534,650,696,370,392,397,474,466,451,448,392,392,392,573,407,391,560,652,614,720,338,338,338,492,532,457,494,654,573,594,506,591,513,516]};
+const SL_IX=new Map(Array.from(SL_LG.c).map((c,i)=>[c,i]));
+const slLarg=(t,f,tam)=>{const w=SL_LG[f],n=w[SL_IX.get('n')];let s=0;for(const c of t){const i=SL_IX.get(c);s+=i===undefined?n:w[i];}return s*tam/1000;};
+const slFonte=r=>r.b&&r.i?'j':r.b?'b':r.i?'i':'l';
+const slTexto=rs=>rs.map(r=>r.t).join('');
+const slE=v=>Math.round(v*12700);
+/* nº de linhas de um texto (runs) numa caixa de largura larg, quebrando por palavras (uma palavra maior que a caixa quebra por letras); folga de 2% nas larguras; f fixa a fonte (títulos: 't') */
+function slLin(rs,larg,tam,f){let x=0,n=1;rs.forEach(r=>{(r.t.match(/\s+|\S+/g)||[]).forEach(tk=>{const w=slLarg(tk,f||slFonte(r),tam)*1.02;if(x>0&&x+w>larg&&!/^\s/.test(tk)){n++;x=0;}if(w>larg){n+=Math.floor(w/larg);x=w%larg;}else x+=w;});});return n;}
+/* corta o texto com "…" até caber numa linha */
+function slUma(t,larg,tam,f){t=String(t).replace(/\s+/g,' ').trim();if(slLarg(t,f,tam)*1.02<=larg)return t;while(t.length>1&&slLarg(t+'…',f,tam)*1.02>larg)t=t.slice(0,-1).trimEnd();return t+'…';}
+/* título de slide: maiúsculas em uma linha; encolhe até 17 pt e, só então, corta */
+function slTitulo(t){const u=String(t).toUpperCase().replace(/\s+/g,' ').trim();let tam=25.2;while(tam>17&&slLarg(u,'t',tam)*1.02>572)tam=Math.max(17,Math.round((tam-.8)*10)/10);return {t:slUma(u,572,tam,'t'),tam:tam};}
+
+/* ---- ler a nota: títulos, itens, parágrafos e tabelas, com negrito, itálico e destaque ---- */
+function slInline(nd,fn){
+  const out=[],walk=(x,st)=>x.childNodes.forEach(c=>{
+    if(c.nodeType===3){const t=c.textContent.replace(/\s+/g,' ');if(t)out.push(Object.assign({t:t},st));return;}
+    if(c.nodeType!==1)return;const tg=c.tagName;
+    if(tg==='SUP'&&c.classList.contains('fnm')){const t=(c.getAttribute('data-t')||'').replace(/\s+/g,' ').trim();if(t)fn.push({k:c.getAttribute('data-k')==='ref'?'ref':'exp',t:t});return;}
+    if(tg==='UL'||tg==='OL'||tg==='IMG'||tg==='FIGURE'||(tg==='SPAN'&&c.classList.contains('nhide')))return;
+    if(tg==='BR'){out.push(Object.assign({t:' '},st));return;}
+    const s2=Object.assign({},st);
+    if(tg==='B'||tg==='STRONG')s2.b=true;else if(tg==='I'||tg==='EM')s2.i=true;else if(tg==='MARK')s2.o=true;
+    walk(c,s2);
+    if(tg==='P'||tg==='DIV')out.push(Object.assign({t:' '},st));
+  });
+  walk(nd,{});
+  const m=[];out.forEach(r=>{const p=m[m.length-1];if(p&&p.b===r.b&&p.i===r.i&&p.o===r.o)p.t+=r.t;else m.push(r);});
+  m.forEach((r,k)=>{r.t=r.t.replace(/ {2,}/g,' ');if(k&&/ $/.test(m[k-1].t)&&/^ /.test(r.t))r.t=r.t.slice(1);});
+  if(m.length){m[0].t=m[0].t.replace(/^\s+/,'');m[m.length-1].t=m[m.length-1].t.replace(/\s+$/,'');}
+  return m.filter(r=>r.t);
+}
+function slBlocos(n){
   const root=document.createElement('div');root.innerHTML=cleanHTML(n.html||'');
-  const out={title:n.title||'Resumo',slides:[]};let cur=null;
-  const open=t=>{cur={title:t,bullets:[]};out.slides.push(cur);};
-  const bl=(t,l)=>{t=String(t).replace(/\s+/g,' ').trim();if(!t)return;if(!cur)open(out.title);cur.bullets.push({t:t,l:l||0});};
-  const walk=(el,lv)=>Array.from(el.children).forEach(ch=>{
-    const tg=ch.tagName;
-    if(tg==='H1'){const t=ch.textContent.trim();if(t){if(!out.slides.length&&!cur)out.title=t;else open(t);}}
-    else if(tg==='H2'||tg==='H3'){const t=ch.textContent.trim();if(t)open(t);}
-    else if(tg==='UL'||tg==='OL'){Array.from(ch.children).forEach(li=>{
-      const own=Array.from(li.childNodes).filter(x=>!(x.nodeType===1&&/^(UL|OL)$/.test(x.tagName))).map(x=>x.textContent).join('');bl(own,lv);
-      Array.from(li.children).filter(x=>/^(UL|OL)$/.test(x.tagName)).forEach(sub=>walk({children:[sub]},lv+1));});}
-    else if(tg==='TABLE'){ch.querySelectorAll('tr').forEach(tr=>bl(Array.from(tr.children).map(c=>c.textContent.trim()).filter(Boolean).join(' — '),lv));}
-    else if(tg==='DIV'&&/(^|\s)(obj|toc)(\s|$)/.test(ch.className||'')){/* objetivos e sumário ficam de fora */}
-    else if(tg==='DIV'&&ch.querySelector('p,ul,ol,h1,h2,h3,table'))walk(ch,lv);
-    else if(tg==='P'||tg==='DIV'||tg==='BLOCKQUOTE')bl(ch.textContent,lv);
+  const B=[],fn=[],add=b=>{if(!b.r||b.r.length)B.push(b);};
+  const BLOCO=/^(H[1-4]|UL|OL|TABLE|DIV|P|BLOCKQUOTE|HR|FIGURE|IMG)$/;
+  const lista=(ul,lv)=>Array.from(ul.children).forEach(li=>{
+    add({k:'li',lv:lv,ord:ul.tagName==='OL',r:slInline(li,fn)});
+    Array.from(li.children).filter(x=>/^(UL|OL)$/.test(x.tagName)).forEach(sub=>lista(sub,lv+1));
   });
-  walk(root,0);
-  if(n.type==='caso'&&n.soapOn)SOAP_SECS.forEach(sc=>{const t=noteText({html:n[sc[0]]||''});if(!t)return;open(sc[1]);t.split(/(?<=[.;:])\s+/).slice(0,8).forEach(x=>bl(x,0));});
-  return out;
-}
-const SL_EMU={w:12191695,h:6858000};
-function slTextBox(id,name,x,y,w,h,paras){return '<p:sp><p:nvSpPr><p:cNvPr id="'+id+'" name="'+name+'"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" rIns="0" tIns="0" bIns="0" anchor="t"><a:normAutofit/></a:bodyPr><a:lstStyle/>'+paras+'</p:txBody></p:sp>';}
-function slRect(id,name,x,y,w,h,fill){return '<p:sp><p:nvSpPr><p:cNvPr id="'+id+'" name="'+name+'"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="'+fill+'"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>';}
-function slPara(t,o){
-  const bullet=o.bullet?'<a:spcBef><a:spcPts val="700"/></a:spcBef><a:buFont typeface="Arial"/><a:buChar char="•"/>':'<a:buNone/>';
-  const mar=o.bullet?' marL="'+(228600+(o.l||0)*320040)+'" indent="-228600"':'';
-  return '<a:p><a:pPr algn="l"'+mar+'>'+bullet+'</a:pPr><a:r><a:rPr lang="pt-BR" sz="'+o.sz+'" b="'+(o.b?1:0)+'" i="0"><a:solidFill><a:srgbClr val="'+o.c+'"/></a:solidFill><a:latin typeface="Poppins"/></a:rPr><a:t>'+xmlEsc(t)+'</a:t></a:r></a:p>';
-}
-function slXml(shapes){return "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n"+'<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>'+shapes+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';}
-function slBuildSlides(o,mat){
-  const col=mat[2].replace('#',''),tint='F4F1EE',dark='1F2430',out=[];
-  out.push(slXml(slRect(2,'Faixa',0,0,Math.round(SL_EMU.w*.035),SL_EMU.h,col)+
-    slTextBox(3,'Matéria',640080,1900000,9000000,320000,slPara(mat[1].toUpperCase(),{sz:1400,b:1,c:col}))+
-    slTextBox(4,'Título',640080,2350000,10800000,1700000,slPara(o.title,{sz:4200,b:1,c:dark}))+
-    slTextBox(5,'Rodapé',640080,5900000,9000000,300000,slPara(o.slides.length+(o.slides.length===1?' tópico':' tópicos')+' | rascunho gerado a partir da nota',{sz:1200,c:'6B7280'}))));
-  o.slides.forEach(sl=>{
-    const chunks=[];for(let i=0;i<Math.max(1,sl.bullets.length);i+=7)chunks.push(sl.bullets.slice(i,i+7));
-    chunks.forEach((ch,ci)=>{
-      const title=sl.title+(chunks.length>1&&ci>0?' (cont.)':'');
-      out.push(slXml(slRect(2,'Barra',0,0,SL_EMU.w,120000,col)+
-        slTextBox(3,'Matéria',640080,380000,6000000,260000,slPara(mat[1].toUpperCase(),{sz:1100,b:1,c:col}))+
-        slRect(4,'Fundo do título',640080,760000,Math.min(10900000,Math.max(3400000,title.length*330000)),620000,tint)+
-        slTextBox(5,'Título',760000,800000,10600000,560000,slPara(title,{sz:2600,b:1,c:dark}))+
-        slTextBox(6,'Tópicos',640080,1750000,10900000,4500000,ch.map(b=>slPara(b.t,{sz:b.l?1700:2000,bullet:1,l:b.l,c:'2B3140'})).join(''))));
+  const walk=el=>{
+    let solto=[];
+    const fecha=()=>{if(!solto.length)return;const d=document.createElement('p');solto.forEach(x=>d.appendChild(x.cloneNode(true)));solto=[];add({k:'p',r:slInline(d,fn)});};
+    Array.from(el.childNodes).forEach(ch=>{
+      if(ch.nodeType===3||(ch.nodeType===1&&!BLOCO.test(ch.tagName))){solto.push(ch);return;}
+      if(ch.nodeType!==1)return;
+      fecha();
+      const tg=ch.tagName;
+      if(/^H[1-4]$/.test(tg))add({k:'h',lv:Math.min(3,Number(tg[1])),r:slInline(ch,fn)});
+      else if(tg==='UL'||tg==='OL')lista(ch,0);
+      else if(tg==='TABLE'){const rows=Array.from(ch.querySelectorAll('tr')).map(tr=>Array.from(tr.children).map(c=>slTexto(slInline(c,fn)).trim()));if(rows.some(r=>r.some(Boolean)))B.push({k:'tb',rows:rows});}
+      else if(tg==='DIV'&&/(^|\s)(obj|toc)(\s|$)/.test(ch.className||'')){/* objetivos e sumário ficam de fora */}
+      else if(tg==='DIV'&&ch.querySelector('p,ul,ol,h1,h2,h3,h4,table'))walk(ch);
+      else if(tg==='P'||tg==='DIV'||tg==='BLOCKQUOTE')add({k:'p',r:slInline(ch,fn)});
     });
-  });
+    fecha();
+  };
+  walk(root);
+  if(n.type==='caso'&&n.soapOn)SOAP_SECS.forEach(sc=>{const t=noteText({html:n[sc[0]]||''});if(!t)return;B.push({k:'h',lv:2,r:[{t:sc[1]}]});t.split(/(?<=[.;:])\s+/).slice(0,8).forEach(x=>B.push({k:'p',r:[{t:x}]}));});
+  return {B:B,fn:fn};
+}
+/* frases: um item longo vira vários, cortando nos pontos finais (mantém negrito e itálico) */
+function slFrases(rs){
+  const t=slTexto(rs),cuts=[];let m;const re=/[.!?;]\s+(?=[A-ZÀ-Ú0-9“"(])/g;
+  while((m=re.exec(t)))cuts.push(m.index+1);
+  if(!cuts.length)return [rs];
+  const out=[];let ini=0;
+  cuts.concat([t.length]).forEach(c=>{const seg=[];let pos=0;rs.forEach(r=>{const a=Math.max(ini,pos),b=Math.min(c,pos+r.t.length);if(b>a)seg.push(Object.assign({},r,{t:r.t.slice(a-pos,b-pos)}));pos+=r.t.length;});
+    if(seg.length){seg[0].t=seg[0].t.replace(/^\s+/,'');seg[seg.length-1].t=seg[seg.length-1].t.replace(/\s+$/,'');if(slTexto(seg).trim())out.push(seg.filter(r=>r.t));}ini=c;});
   return out;
 }
-async function pptxFromNote(n,mat){
-  const r=await fetch('slides-templates/resumo-'+mat[0]+'.pptx',{cache:'no-cache'});if(!r.ok)throw new Error('modelo indisponível');
-  const files=await zipRead(await r.arrayBuffer()),td=new TextDecoder(),te=new TextEncoder();
-  const slides=slBuildSlides(noteOutline(n),mat);
+const slPalavras=rs=>slTexto(rs).trim().split(/\s+/).filter(Boolean).length;
+/* fecha os itens de uma lista ✓: a primeira letra em maiúscula, ";" em todos e "." no último (sem mexer em "?", "!" e ":");
+   o item que tem subitens termina em ":" e cada grupo de subitens fecha por conta própria */
+function slPontua(itens){
+  const fecha=(it,sinal)=>{
+    const r=it.r.map(x=>Object.assign({},x));if(!r.length)return;
+    r[0].t=r[0].t.replace(/^(\s*)(\S)/,(a,b,c)=>b+c.toLocaleUpperCase('pt-BR'));
+    const u=r[r.length-1];
+    if(!(/[?!]\s*$/.test(u.t)||(sinal!==':'&&/:\s*$/.test(u.t)))){u.t=u.t.replace(/[\s.;,:]+$/,'');if(u.o||u.b||u.i)r.push({t:sinal});else u.t+=sinal;}
+    it.r=r;
+  };
+  const topo=itens.filter(x=>!x.nv),tem=k=>itens[itens.indexOf(topo[k])+1]&&itens[itens.indexOf(topo[k])+1].nv;
+  topo.forEach((it,k)=>fecha(it,tem(k)?':':(k===topo.length-1?'.':';')));
+  let g=[];const fg=()=>{g.forEach((it,k)=>fecha(it,k===g.length-1?'.':';'));g=[];};
+  itens.forEach(it=>{if(it.nv)g.push(it);else fg();});fg();
+  return itens;
+}
+
+/* ---- a nota vira uma "aula": lista de slides já medidos para caber ---- */
+function slAula(n){
+  const L=slBlocos(n),B=L.B;if(!B.length)return null;
+  const txt=r=>slTexto(r).replace(/\s+/g,' ').trim();
+  let titulo=n.title||'Resumo',i0=0;
+  // o primeiro Título 1, se vier antes de qualquer outra coisa, é o título da nota
+  if(B[0].k==='h'&&B[0].lv===1){titulo=txt(B[0].r)||titulo;i0=1;}
+  const nh1=B.slice(i0).filter(b=>b.k==='h'&&b.lv===1).length;
+  const nh2=B.slice(i0).filter(b=>b.k==='h'&&b.lv===2).length;
+  const divide=nh1>=2;                       // Títulos 1 viram divisores (com roteiro); sem eles, o roteiro lista os Títulos 2
+  const topo=divide?1:2,ntop=divide?nh1:nh2,roteiro=ntop>=2&&ntop<=7;
+  const cat=catById(n.catId),hoje=new Date();
+  const slides=[{t:'capa',titulo:titulo,disc:cat?cat.name:'',aula:[hoje.getDate(),hoje.getMonth()+1].map(x=>String(x).padStart(2,'0')).concat(hoje.getFullYear()).join('/')}];
+  if(roteiro)slides.push({t:'roteiro',itens:B.slice(i0).filter(b=>b.k==='h'&&b.lv===topo).map(b=>txt(b.r))});
+  // seções: cada título abre uma; o conteúdo vai para ela
+  const secs=[];let cur={titulo:titulo,sub:'',div:false,B:[]},h2='',num=0;
+  const fecha=()=>{if(cur.B.length||cur.div)secs.push(cur);};
+  B.slice(i0).forEach(b=>{
+    if(b.k!=='h'){cur.B.push(b);return;}
+    fecha();
+    const t=txt(b.r);
+    if(b.lv===1){h2='';cur={titulo:t,sub:'',div:divide,num:divide?String(++num).padStart(2,'0'):'',B:[]};}
+    else{if(b.lv===2)h2=t;cur={titulo:t,sub:b.lv===3?h2:'',div:false,B:[]};}
+  });
+  fecha();
+  const refs=[],vistos={};
+  L.fn.filter(f=>f.k==='ref').forEach(f=>{if(!vistos[f.t]){vistos[f.t]=1;refs.push(f.t);}});
+  secs.forEach(s=>{
+    if(s.div)slides.push({t:'secao',num:s.num,titulo:s.titulo});
+    slSecao(s,slides);
+  });
+  slRefs(refs,slides);
+  return {titulo:titulo,slides:slides};
+}
+/* o conteúdo de uma seção: blocos de tabela, de lista numerada e de lista comum, cada um no seu tipo de slide */
+function slUnidades(B){
+  const U=[];let k=0;
+  while(k<B.length){
+    const b=B[k];let j=k;
+    if(b.k==='tb'){U.push({k:'tb',rows:b.rows});k++;continue;}
+    const ol=b.k==='li'&&b.ord&&b.lv===0,L=[];
+    if(ol)while(j<B.length&&B[j].k==='li'&&(B[j].lv>0||B[j].ord))L.push(B[j++]);
+    else while(j<B.length&&B[j].k!=='tb'&&!(B[j].k==='li'&&B[j].ord&&B[j].lv===0))L.push(B[j++]);
+    U.push({k:ol?'ol':'ls',L:L});k=j;
+  }
+  return U;
+}
+function slSecao(s,slides){
+  const tit=s.titulo,sub=s.sub,ehPontos=/pontos?[- ]chave|em resumo|para lembrar|lembre-se|conclus/i.test(tit);
+  const lista=L=>{
+    const itens=[];
+    L.forEach(x=>{if(x.k==='li'||x.k==='p'){const nv=x.k==='li'&&x.lv>0?1:0;(nv?[x.r]:slFrases(x.r)).forEach(r=>itens.push({r:r,nv:nv}));}});
+    slItens(itens,tit,sub,slides,ehPontos);
+  };
+  slUnidades(s.B).forEach(u=>{
+    if(u.k==='tb'){slTabelas(u.rows,tit,sub,slides);return;}
+    if(u.k==='ol'){
+      // lista numerada curta (2 a 6 etapas de até 34 letras) vira esquema em etapas; as etapas com subitens ganham um slide de foco
+      const passos=[];u.L.forEach(x=>{if(x.lv===0)passos.push({r:x.r,sub:[]});else if(passos.length)passos[passos.length-1].sub.push(x);});
+      const nomes=passos.map(p=>slTexto(p.r).replace(/\s+/g,' ').trim());
+      const det=passos.map(p=>slPontua(p.sub.map(x=>({r:x.r,nv:0}))));
+      if(passos.length>=2&&passos.length<=6&&nomes.every(x=>slLarg(x,'l',14)*1.02+14<=250)&&det.every(d=>d.length<=4&&d.every(x=>slPalavras(x.r)<=20))){
+        slides.push({t:'fluxo',titulo:tit,etapas:nomes});
+        det.forEach((d,a)=>{if(d.length)slides.push({t:'foco',titulo:tit,etapas:nomes,ativo:a,detalhe:d.map(x=>x.r)});});
+        return;
+      }
+    }
+    lista(u.L);
+  });
+}
+/* altura de uma lista ✓ (14 pt com linhas de 25 pt; subitens em 10,4 pt com linhas de 15 pt) */
+function slAltura(itens,tam){
+  const passo=tam===14?25:Math.round(tam*1.8*10)/10;let a=0;
+  itens.forEach(it=>{a+=it.nv?slLin(it.r,640-61-2,10.4)*15:slLin(it.r,640-(SL_REC[tam]||24)-2,tam)*passo;});
+  return a;
+}
+function slItens(itens,tit,sub,slides,ehPontos){
+  if(!itens.length)return;
+  // pontos-chave: de 1 a 5 itens sem subitens, cada um cabendo em 3 linhas
+  if(ehPontos&&itens.every(x=>!x.nv)&&itens.length<=5&&itens.every(x=>slLin(x.r,566-22,14)<=3)){slides.push({t:'pontos',titulo:tit,itens:slPontua(itens.map(x=>({r:x.r,nv:0}))).map(x=>x.r)});return;}
+  // grupos: um item com os seus subitens; até 3 ideias por slide (5 quando todas têm 4 palavras ou menos)
+  const grupos=[];itens.forEach(it=>{if(it.nv&&grupos.length)grupos[grupos.length-1].push(it);else grupos.push([it]);});
+  let atual=[];
+  const curtos=g=>g.length===1&&slPalavras(g[0].r)<=4;
+  const esvazia=()=>{if(!atual.length)return;const fl=slPontua([].concat(...atual).map(x=>({r:x.r,nv:x.nv})));slides.push({t:'texto',titulo:tit,sub:sub,itens:fl,tam:slAjusta(fl)});atual=[];};
+  grupos.forEach(g=>{
+    const teste=atual.concat([g]),fl=[].concat(...teste),max=teste.every(curtos)?5:3;
+    if(atual.length&&(teste.length>max||94+slAltura(fl,14)>SL_LIM-6))esvazia();
+    atual.push(g);
+  });
+  esvazia();
+}
+/* tamanho do texto: 14 pt; se o slide não comportar, 12 e depois 11 pt; por fim corta o fim do maior item com "…" */
+function slAjusta(fl){
+  const cabe=tam=>94+slAltura(fl,tam)<=SL_LIM-6;
+  for(const tam of [14,12,11])if(cabe(tam))return tam;
+  let guarda=400;
+  while(!cabe(11)&&guarda-->0){
+    const it=fl.reduce((m,x)=>slTexto(x.r).length>slTexto(m.r).length?x:m,fl[0]),u=it.r[it.r.length-1];
+    if(u.t.length>8)u.t=u.t.slice(0,Math.ceil(u.t.length*.8)).replace(/[\s.;,:…]+$/,'')+'…';else it.r.pop();
+    if(!it.r.length)it.r.push({t:'…'});
+  }
+  return 11;
+}
+function slTabelas(rows,tit,sub,slides){
+  const nc=Math.max.apply(null,rows.map(r=>r.length));
+  if(nc>6||nc<2||rows.length<2){ // tabela larga demais ou de uma coluna: cada linha vira um item
+    slItens(rows.map(r=>({r:[{t:r.filter(Boolean).join(' — ')}],nv:0})).filter(x=>x.r[0].t),tit,sub,slides,false);return;}
+  const cab=rows[0],corpo=rows.slice(1),col=[660*.22].concat(Array(nc-1).fill(660*.78/(nc-1)));
+  const alt=l=>Math.max.apply(null,col.map((w,j)=>slLin([{t:l[j]||''}],w-14,12)))*17+10;
+  let g=[],y=96+26;
+  corpo.forEach(l=>{const h=alt(l);if(g.length&&y+h>SL_LIM-6){slides.push({t:'tabela',titulo:tit,col:col,linhas:[cab].concat(g)});g=[];y=96+26;}g.push(l);y+=h;});
+  if(g.length)slides.push({t:'tabela',titulo:tit,col:col,linhas:[cab].concat(g)});
+}
+function slRefs(refs,slides){
+  let g=[],y=96;
+  refs.forEach(t=>{const h=slLin([{t:t}],630,12)*18+8;if(g.length&&y+h>SL_LIM-8){slides.push({t:'refs',titulo:'Referências',itens:g});g=[];y=96;}g.push(t);y+=h;});
+  if(g.length)slides.push({t:'refs',titulo:'Referências',itens:g});
+}
+
+/* ---- desenho: cada tipo de slide vira as formas do layout de mesmo nome do modelo ---- */
+const SL_LAYOUT={capa:'1. ABERTURA: capa',roteiro:'1.1. Roteiro da aula',secao:'1.2. Divisor de seção',texto:'2.1.1. Texto: conceito',fluxo:'2.2.1. Esquema: visão geral',foco:'2.2.2. Esquema: foco na etapa',tabela:'2.4. Tabela comparativa',pontos:'9.1. Pontos-chave',refs:'9.2. Referências'};
+function slRun(r,o){
+  const tit=o.fonte==='t',face=tit?'+mj-lt':o.fonte==='rc'?'Roboto Condensed':o.fonte==='s'?'Averia Serif Libre':(r.b?'Averia Sans Libre':'+mn-lt');
+  const cor=r.o?'laranja':o.cor;
+  return '<a:r><a:rPr lang="pt-BR" sz="'+Math.round((r.tam||o.tam)*100)+'" b="'+((r.b&&!tit)||(o.fonte==='rc'&&o.neg)?1:0)+'" i="'+((r.i||o.fonte==='s')?1:0)+'" dirty="0"><a:solidFill><a:schemeClr val="'+SL_COR[cor]+'"/></a:solidFill><a:latin typeface="'+face+'"/></a:rPr><a:t>'+xmlEsc(r.t)+'</a:t></a:r>';
+}
+function slPar(p,o){
+  const tam=p.tam||o.tam,passo=p.passo||o.passo,alg=o.alinhar==='c'?'ctr':o.alinhar==='r'?'r':'l';
+  const marca=p.marca===undefined?o.marca:p.marca;
+  let at=' algn="'+alg+'"',bu='<a:buNone/>';
+  if(marca){const rec=p.nv?28.6:(SL_REC[tam]||24);at=' marL="'+slE(p.nv?61:rec)+'" indent="'+slE(-rec)+'"'+(p.nv?' lvl="1"':'')+at;bu='<a:buFont typeface="Segoe UI Symbol"/><a:buChar char="'+marca+'"/>';}
+  else at=' marL="0" indent="0"'+at;
+  const ln=passo?'<a:lnSpc><a:spcPct val="'+Math.round(passo/(tam*1.19)*100000)+'"/></a:lnSpc>':'';
+  const antes=p.antes?'<a:spcBef><a:spcPts val="'+Math.round(p.antes*100)+'"/></a:spcBef>':'<a:spcBef><a:spcPts val="0"/></a:spcBef>';
+  const oo=Object.assign({},o,{tam:tam});
+  return '<a:p><a:pPr'+at+'>'+ln+antes+bu+'</a:pPr>'+p.r.map(r=>slRun(r,oo)).join('')+'</a:p>';
+}
+/* forma com texto; "ph" é o campo do layout (titulo, corpo, e0…), que vira o espaço reservado de mesmo nome quando o layout tem */
+function slSp(S,o){
+  const id=S.n++,nome=o.ph==='titulo'?'Título':o.ph?'Campo '+o.ph:(o.nome||'Texto '+id),v=S.lay.ph[nome];
+  const forma=o.forma||'rect',menor=Math.min(o.w,o.h),raio=o.raio||(menor<60?4.5:8);
+  const geo='<a:prstGeom prst="'+{rect:'rect',round:'roundRect',ellipse:'ellipse'}[forma]+'"><a:avLst>'+(forma==='round'?'<a:gd name="adj" fmla="val '+Math.round(Math.min(.5,raio/menor)*100000)+'"/>':'')+'</a:avLst></a:prstGeom>';
+  const fill=o.fill?'<a:solidFill><a:schemeClr val="'+SL_COR[o.fill]+'"/></a:solidFill>':'<a:noFill/>';
+  const ln=o.linha?'<a:ln w="'+slE(o.lw||.75)+'"><a:solidFill><a:schemeClr val="'+SL_COR[o.linha]+'"/></a:solidFill></a:ln>':'<a:ln><a:noFill/></a:ln>';
+  const mg=o.mg||[0,0,0,0],rot=o.rot?' rot="'+o.rot*60000+'"':'';
+  const ph=v?'<p:ph type="'+v.type+'"'+(v.idx?' idx="'+v.idx+'"':'')+'/>':'';
+  const cnv=v?'<p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>':(o.fill||o.linha?'<p:cNvSpPr/>':'<p:cNvSpPr txBox="1"/>');
+  const po=Object.assign({alinhar:'l',cor:'preto',fonte:'l'},o);
+  S.sh.push('<p:sp><p:nvSpPr><p:cNvPr id="'+id+'" name="'+xmlEsc(nome)+'"/>'+cnv+'<p:nvPr>'+ph+'</p:nvPr></p:nvSpPr><p:spPr><a:xfrm'+rot+'><a:off x="'+slE(o.x)+'" y="'+slE(o.y)+'"/><a:ext cx="'+slE(o.w)+'" cy="'+slE(o.h)+'"/></a:xfrm>'+geo+fill+ln+'</p:spPr>'+
+    '<p:txBody><a:bodyPr wrap="square" lIns="'+slE(mg[0])+'" tIns="'+slE(mg[1])+'" rIns="'+slE(mg[2])+'" bIns="'+slE(mg[3])+'" rtlCol="0" anchor="'+({t:'t',m:'ctr',b:'b'}[o.ancora||'t'])+'"><a:noAutofit/></a:bodyPr><a:lstStyle/>'+o.paras.map(p=>slPar(p,po)).join('')+'</p:txBody></p:sp>');
+}
+function slLinha(S,x1,y1,x2,y2,cor,lw){
+  const id=S.n++;
+  S.sh.push('<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="'+id+'" name="Conector '+id+'"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm><a:off x="'+slE(Math.min(x1,x2))+'" y="'+slE(Math.min(y1,y2))+'"/><a:ext cx="'+slE(Math.abs(x2-x1))+'" cy="'+slE(Math.abs(y2-y1))+'"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="'+slE(lw)+'"><a:solidFill><a:schemeClr val="'+SL_COR[cor]+'"/></a:solidFill></a:ln></p:spPr></p:cxnSp>');
+}
+function slTabela(S,x,y,col,alt,linhas){
+  const id=S.n++;
+  const tr=linhas.map((l,i)=>'<a:tr h="'+slE(alt[i])+'">'+col.map((w,j)=>{
+    const fundo=i===0?'laranja':j===0?'cinza_claro':(i%2===0?'apoio':'papel'),neg=i===0||j===0;
+    return '<a:tc><a:txBody><a:bodyPr/><a:lstStyle/>'+slPar({r:[{t:l[j]||'',b:neg}],marca:''},{tam:12,passo:17,cor:i===0?'papel':'preto',alinhar:'l',fonte:'l'})+'</a:txBody><a:tcPr marL="'+slE(7)+'" marR="'+slE(7)+'" marT="'+slE(4)+'" marB="'+slE(4)+'" anchor="ctr"><a:solidFill><a:schemeClr val="'+SL_COR[fundo]+'"/></a:solidFill></a:tcPr></a:tc>';
+  }).join('')+'</a:tr>').join('');
+  S.sh.push('<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="'+id+'" name="Tabela"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="'+slE(x)+'" y="'+slE(y)+'"/><a:ext cx="'+slE(col.reduce((a,b)=>a+b,0))+'" cy="'+slE(alt.reduce((a,b)=>a+b,0))+'"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr><a:tableStyleId>{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}</a:tableStyleId></a:tblPr><a:tblGrid>'+col.map(w=>'<a:gridCol w="'+slE(w)+'"/>').join('')+'</a:tblGrid>'+tr+'</a:tbl></a:graphicData></a:graphic></p:graphicFrame>');
+}
+/* título do slide (com o quadrado laranja que já vem no layout) e, se houver, a linha cinza acima do conteúdo */
+function slCab(S,titulo,sub){
+  const t=slTitulo(titulo);
+  slSp(S,{ph:'titulo',x:60,y:44,w:576,h:34,paras:[{r:[{t:t.t}]}],tam:t.tam,cor:'preto',fonte:'t'});
+  if(sub)slSp(S,{ph:'kicker',x:60,y:74,w:576,h:18,paras:[{r:[{t:slUma(String(sub).toUpperCase(),572,14,'t')}]}],tam:14,cor:'cinza',fonte:'t'});
+}
+/* pílula de uma etapa do esquema: normal, ativa (borda laranja) ou apagada */
+function slPilula(S,cx,y,texto,estado,ph){
+  const t=slUma(texto,236,14,'l'),w=slLarg(t,'l',14)*1.02+14;
+  const e={normal:['pessego','preto',.75,'preto'],ativo:['pessego','laranja',2.25,'preto'],apagado:['apoio',null,.75,'esmaecido']}[estado];
+  slSp(S,{ph:ph,x:cx-w/2,y:y,w:w,h:19.1,paras:[{r:[{t:t}]}],tam:14,passo:17,cor:e[3],alinhar:'c',ancora:'m',fill:e[0],linha:e[1],lw:e[2],forma:'round'});
+  return w;
+}
+const SL_DES={
+  capa(S,s){
+    const u=s.titulo.toUpperCase().replace(/\s+/g,' ').trim();let tam=50.9;
+    while(tam>36&&slLarg(u,'t',tam)*1.02>645)tam=Math.max(36,tam-1);
+    let t=u;while(slLin([{t:t}],645,tam,'t')>2&&t.length>1)t=t.slice(0,-2).trimEnd()+'…';
+    slSp(S,{ph:'titulo',x:36,y:130,w:650,h:98,paras:[{r:[{t:t}]}],tam:tam,passo:tam*1.08,cor:'papel',fonte:'t',ancora:'b'});
+    if(s.disc)slSp(S,{ph:'disciplina',x:609.7,y:195.6,w:200,h:14,paras:[{r:[{t:slUma(s.disc.toUpperCase(),190,12,'b')}]}],tam:12,cor:'laranja',fonte:'rc',neg:1,alinhar:'c',ancora:'m',rot:270});
+    slSp(S,{ph:'aula',x:609.7,y:345,w:200,h:14,paras:[{r:[{t:s.aula}]}],tam:12,cor:'papel',fonte:'rc',neg:1,alinhar:'c',ancora:'m',rot:270});
+    return 0;
+  },
+  roteiro(S,s){
+    const n=s.itens.length,passo=Math.min(56,310/Math.max(n-1,1)),y0=202-passo*(n-1)/2-16;
+    slSp(S,{ph:'titulo',x:24,y:44,w:160,h:90,paras:[{r:[{t:'ROTEIRO DA AULA'}]}],tam:30,passo:33,cor:'papel',fonte:'t'});
+    if(n>1)slLinha(S,240,y0+16,240,y0+16+passo*(n-1),'pessego',3);
+    s.itens.forEach((t,k)=>{const y=y0+k*passo;
+      slSp(S,{ph:'n'+k,x:224,y:y,w:32,h:32,paras:[{r:[{t:String(k+1)}]}],tam:14,cor:'papel',fonte:'t',alinhar:'c',ancora:'m',fill:'laranja',forma:'ellipse'});
+      slSp(S,{ph:'i'+k,x:270,y:y+4,w:420,h:24,paras:[{r:[{t:slUma(t,410,16,'l')}]}],tam:16,ancora:'m'});});
+    return y0+(n-1)*passo+32;
+  },
+  secao(S,s){
+    const u=s.titulo.toUpperCase().replace(/\s+/g,' ').trim();let tam=44;
+    while(tam>32&&slLarg(u,'t',tam)*1.02>640)tam--;
+    let t=u;while(slLin([{t:t}],640,tam,'t')>2&&t.length>1)t=t.slice(0,-2).trimEnd()+'…';
+    slSp(S,{ph:'titulo',x:36,y:160,w:650,h:80,paras:[{r:[{t:t}]}],tam:tam,passo:tam*1.08,cor:'papel',fonte:'t',ancora:'b'});
+    slSp(S,{ph:'numero',x:40,y:70,w:300,h:90,paras:[{r:[{t:s.num}]}],tam:72,cor:'pessego',fonte:'t'});
+    return 0;
+  },
+  texto(S,s){
+    slCab(S,s.titulo,s.sub);
+    const tam=s.tam||14,passo=tam===14?25:Math.round(tam*1.8*10)/10;
+    const alt=slAltura(s.itens,tam);
+    slSp(S,{ph:'corpo',x:35,y:94,w:640,h:alt+6,paras:s.itens.map(it=>it.nv?{r:it.r,nv:1,tam:10.4,passo:15}:{r:it.r}),tam:tam,passo:passo,marca:'✓'});
+    return 94+alt;
+  },
+  fluxo(S,s){
+    slCab(S,s.titulo);
+    const n=s.etapas.length,topo=105,passo=Math.min(52.7,(388-topo-19.1)/(n-1)),cx=187.3,ys=s.etapas.map((_,k)=>topo+k*passo);
+    ys.slice(0,-1).forEach((y,k)=>slLinha(S,cx,y+19.1,cx,ys[k+1],'laranja',2.25));
+    s.etapas.forEach((t,k)=>{const w=slPilula(S,cx,ys[k],t,'normal','e'+k);
+      slSp(S,{x:cx-w/2-27,y:ys[k],w:20,h:19.1,paras:[{r:[{t:String(k+1)}]}],tam:11,cor:'papel',fonte:'t',alinhar:'c',ancora:'m',fill:'laranja',forma:'ellipse',nome:'Número '+(k+1)});});
+    return ys[n-1]+19.1;
+  },
+  foco(S,s){
+    slCab(S,s.titulo);
+    const n=s.etapas.length,topo=105,passo=Math.min(52.7,(388-topo-19.1)/(n-1)),ys=s.etapas.map((_,k)=>topo+k*passo);
+    s.etapas.forEach((t,k)=>slPilula(S,187.3,ys[k],t,k===s.ativo?'ativo':'apagado','e'+k));
+    const a=s.detalhe.reduce((m,r)=>m+slLin(r,370-28.6-2,10.4)*15,0);
+    slSp(S,{ph:'detalhe',x:325,y:topo-.5,w:370,h:a+6,paras:s.detalhe.map(r=>({r:r})),tam:10.4,passo:15,marca:'✓'});
+    return Math.max(ys[n-1]+19.1,topo+a);
+  },
+  tabela(S,s){
+    slCab(S,s.titulo);
+    const col=s.col,alt=[26].concat(s.linhas.slice(1).map(l=>Math.max.apply(null,col.map((w,j)=>slLin([{t:l[j]||''}],w-14,12)))*17+10));
+    slTabela(S,30,96,col,alt,s.linhas);
+    return 96+alt.reduce((a,b)=>a+b,0);
+  },
+  pontos(S,s){
+    slCab(S,s.titulo);
+    const n=s.itens.length,h=Math.min(86,(298-8*(n-1))/n);let y=92;
+    s.itens.forEach((r,k)=>{
+      slSp(S,{ph:'n'+k,x:30,y:y,w:64,h:h,paras:[{r:[{t:String(k+1).padStart(2,'0')}]}],tam:28,cor:'papel',fonte:'t',alinhar:'c',ancora:'m',fill:'laranja',forma:'round'});
+      slSp(S,{ph:'p'+k,x:100,y:y,w:590,h:h,paras:[{r:r}],tam:14,passo:19,ancora:'m',fill:'apoio',forma:'round',mg:[12,3,10,3]});
+      y+=h+8;});
+    return y-8;
+  },
+  refs(S,s){
+    slCab(S,s.titulo);
+    const alt=s.itens.reduce((a,t,k)=>a+slLin([{t:t}],630,12)*18+(k?8:0),0);
+    slSp(S,{ph:'corpo',x:46,y:96,w:640,h:alt+6,paras:s.itens.map((t,k)=>({r:[{t:t}],antes:k?8:0})),tam:12,passo:18,marca:''});
+    return 96+alt;
+  }
+};
+/* layouts do modelo: nome do menu "Layout" → arquivo, e os espaços reservados (nome → tipo e índice) de cada um */
+function slLayouts(files){
+  const td=new TextDecoder(),nomes=new Map();
+  files.forEach((v,k)=>{const m=/^ppt\/slideLayouts\/(slideLayout\d+\.xml)$/.exec(k);if(m){const t=/<p:cSld name="([^"]*)"/.exec(td.decode(v));if(t)nomes.set(t[1].replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>'),m[1]);}});
+  const cache={};
+  return function(nome){
+    if(cache[nome])return cache[nome];
+    const arq=nomes.get(nome);if(!arq)throw new Error('layout ausente: '+nome);
+    const ph={},xml=td.decode(files.get('ppt/slideLayouts/'+arq));
+    (xml.match(/<p:sp>[\s\S]*?<\/p:sp>/g)||[]).forEach(sp=>{
+      const a=/<p:cNvPr id="\d+" name="([^"]*)"/.exec(sp),b=/<p:ph([^>]*)\/>/.exec(sp);
+      if(a&&b){const ty=/type="([^"]*)"/.exec(b[1]),ix=/idx="(\d+)"/.exec(b[1]);ph[a[1].replace(/&amp;/g,'&')]={type:ty?ty[1]:'body',idx:ix?ix[1]:''};}
+    });
+    return cache[nome]={arq:arq,ph:ph};
+  };
+}
+function slXml(shapes){return "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n"+'<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'+shapes+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';}
+async function pptxFromNote(n){
+  const aula=slAula(n);if(!aula)return null;
+  const r=await fetch(SL_TPL,{cache:'no-cache'});if(!r.ok)throw new Error('modelo indisponível');
+  const files=await zipRead(await r.arrayBuffer()),td=new TextDecoder(),te=new TextEncoder(),lay=slLayouts(files);
   [...files.keys()].forEach(k=>{if(/^ppt\/slides\/(_rels\/)?slide\d+\.xml(\.rels)?$/.test(k))files.delete(k);});
-  const layoutRel=td.decode(new Uint8Array(0));
-  const rels="<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n"+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout7.xml"/></Relationships>';
-  slides.forEach((x,i)=>{files.set('ppt/slides/slide'+(i+1)+'.xml',te.encode(x));files.set('ppt/slides/_rels/slide'+(i+1)+'.xml.rels',te.encode(rels));});
+  const slides=aula.slides.map(s=>{const L=lay(SL_LAYOUT[s.t]),S={n:2,sh:[],lay:L};SL_DES[s.t](S,s);return {xml:slXml(S.sh.join('')),arq:L.arq};});
+  slides.forEach((x,i)=>{
+    files.set('ppt/slides/slide'+(i+1)+'.xml',te.encode(x.xml));
+    files.set('ppt/slides/_rels/slide'+(i+1)+'.xml.rels',te.encode("<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n"+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/'+x.arq+'"/></Relationships>'));
+  });
   let ct=td.decode(files.get('[Content_Types].xml'));
   ct=ct.replace(/<Override PartName="\/ppt\/slides\/slide\d+\.xml"[^>]*\/>/g,'').replace('</Types>',slides.map((x,i)=>'<Override PartName="/ppt/slides/slide'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>').join('')+'</Types>');
   files.set('[Content_Types].xml',te.encode(ct));
@@ -23988,9 +24305,9 @@ async function pptxFromNote(n,mat){
   pr=pr.replace(/<Relationship [^>]*Type="[^"]*\/slide"[^>]*\/>/g,'').replace('</Relationships>',slides.map((x,i)=>'<Relationship Id="rIdS'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide'+(i+1)+'.xml"/>').join('')+'</Relationships>');
   files.set('ppt/_rels/presentation.xml.rels',te.encode(pr));
   let pp=td.decode(files.get('ppt/presentation.xml'));
-  pp=pp.replace(/<p:sldIdLst>[\s\S]*?<\/p:sldIdLst>/,'<p:sldIdLst>'+slides.map((x,i)=>'<p:sldId id="'+(256+i)+'" r:id="rIdS'+(i+1)+'"/>').join('')+'</p:sldIdLst>');
+  pp=pp.replace(/<p:sldIdLst\/>|<p:sldIdLst>[\s\S]*?<\/p:sldIdLst>/,'<p:sldIdLst>'+slides.map((x,i)=>'<p:sldId id="'+(256+i)+'" r:id="rIdS'+(i+1)+'"/>').join('')+'</p:sldIdLst>');
   files.set('ppt/presentation.xml',te.encode(pp));
-  return {buf:await zipWrite(files),n:slides.length};
+  return {buf:await zipWrite(files),n:slides.length,aula:aula};
 }
 // texto e anotações do orador de cada slide
 async function pptxOutline(buf){
@@ -24006,12 +24323,13 @@ async function pptxOutline(buf){
   });
   return out;
 }
-const SL_TPL_BTN=()=>SL_MATERIAS.map(m=>'<button type="button" class="slmb" data-a="n-slides-go" data-t="'+m[0]+'" style="--c:'+m[2]+'"><i></i><b>'+m[1]+'</b></button>').join('');
-async function slFromNote(nid,tid){
-  const n=noteById(nid),mat=SL_MATERIAS.find(z=>z[0]===tid)||SL_MATERIAS[0];if(!n)return;
-  closeModal();toast(MSG.montandoSlides);
+async function slFromNote(nid){
+  const n=noteById(nid);if(!n)return;
+  closeModal();
+  if(!slAula(n)){toast(MSG.notaSemTextoSlides);return;}
+  toast(MSG.montandoSlides);
   try{
-    const r=await pptxFromNote(n,mat),id=await SLF.hash(r.buf);await SLF.put(id,r.buf);
+    const r=await pptxFromNote(n),id=await SLF.hash(r.buf);await SLF.put(id,r.buf);
     const x={id:uid(),title:(n.title||'Resumo')+' (slides)',folderId:n.folderId||'',catId:n.catId||'',fileId:id,fileName:(n.title||'Resumo')+'.pptx',n:r.n,ratio:16/9,annots:{},focoIds:(n.focoIds||[]).slice(),created:Date.now(),updated:Date.now()};
     S.slides.push(x);x.mid='';delete pdfWatch[x.id];save();pdfPush(x,r.buf,PPTX_MIME);
     flushNote();UI.tab='notas';UI.nview={type:'slides',id:x.id};renderTabs();renderMain();window.scrollTo(0,0);toast(MSG.rascunhoCriado(r));
@@ -24054,8 +24372,11 @@ document.addEventListener('keydown',e=>{
 },true);
 ON.change(e=>{if(PRES&&e.target&&e.target.id==='presMin'){const m=Math.max(1,Math.min(300,Number(e.target.value)||20));PRES.min=m;if(PRES.x)PRES.x.presMin=m;if(!PRES.running)PRES.left=m*60;presPaint();}});
 Object.assign(ACT,{
-  'n-slides'(){const n=noteById(UI.nview&&UI.nview.id);if(!n)return;openModal(modalHead('Criar slides desta nota')+'<p class="muted small" style="margin:0 0 10px">Cada Título 1, 2 e 3 vira um slide (e as seções S, O, A e P de um caso clínico em modo SOAP). O rascunho abre no editor de apresentações. Escolha o visual:</p><div class="slmat">'+SL_TPL_BTN()+'</div>');},
-  'n-slides-go'(el){slFromNote(UI.nview&&UI.nview.id,el.dataset.t);},
+  'n-slides'(){const n=noteById(UI.nview&&UI.nview.id);if(!n)return;openModal('<div class="form">'+modalHead('Criar slides desta nota')+
+    '<p class="muted small slintro">Monta uma apresentação no modelo <b>Aula Laranja</b> (títulos em Roboto Condensed, texto em Averia) a partir desta nota. Tudo é automático:</p>'+
+    '<ul class="slregras"><li>A capa leva o título da nota; cada Título 1 vira um divisor numerado, com o roteiro da aula logo depois da capa.</li><li>Cada Título 2 ou 3 (e cada seção S, O, A e P de um caso clínico em modo SOAP) vira um slide com até 3 ideias (✓); o que passa disso segue no slide seguinte.</li><li>Lista numerada curta vira esquema em etapas, com um slide de foco para cada etapa que tiver subitens.</li><li>Tabelas viram a tabela do modelo, “Pontos-chave” vira cartões numerados e as referências das notas de rodapé fecham a aula.</li></ul>'+
+    '<div class="ff"><button type="button" class="btn" data-a="modal-close">Cancelar</button><button type="button" class="btn primary" data-a="n-slides-go">Criar slides</button></div></div>');},
+  'n-slides-go'(){slFromNote(UI.nview&&UI.nview.id);},
   'sl-note'(){const x=slideById(UI.nview&&UI.nview.id);if(x)slToNote(x);},
   'sl-present'(){const x=slideById(UI.nview&&UI.nview.id);if(x)slPresent(x);},
   'pres-nav'(el){if(!PRES)return;PRES.i=Math.max(0,Math.min(PRES.L.length-1,PRES.i+Number(el.dataset.d)));presPaint();},
