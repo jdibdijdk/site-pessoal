@@ -143,6 +143,13 @@ const achaBase = (pg) => pg.evaluate(() => { const f = S.focos.find((x) => /card
       // pelo teclado
       await pg.evaluate(() => { delete S.prefs.modIcons; renderMain(); });
       await pg.waitForTimeout(150);
+      // o lápis fica escondido (opacidade 0) até o mouse chegar; o teclado não pode cair num botão invisível
+      await pg.mouse.move(2, 2);
+      await lin(pg, base.nome, base.mod).locator('.ftmod').focus();
+      await pg.keyboard.press('Tab');
+      await pg.waitForTimeout(350);
+      const tab = await pg.evaluate(() => { const a = document.activeElement; return { ic: !!(a && a.classList.contains('ftic')), op: a ? getComputedStyle(a).opacity : null }; });
+      R.ok('pelo teclado (Tab): o foco vai do nome da subárea para o lápis e ele aparece (opacidade 1, sem o mouse em cima)', tab.ic && tab.op === '1', JSON.stringify(tab));
       await lin(pg, base.nome, base.mod).locator('.ftic').focus();
       await pg.keyboard.press('Enter');
       await pg.waitForSelector('#fIcoFoco', { timeout: 4000 });
