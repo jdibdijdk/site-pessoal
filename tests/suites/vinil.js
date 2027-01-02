@@ -2,7 +2,7 @@
 // girando aparece no cabeçalho em qualquer outra aba: tocar nele pausa e mostra o botão que volta para a aba.
 // O Spotify é simulado (login, API e player), então o teste não precisa de conta nem de internet.
 'use strict';
-const { SITE, abrirNavegador, novaPagina, abrir, resultados } = require('../lib');
+const { SITE, LAUNCH, abrirNavegador, novaPagina, abrir, resultados } = require('../lib');
 const R = resultados('Vinil: aba, disco no cabeçalho e conexão com o Spotify');
 
 const ORIGEM = new URL(SITE).origin;
@@ -444,6 +444,130 @@ const irPara = (pg, aba) => pg.evaluate((a) => { ACT['tab-go']({ dataset: { v: a
     R.ok('no celular, depois de pausar, o botão para voltar à aba aparece e cabe', m2.vai && (await pg.evaluate(() => { const g = document.querySelector('#vnMini .vnm-go').getBoundingClientRect(); return g.right <= innerWidth && g.width >= 30; })), JSON.stringify(m2));
     R.ok('sem erros de página', erros.length === 0, erros.join(' | '));
     await ctx.close();
+  }
+
+  // =========================================================== álbum ou playlist com muitas músicas
+  // A lista de faixas tem altura própria: não estica o palco (no layout de três colunas, 40 faixas deixavam o palco com 1.700 px e 300 com
+  // 12 mil), rola por dentro, tem a barra de rolagem visível ao lado e a faixa que toca continua à vista. Os discos vêm da estante de
+  // amostra mais um disco de teste com tantas faixas quanto o caso pedir.
+  {
+    const abreLongo = async (pg, n, titulo) => {
+      await pg.evaluate(([n, ti, capa]) => {
+        const tracks = []; for (let j = 0; j < n; j++) tracks.push({ uri: 'd:z:' + j, t: 'Faixa ' + (j + 1) + ' de um disco com muitas músicas', a: 'Artista Longo', d: (120 + (j * 7) % 90) * 1000, pos: j });
+        VN.estado.lib.push({ id: 'zl' + n, kind: 'playlist', title: ti, artist: 'Sua playlist', color: '#c96f3b', alt: '#f5d9c0', img: capa, n, added: 5000 + n, demo: 1, tracks });
+        const b = document.getElementById('vn-busca'); b.value = ti; b.dispatchEvent(new Event('input'));
+      }, [n, titulo, ICONE]);
+      await pg.waitForTimeout(400);
+      await pg.locator('.vn-trilho .lomb[aria-label^="' + titulo + '"]').first().click();
+      await pg.waitForFunction(([id, n]) => VN.estado.rec && VN.estado.rec.id === id && document.getElementById('vn-lista').children.length === n, ['zl' + n, n], { timeout: 9000 });
+      await pg.waitForTimeout(500);
+    };
+    const mede = (pg) => pg.evaluate(() => {
+      const p = document.querySelector('.vn-palco').getBoundingClientRect(), l = document.getElementById('vn-lista'), r = l.getBoundingClientRect();
+      return { palco: Math.round(p.height), lista: Math.round(r.height), dentro: r.top >= p.top - 1 && r.bottom <= p.bottom + 1, rola: l.scrollHeight - l.clientHeight, barra: l.offsetWidth - l.clientWidth, pagina: document.documentElement.scrollHeight, n: l.children.length };
+    });
+    const atual = (pg) => pg.evaluate(() => { const l = document.getElementById('vn-lista'), b = l.querySelector('[aria-current]'), r = b && b.getBoundingClientRect(), lr = l.getBoundingClientRect(); return { idx: VN.estado.idx, marcada: b ? [...l.children].indexOf(b.parentNode) : -1, dentro: !!r && r.top >= lr.top - 1 && r.bottom <= lr.bottom + 1 }; });
+    const aoFim = async (pg) => { for (let i = 0; i < 8; i++) { const t = await pg.evaluate(() => { const l = document.getElementById('vn-lista'); const a = l.scrollTop; l.scrollTop = l.scrollHeight; return a; }); await pg.waitForTimeout(250); if ((await pg.evaluate(() => document.getElementById('vn-lista').scrollTop)) === t) break; } };
+    const ultimaVista = (pg) => pg.evaluate(() => { const l = document.getElementById('vn-lista'), r = l.lastElementChild.querySelector('button').getBoundingClientRect(), lr = l.getBoundingClientRect(); return { dentro: r.top >= lr.top - 1 && r.bottom <= lr.bottom + 1, rolagem: [Math.round(l.scrollTop), l.scrollHeight, l.clientHeight] }; });
+    const rgb = (c) => (/rgba?\((\d+), (\d+), (\d+)/.exec(c) || []).slice(1, 4).map(Number);
+    const lum = (c) => { const [r, g, b] = rgb(c).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const contraste = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+
+    // ---- computador, três colunas
+    {
+      const { ctx, pg, erros } = await novaPagina(nav);
+      await abrir(pg, SITE);
+      await irPara(pg, 'vinil');
+      await pronto(pg);
+      await abreLongo(pg, 8, 'Zzz Curta');
+      const curta = await mede(pg);
+      await abreLongo(pg, 300, 'Zzz Enorme');
+      const longa = await mede(pg);
+      R.ok('com 300 faixas o palco tem a mesma altura que com 8 (a lista não estica o palco) e a página não cresce', Math.abs(longa.palco - curta.palco) <= 2 && Math.abs(longa.pagina - curta.pagina) <= 2 && longa.palco < 700, JSON.stringify({ curta, longa }));
+      R.ok('a lista das 300 faixas rola por dentro, sem sair do palco', longa.n === 300 && longa.rola > 5000 && longa.dentro && longa.lista >= 200, JSON.stringify(longa));
+      const est = await pg.evaluate(() => { const l = document.getElementById('vn-lista'), um = l.querySelector('li'); return { estimada: l.scrollHeight, real: 300 * um.getBoundingClientRect().height }; });
+      R.ok('a altura que a lista calcula para as linhas ainda não desenhadas fica a menos de 2% da real (a barra de rolagem não mente)', Math.abs(est.estimada - est.real) / est.real < 0.02, JSON.stringify(est));
+      R.ok('a lista curta (8 faixas) não rola e continua dentro do palco', curta.n === 8 && curta.rola <= 1 && curta.dentro, JSON.stringify(curta));
+      // a última faixa se alcança rolando, e dá para tocar nela
+      await aoFim(pg);
+      const fim = await ultimaVista(pg);
+      await pg.locator('#vn-lista li:last-child button').click();
+      await pg.waitForFunction(() => VN.estado.idx === 299, null, { timeout: 5000 }).catch(() => {});
+      R.ok('a última faixa (a 300ª) aparece ao rolar até o fim e dá para tocar nela', fim.dentro && (await pg.evaluate(() => VN.estado.idx)) === 299, JSON.stringify(fim));
+      // a faixa atual volta à vista sozinha: a pessoa rola a lista para o alto e a música passa para a faixa anterior (a 299ª, lá embaixo)
+      await pg.evaluate(() => { document.getElementById('vn-lista').scrollTop = 0; });
+      await pg.waitForTimeout(300);
+      await pg.click('#vn-ant');
+      await pg.waitForFunction(() => VN.estado.idx === 298, null, { timeout: 5000 }).catch(() => {});
+      await pg.waitForTimeout(2000);
+      const vol = await atual(pg);
+      R.ok('a lista leva a faixa que está tocando de volta à vista, mesmo lá no fim de 300', vol.idx === 298 && vol.marcada === 298 && vol.dentro, JSON.stringify(vol));
+      R.ok('sem erros de página (lista longa, computador)', erros.length === 0, erros.join(' | '));
+      await ctx.close();
+    }
+
+    // ---- linhas mais altas que a estimativa (outra fonte, letra maior): o salto até a faixa atual continua certeiro
+    {
+      const { ctx, pg, erros } = await novaPagina(nav);
+      await abrir(pg, SITE);
+      await irPara(pg, 'vinil');
+      await pronto(pg);
+      await pg.addStyleTag({ content: '.vn-lista button{min-height:64px}' });
+      await abreLongo(pg, 300, 'Zzz Enorme');
+      await aoFim(pg);
+      await pg.locator('#vn-lista li:last-child button').click();
+      await pg.waitForFunction(() => VN.estado.idx === 299, null, { timeout: 5000 }).catch(() => {});
+      await pg.evaluate(() => { document.getElementById('vn-lista').scrollTop = 0; });
+      await pg.waitForTimeout(300);
+      await pg.click('#vn-ant');
+      await pg.waitForFunction(() => VN.estado.idx === 298, null, { timeout: 5000 }).catch(() => {});
+      await pg.waitForTimeout(2500);
+      const vol2 = await atual(pg);
+      R.ok('com linhas de 64 px (bem mais altas que o estimado), a faixa que toca volta à vista lá no fim de 300', vol2.idx === 298 && vol2.marcada === 298 && vol2.dentro, JSON.stringify(vol2));
+      R.ok('sem erros de página (linhas altas)', erros.length === 0, erros.join(' | '));
+      await ctx.close();
+    }
+
+    // ---- barra de rolagem: um navegador que desenha as barras (o de teste as esconde), nos dois temas
+    {
+      const navB = await require('playwright').chromium.launch(Object.assign({ ignoreDefaultArgs: ['--hide-scrollbars'] }, LAUNCH));
+      try {
+        for (const tema of ['claro', 'escuro']) {
+          const { ctx, pg, erros } = await novaPagina(navB);
+          await abrir(pg, SITE, tema === 'escuro' ? { tema: 'dark' } : {});
+          await irPara(pg, 'vinil');
+          await pronto(pg);
+          await abreLongo(pg, 5, 'Zzz Poucas');
+          const poucas = await mede(pg);
+          await abreLongo(pg, 300, 'Zzz Enorme');
+          const muitas = await mede(pg);
+          const cores = await pg.evaluate(() => { const l = document.getElementById('vn-lista'); return { thumb: getComputedStyle(l, '::-webkit-scrollbar-thumb').backgroundColor, track: getComputedStyle(l, '::-webkit-scrollbar-track').backgroundColor }; });
+          R.ok('(' + tema + ') com muitas faixas há uma barra de rolagem visível ao lado da lista (10 px); com poucas não há', muitas.barra >= 8 && poucas.barra === 0, JSON.stringify({ poucas: poucas.barra, muitas: muitas.barra }));
+          R.ok('(' + tema + ') o cursor da barra se destaca do trilho (contraste de 3 para 1, o mínimo para elementos de interface)', contraste(cores.thumb, cores.track) >= 3, JSON.stringify(cores) + ' ' + contraste(cores.thumb, cores.track).toFixed(2));
+          R.ok('(' + tema + ') rolar a lista mexe na barra: o cursor desce junto', await pg.evaluate(async () => { const l = document.getElementById('vn-lista'); l.scrollTop = 0; await new Promise((r) => setTimeout(r, 100)); l.scrollTop = 3000; await new Promise((r) => setTimeout(r, 200)); return l.scrollTop > 2900; }));
+          R.ok('(' + tema + ') sem erros de página', erros.length === 0, erros.join(' | '));
+          await ctx.close();
+        }
+      } finally { await navB.close(); }
+      const css = require('fs').readFileSync(require('path').join(require('../lib').RAIZ, 'index.html'), 'utf8');
+      R.ok('o Firefox, que não tem ::-webkit-scrollbar, usa scrollbar-width e scrollbar-color com as mesmas cores', /@supports not selector\(::-webkit-scrollbar\)\{\.vn-lista\{scrollbar-width:thin;scrollbar-color:var\(--mut2\) var\(--line2\)\}\}/.test(css));
+    }
+
+    // ---- layouts de uma e duas colunas: a lista tem teto de altura (300 px e 260 px)
+    for (const [nome, vp, teto] of [['aba média', { width: 1100, height: 700 }, 300], ['celular', { width: 390, height: 844 }, 260]]) {
+      const { ctx, pg, erros } = await novaPagina(nav, Object.assign({ viewport: vp }, vp.width < 600 ? { hasTouch: true, isMobile: true } : {}));
+      await abrir(pg, SITE);
+      await irPara(pg, 'vinil');
+      await pronto(pg);
+      await abreLongo(pg, 300, 'Zzz Enorme');
+      const m = await mede(pg);
+      R.ok('(' + nome + ') com 300 faixas a lista para em ' + teto + ' px e rola por dentro, sem esticar o palco', m.n === 300 && m.lista <= teto + 1 && m.lista >= teto - 2 && m.rola > 5000 && m.palco < 1000 && (vp.width >= 600 || (await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))), JSON.stringify(m));
+      await aoFim(pg);
+      const fimV = await ultimaVista(pg);
+      R.ok('(' + nome + ') rolando até o fim aparece a última faixa inteira', fimV.dentro, JSON.stringify(fimV));
+      R.ok('(' + nome + ') sem erros de página', erros.length === 0, erros.join(' | '));
+      await ctx.close();
+    }
   }
 
   } finally { await nav.close(); }

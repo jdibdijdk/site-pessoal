@@ -3696,9 +3696,15 @@ html[data-theme="dark"] .vn{--vn-parede:linear-gradient(180deg,var(--line),var(-
 .vn input[type=range]::-moz-range-track{height:4px;border-radius:var(--r-xs);background:var(--line3)}
 .vn input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:20px;margin-top:-8px;border-radius:var(--r-xs);background:var(--vn-sig);border:0}
 .vn input[type=range]::-moz-range-thumb{width:12px;height:20px;border:0;border-radius:var(--r-xs);background:var(--vn-sig)}
-.vn-lista{grid-area:list;margin:0;padding:0;list-style:none;overflow-y:auto;min-height:0;align-self:stretch;scrollbar-width:thin;scrollbar-color:var(--line3) transparent;display:flex;flex-direction:column}
+.vn-lista{grid-area:list;margin:0;padding:0;list-style:none;overflow-y:auto;min-height:0;align-self:stretch;contain:size;display:flex;flex-direction:column}
+/* barra de rolagem sempre visível ao lado (também no celular, onde a padrão some até a pessoa rolar); o Firefox usa as propriedades padrão */
+.vn-lista::-webkit-scrollbar{width:10px}
+.vn-lista::-webkit-scrollbar-track{background:var(--line2);border-radius:var(--r-xs)}
+.vn-lista::-webkit-scrollbar-thumb{background:var(--mut2);border:2px solid var(--line2);border-radius:var(--r-xs)}
+.vn-lista::-webkit-scrollbar-thumb:hover{background:var(--mut)}
+@supports not selector(::-webkit-scrollbar){.vn-lista{scrollbar-width:thin;scrollbar-color:var(--mut2) var(--line2)}}
 .vn-lista::before,.vn-lista::after{content:"";margin:auto}
-.vn-lista li{flex:none;content-visibility:auto;contain-intrinsic-size:auto 40px}
+.vn-lista li{flex:none;content-visibility:auto;contain-intrinsic-size:auto 42px}
 .vn-lista button{display:grid;grid-template-columns:3.1em minmax(0,1fr) auto;gap:0 10px;align-items:baseline;width:100%;min-height:var(--vn-tq);padding:4px 10px;text-align:left;border-radius:var(--r-sm);border:0;background:none;color:var(--tx);align-content:center;line-height:1.25;cursor:pointer}
 .vn-lista.h button{grid-template-columns:4.2em minmax(0,1fr) auto}
 .vn-lista button:hover{background:rgba(26,26,26,.06)}
@@ -3813,13 +3819,13 @@ body.vn-mini .gsearch .gst{min-width:0;overflow:hidden;white-space:nowrap;text-o
   .vn-info{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:12px;align-items:center;padding:0}
   .vn-txt h3{margin:0;font-size:var(--fs-16)}
   .vn-lista::before,.vn-lista::after{content:none}
-  .vn-lista{max-height:300px}
+  .vn-lista{contain:none;max-height:300px}
 }
 @container vn (max-width:600px){
   .vn-palco{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"deck" "info" "list";padding:14px 14px 12px;gap:10px}
   .vn-area{container-type:inline-size;display:block;height:auto}
   .vn-deck{width:100%}
-  .vn-lista{max-height:260px}
+  .vn-lista{contain:none;max-height:260px}
   .vn-est{padding:12px 12px 10px}
   .vn-abas{flex:1 0 100%}
   .vn-barra .icon-btn{display:none}
@@ -24593,9 +24599,14 @@ function quadro(n){const dt=Math.min(.1,(n-ult)/1000);ult=n;laco=0;
 function poeBraco(){E('braco').setAttribute('transform',`translate(${P.x} ${P.y-alt*2.5}) rotate(${braco})`);E('sombra').setAttribute('transform',`translate(${P.x+3+alt*7} ${P.y+4+alt*10}) rotate(${braco})`)}
 const horas=()=>V.total>=36e5;
 let linhaAtual=null;
+/* leva a faixa que toca à vista. Numa lista longa as linhas fora da tela só têm altura estimada (content-visibility): numa rolagem
+   suave e longa elas ganham a altura real pelo caminho e a faixa escapa do destino. Por isso o salto longo é direto e conferido de novo. */
+function daAoAtual(l,li){const y=()=>li.offsetTop-l.offsetTop,fora=()=>y()<l.scrollTop||y()+li.offsetHeight>l.scrollTop+l.clientHeight,alvo=()=>y()-l.clientHeight/3;
+  if(!fora())return;const longe=Math.abs(alvo()-l.scrollTop)>l.clientHeight*2;l.scrollTo({top:alvo(),behavior:calmo||longe?'auto':'smooth'});
+  if(longe)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(li.isConnected&&fora())l.scrollTop=alvo()}))}
 function relogio(){miniPaint();if(!visivel())return;const r=V.rec;if(!r?.tracks?.length){E('tempo').textContent='';return}
   const p=noDisco();E('tempo').replaceChildren(h('b',{textContent:rel(p,horas())}),' de '+rel(V.total,horas()));
-  const b=E('lista').children[V.idx]?.querySelector('button');if(b!==linhaAtual){linhaAtual?.removeAttribute('aria-current');linhaAtual=b;if(b){b.setAttribute('aria-current','true');const l=E('lista');if(l.scrollHeight>l.clientHeight+4){const li=b.parentNode,y=li.offsetTop-l.offsetTop;if(y<l.scrollTop||y+li.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTo({top:y-l.clientHeight/3,behavior:calmo?'auto':'smooth'})}}}
+  const b=E('lista').children[V.idx]?.querySelector('button');if(b!==linhaAtual){linhaAtual?.removeAttribute('aria-current');linhaAtual=b;if(b){b.setAttribute('aria-current','true');const l=E('lista');if(l.scrollHeight>l.clientHeight+4)daAoAtual(l,b.parentNode)}}
   b?.style.setProperty('--vn-p',((p-V.ini[V.idx])/r.tracks[V.idx].d*100).toFixed(1)+'%');
   const s=E('braco');s.setAttribute('aria-valuenow',Math.round(p/V.total*100)||0);s.setAttribute('aria-valuetext',`${r.tracks[V.idx].t}, ${rel(p,horas())}`)}
 function botoes(){const on=!['repouso','voltando'].includes(V.agulha),m=V.rec?.kind==='musica';E('agulha').textContent=on?'Tirar a agulha':'Colocar a agulha';E('led').setAttribute('fill',on?'#FC4F00':'#6d2a1e');E('l33').setAttribute('fill',V.gira&&!m?'#FC4F00':'#b7ae9c');E('l45').setAttribute('fill',V.gira&&m?'#FC4F00':'#b7ae9c');E('rep').setAttribute('aria-pressed',V.rep);E('agulha').disabled=!V.rec;relogio()}
